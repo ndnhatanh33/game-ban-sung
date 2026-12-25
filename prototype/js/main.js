@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadHumans, Rig } from './human.js';
-import { Body, survivorSets, makeRifle, makePistol, makeBomb } from './models.js';
+import { hanGear, makeRifle, makePistol, makeBomb } from './models.js';
 import * as W from './world.js';
 import * as A from './assets.js';
 import { FX, Sound } from './fx.js';
@@ -17,9 +17,9 @@ const turn = (a, b, k, dt) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI
 const touch = matchMedia('(pointer:coarse)').matches;
 await Promise.race([Promise.all([700, 800].map(w => document.fonts.load(w + ' 40px "Saira Condensed"', 'PHỞ ĐÊM'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 
-const HUM = ['nam', 'nam:a', 'nam:b', 'vp', 'vp:a', 'vp:b', 'vp:c'], WHO = { ban: 'nam', khoa: 'nam:a', minh: 'nam:b' }, ZK = ['vp', 'vp:a', 'vp:b', 'vp:c'];
+const ZK = ['vp', 'nu', 'ong', 'chay', 'cn', 'yta', 'bv', 'vp:b'], WHO = { ban: 'nam', han: 'han', khoa: 'khoa', minh: 'minh' }, HUM = [...Object.values(WHO), ...ZK, 'kl'];
 await Promise.all([A.loadAll(v => { $('#play').textContent = `Đang tải ${Math.round(v * 100)}%`; }), loadHumans(HUM)]).catch(e => { $('#play').textContent = 'Không tải được, thử mở lại trang'; throw e; });
-const human = k => WHO[k] ? new Rig(WHO[k]) : new Body(survivorSets[k], k === 'han' ? .955 : 1);
+const human = k => { const b = new Rig(WHO[k]); if (k === 'han') hanGear(b); return b; };
 /* ---------- dựng hình ---------- */
 const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
@@ -32,8 +32,8 @@ const world = W.buildWorld(scene); W.bakeGrid();
   s.background = new THREE.Color(0x0b1110); for (let i = 0; i < 7; i++) { add(new THREE.Color(0xff9a45).multiplyScalar(7), 5, 5, -24 + i * 8, .8, .3, .8); add(new THREE.Color([0xb02a20, 0x2f8d63, 0x9a3b80, 0xc9a13d][i % 4]).multiplyScalar(2), -8, 3, -22 + i * 7, .4, 2.4, 1); }
   const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, .02).texture; scene.environmentIntensity = .13; p.dispose();
 }
-scene.add(new THREE.HemisphereLight(0x6f8a8c, 0x1c1a15, .3));
-const moon = new THREE.DirectionalLight(0x8fb0ba, .34); moon.castShadow = true; moon.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 }); moon.shadow.bias = -.0006; moon.shadow.normalBias = .03; scene.add(moon, moon.target);
+scene.add(new THREE.HemisphereLight(0x7d979a, 0x2a261f, .62));
+const moon = new THREE.DirectionalLight(0x8fb0ba, .62); moon.castShadow = true; moon.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 }); moon.shadow.bias = -.0006; moon.shadow.normalBias = .03; scene.add(moon, moon.target);
 const flash = new THREE.SpotLight(0xf6efdc, 34, 46, .46, .8, 1.05); flash.castShadow = true; flash.shadow.mapSize.set(touch ? 512 : 1024, touch ? 512 : 1024); flash.shadow.camera.near = .6; flash.shadow.bias = -.002; { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); const G = g.createRadialGradient(128, 128, 0, 128, 128, 126); for (const [a, v] of [[0, 255], [.28, 235], [.36, 120], [.5, 105], [.56, 150], [.62, 70], [1, 0]]) G.addColorStop(a, `rgb(${v},${v},${v})`); g.fillStyle = G; g.fillRect(0, 0, 256, 256); flash.map = new THREE.CanvasTexture(c); } flash.position.set(.15, -.12, .1); flash.target.position.set(0, 0, -10); cam.add(flash, flash.target);
 const muzzle = new THREE.PointLight(0xffb45e, 0, 13, 1.8); scene.add(muzzle); let muzzleT = 0;
 const boomL = new THREE.PointLight(0xff8a35, 0, 34, 1.6); scene.add(boomL);
@@ -77,9 +77,9 @@ const star = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMater
 /* ---------- zombie ---------- */
 const zs = [], POOL = [];
 function spawn(x, z, o = {}) {
-  const kind = o.brute ? 'vp:c' : ZK[Math.floor(Math.random() * ZK.length)]; let q = POOL.find(p => !p.used && p.kind === kind && !!p.brute === !!o.brute); if (!q) { q = { body: new Rig(kind), kind, brute: !!o.brute }; scene.add(q.body.root); POOL.push(q); if (q.brute) { const b = q.body; b.spine.scale.set(1.35, 1.08, 1.45); for (const l of [b.R, b.L]) { l.ua.scale.set(1.35, 1.06, 1.2); l.th.scale.set(1.35, 1, 1.35); } } }
-  const sc = o.brute ? 1.42 : rnd(.94, 1.06);
-  q.body.root.scale.setScalar(sc); q.brute ? q.body.head.scale.set(.74, .92, .69) : q.body.head.scale.setScalar(1); q.body.root.visible = true; q.body.tilt.rotation.set(0, 0, 0);
+  const kind = o.brute ? 'kl' : ZK[Math.floor(Math.random() * ZK.length)]; let q = POOL.find(p => !p.used && p.kind === kind && !!p.brute === !!o.brute); if (!q) { q = { body: new Rig(kind), kind, brute: !!o.brute }; scene.add(q.body.root); POOL.push(q); }
+  const size = o.brute ? 1.02 : rnd(.95, 1.05), sc = size * q.body.set.info.eye / 1.56; // sc: tỉ lệ vùng trúng đạn
+  q.body.root.scale.setScalar(size); q.body.head.scale.setScalar(1); q.body.root.visible = true; q.body.tilt.rotation.set(0, 0, 0);
   Object.assign(q, { used: true, pos: V(x, 0, z), vel: V(), sc, yaw: Math.random() * 6.3, hp: o.brute ? 1500 + dif * 500 : D.hp, state: o.aggro ? 'chase' : 'idle', speed: o.brute ? 3.3 : rnd(3.5, 5.3), v: 0, seed: Math.random() * 100, atk: 0, st: 0, dead: 0, air: null, cd: 0, wander: rnd(1, 4), gT: rnd(1, 8), dir: V(), bias: rnd(-.6, .6) });
   zs.push(q); return q;
 }
@@ -313,7 +313,7 @@ let last = performance.now(), T = 0, slow = 0, frames = 0;
 function frame(dt) {
   T += dt; if (game.on) { if (!game.paused && !game.over) { const n = Math.ceil(dt / .034); for (let i = 0; i < n && !game.over; i++) sim(dt / n); updateCam(dt); hud(dt); } }
   else { const wide = innerWidth > 820; cam.fov = wide ? 38 : 50; cam.updateProjectionMatrix(); cam.position.set(wide ? .3 + Math.sin(T * .16) * .22 : 1.05, 1.42, wide ? -6 : -5.2); cam.lookAt(wide ? .75 : 1.05, wide ? 1.12 : .55, -12); fp.root.visible = false; team.forEach((s, i) => { s.body.root.position.copy(s.pos); s.body.root.rotation.y = s.yaw; s.body.aim(0, dt, -.28, T + i * 1.7, {}); s.body.head.rotation.x = .12; }); }
-  muzzleT -= dt; if (muzzleT <= 0) { muzzle.intensity = 0; star.visible = false; } boomL.intensity *= Math.exp(-7 * dt); flash.position.z = game.on ? (third ? -3 : -1) : .1; flash.intensity = game.on ? (third ? 50 : 38) * (T % 23 > 22.6 && Math.sin(T * 70) > 0 ? .1 : 1) : 60;
+  muzzleT -= dt; if (muzzleT <= 0) { muzzle.intensity = 0; star.visible = false; } boomL.intensity *= Math.exp(-7 * dt); flash.position.z = game.on ? (third ? -3 : -1) : .1; flash.intensity = game.on ? (third ? 85 : 62) * (T % 23 > 22.6 && Math.sin(T * 70) > 0 ? .1 : 1) : 60;
   const c = game.on ? P.pos : V(0, 0, -11); moon.position.set(c.x - 9, 26, c.z + 11); moon.target.position.copy(c); world.sky.position.copy(cam.position); updateLamps(dt, T); fx.update(game.paused ? 0 : dt, cam, T); grade.uniforms.t.value = T;
   composer.render(dt);
 }

@@ -16,7 +16,11 @@ Tên game, cốt truyện và nhân vật là đề xuất, đổi được. Tê
 Yêu cầu hình: tả thực, tối, rùng rợn; người và zombie phải giống thật.
 
 - **Môi trường:** dùng ảnh chụp vật liệu và đồ vật quét 3D của Poly Haven (CC0). Đã có trong bản thử.
-- **Người và zombie:** phải dùng model do hoạ sĩ làm hoặc quét từ người thật. Đã thử tự sinh từ dữ liệu MakeHuman, kết quả xấu, đã bỏ. Nhân vật trong bản thử hiện chỉ là hình tạm.
+- **Người và zombie:** dựng từ ảnh mẫu, phủ lên cơ thể 3D của MakeHuman (CC0), cách làm ở [tools/nhan-vat](../tools/nhan-vat/README.md). Hiện có 4 nhân vật chơi và 8 loại zombie.
+  - Nhân vật nam và zombie văn phòng có đủ ảnh trước, sau, ngang.
+  - Hân và 7 zombie còn lại chỉ có ảnh phía trước, nên lưng và hai bên là phỏng đoán.
+  - Khoa và Minh là bản ghép tạm vì chưa có ảnh riêng.
+  - Chưa làm con bò dưới đất. Bỏ zombie trẻ em, không làm cảnh bắn trẻ em.
 - **Giấy phép:** repo này công khai, không đưa file model gốc của Mixamo hay Fab lên đây khi chưa rõ điều khoản cho phép.
 
 ## 2. Phần mạng: cái gì lấy từ `online-quiz-game`
@@ -68,14 +72,14 @@ Bốn người lỡ chuyến di tản tìm đường ra biển. Hân là hướn
 ## 5. Thứ tự làm
 
 1. **Nối mạng trước:** hai người cùng đi, bắn, thấy cùng zombie, chat và mic trong màn 1. Rủi ro lớn nhất nằm ở đây.
-2. **Hình thật:** thay nhân vật tạm bằng model tả thực có xương và động tác. Cần chọn nguồn model trước.
+2. **Hình thật:** thay Khoa và Minh khi có ảnh riêng, làm động tác tự nhiên hơn, thêm con bò dưới đất.
 3. **Đủ cơ chế:** thêm súng, zombie đặc biệt, ragdoll, phòng an toàn.
 4. **Màn 2 đến 5**, làm xong màn nào chơi được màn đó.
 5. **Tối ưu và phát hành** lên GitHub Pages như `online-quiz-game`.
 
 ## 6. Bản chơi thử đã kiểm tra gì
 
-- Trình duyệt tự động chơi trọn màn 1 hai lần, tới được xe khách.
+- Trình duyệt tự động chơi trọn màn 1, tới được xe khách.
 - Chuột, bàn phím, chat, thua, chơi lại, về màn hình chính.
 - Bố cục trên điện thoại dọc và ngang.
 
@@ -86,4 +90,5 @@ Bốn người lỡ chuyến di tản tìm đường ra biển. Hân là hướn
 - Valve, [The AI Systems of Left 4 Dead](https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) và [Replayable Cooperative Game Design](https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf). Phần nhịp ba pha lấy qua kết quả tìm kiếm, chưa đọc hết hai tài liệu này.
 - Cloudflare, [giá Realtime TURN](https://developers.cloudflare.com/realtime/pricing/) (qua kết quả tìm kiếm, 25/12/2026).
 - [Poly Haven](https://polyhaven.com/license), CC0: ảnh vật liệu và đồ vật trong `prototype/assets/`.
+- [MakeHuman](https://github.com/makehumancommunity/makehuman), dữ liệu cơ thể CC0: nền của các nhân vật trong `prototype/assets/nv/`.
 - [Three.js](https://threejs.org), giấy phép MIT, bản sao ở `prototype/vendor/LICENSE`.
