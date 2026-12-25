@@ -133,30 +133,9 @@ function buildSet(o) {
   };
 }
 
-export class Body {
-  constructor(set, scale = 1) {
-    const M = (g, mat = bodyMat) => { const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; };
-    const G = (parent, x, y, zz, order) => { const g = new THREE.Group(); g.position.set(x, y, zz); if (order) g.rotation.order = order; parent.add(g); return g; };
-    this.root = new THREE.Group(); this.root.scale.setScalar(scale); this.scale = scale;
-    this.tilt = G(this.root, 0, 0, 0);
-    this.hips = G(this.tilt, 0, .92, 0);
-    this.spine = G(this.hips, 0, 0, 0, 'YXZ'); this.spine.add(M(set.torso));
-    this.head = G(this.spine, 0, .565, 0, 'YXZ'); this.head.add(M(set.head));
-    if (set.eyes) this.head.add(new THREE.Mesh(set.eyes, eyeMat));
-    const limb = (k, sx) => {
-      const ua = G(this.spine, .225 * sx, .455, 0, 'YXZ'); ua.add(M(set[k].ua));
-      const fa = G(ua, 0, -.28, 0, 'YXZ'); fa.add(M(set[k].fa));
-      const th = G(this.hips, .088 * sx, 0, 0); th.add(M(set[k].th));
-      const sn = G(th, 0, -.42, 0); sn.add(M(set[k].sn));
-      return { ua, fa, th, sn };
-    };
-    this.R = limb('R', 1); this.L = limb('L', -1);
-    this.phase = Math.random() * 6;
-  }
-  setSet(set) {
-    this.spine.children[0].geometry = set.torso; this.head.children[0].geometry = set.head;
-    for (const k of 'LR') for (const j of ['ua', 'fa', 'th', 'sn']) this[k][j].children[0].geometry = set[k][j];
-  }
+// Động tác dùng chung cho nhân vật dựng bằng khối và nhân vật có xương
+export class Motion {
+  hy = .92;
   legs(speed, dt, amp = 1) {
     this.phase += dt * (3.2 + speed * 1.55) * Math.min(1, speed * 2);
     const a = Math.min(1, speed / 4.5) * .85 * amp + (speed > .1 ? .18 : 0), p = this.phase;
@@ -164,7 +143,7 @@ export class Body {
       const s = Math.sin(p + o);
       l.th.rotation.x = s * a; l.sn.rotation.x = -Math.max(0, Math.cos(p + o)) * a * 1.5 - .06;
     }
-    this.hips.position.y = .92 - a * .045 + Math.abs(Math.cos(p)) * a * .05;
+    this.hips.position.y = this.hy - a * .045 + Math.abs(Math.cos(p)) * a * .05;
   }
   // Tư thế cầm súng
   aim(speed, dt, pitch, t, { reload = 0, crouch = 0, kick = 0 } = {}) {
@@ -205,6 +184,33 @@ export class Body {
   }
 }
 
+export class Body extends Motion {
+  constructor(set, scale = 1) {
+    super();
+    const M = (g, mat = bodyMat) => { const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; };
+    const G = (parent, x, y, zz, order) => { const g = new THREE.Group(); g.position.set(x, y, zz); if (order) g.rotation.order = order; parent.add(g); return g; };
+    this.root = new THREE.Group(); this.root.scale.setScalar(scale); this.scale = scale;
+    this.tilt = G(this.root, 0, 0, 0);
+    this.hips = G(this.tilt, 0, .92, 0);
+    this.spine = G(this.hips, 0, 0, 0, 'YXZ'); this.spine.add(M(set.torso));
+    this.head = G(this.spine, 0, .565, 0, 'YXZ'); this.head.add(M(set.head));
+    if (set.eyes) this.head.add(new THREE.Mesh(set.eyes, eyeMat));
+    const limb = (k, sx) => {
+      const ua = G(this.spine, .225 * sx, .455, 0, 'YXZ'); ua.add(M(set[k].ua));
+      const fa = G(ua, 0, -.28, 0, 'YXZ'); fa.add(M(set[k].fa));
+      const th = G(this.hips, .088 * sx, 0, 0); th.add(M(set[k].th));
+      const sn = G(th, 0, -.42, 0); sn.add(M(set[k].sn));
+      return { ua, fa, th, sn };
+    };
+    this.R = limb('R', 1); this.L = limb('L', -1);
+    this.phase = Math.random() * 6;
+  }
+  setSet(set) {
+    this.spine.children[0].geometry = set.torso; this.head.children[0].geometry = set.head;
+    for (const k of 'LR') for (const j of ['ua', 'fa', 'th', 'sn']) this[k][j].children[0].geometry = set[k][j];
+  }
+}
+
 export const survivorSets = {
   ban: buildSet({ skin: 0xc48f68, shirt: 0x34505a, pants: 0x3a3a35, hair: 0x14100d, vest: 0x4a4a37, sleeves: 1, glove: 0x1d1c1a, pad: 1, pack: 0x4b3a26, seed: 3 }),
   han: buildSet({ skin: 0xdcae88, shirt: 0xa8342c, pants: 0x2a3342, hair: 0x1b110c, ponytail: 0xd8a531, scarf: 0xd8b46a, pack: 0x37443a, lips: 0xa84a45, shoe: 0xb9b2a4, sleeves: 1, pad: 1, seed: 5, wide: .88 }),
@@ -221,7 +227,7 @@ export const zombieSets = [
 export const bruteSet = buildSet({ zombie: 1, skin: 0x8d6f62, shirt: 0x3e3a32, pants: 0x2a2723, bald: 1, wide: 1.75, belly: 1, blood: .14, torn: 1, seed: 77 });
 
 export function makeRifle() {
-  const st = 0x25272a, wd = 0x7a4220, dk = 0x131416;
+  const st = 0x25272a, wd = 0x3a2416, dk = 0x131416;
   const g = mergeGeometries([
     part(box, st, [0, 0, 0], [0, 0, 0], [.044, .072, .27]), part(box, dk, [0, .043, .01], [0, 0, 0], [.036, .022, .24]),
     part(box, wd, [0, .004, -.215], [0, 0, 0], [.05, .055, .17]), part(cyl, wd, [0, .035, -.21], [Math.PI / 2, 0, 0], [.019, .15, .022]),

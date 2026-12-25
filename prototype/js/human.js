@@ -1,0 +1,52 @@
+// Nạp người và zombie có xương (dựng từ ảnh trên cơ thể MakeHuman CC0, xem tools/). API giống lớp Body cũ.
+import * as THREE from 'three';
+import { Motion } from './models.js';
+const DIR = 'assets/nv/', TL = new THREE.TextureLoader(), sets = {};
+const tex = (u, srgb) => new Promise((ok, no) => TL.load(DIR + u, t => { t.flipY = true; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, () => no(new Error(u))));
+const bytes = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+const rim = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += (diffuseColor.rgb*.5+vec3(.012,.018,.02))*pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.)*.35;\n#include <opaque_fragment>'); }; return m; };
+function geom(d) {
+  const g = new THREE.BufferGeometry(), q = new Uint16Array(bytes(d.pos)), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = d.lo[i % 3] + q[i] / 65535 * (d.hi[i % 3] - d.lo[i % 3]);
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(d.nor)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bytes(d.uv)), 2, true));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(bytes(d.si)), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bytes(d.sw)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(d.idx)), 1)); return g;
+}
+// list: ['vp', 'vp:a'] nghĩa là nhân vật vp và bản đổi màu a của nó
+export async function loadHumans(list, tick = () => {}) {
+  const base = [...new Set(list.map(n => n.split(':')[0]))];
+  await Promise.all(base.map(async n => {
+    const [j, c, r, b, e] = await Promise.all([fetch(DIR + n + '.json').then(r => { if (!r.ok) throw new Error(n); return r.json(); }), tex(n + '_c.jpg', true), tex(n + '_r.jpg'), tex(n + '_n.jpg'), tex(n + '_e.jpg', true)]);
+    const mk = map => rim(new THREE.MeshStandardMaterial({ map, color: 0xb4b4b4, roughnessMap: r, normalMap: b, roughness: 1 }));
+    sets[n] = { info: j.info, main: geom(j.main), misc: geom(j.misc), mat: mk(c), eye: new THREE.MeshStandardMaterial({ map: e, roughness: .3, emissive: j.info.z ? 0xffffff : 0, emissiveMap: j.info.z ? e : null, emissiveIntensity: .05 }) };
+    await Promise.all(list.filter(q => q.startsWith(n + ':')).map(async q => { sets[q] = { ...sets[n], mat: mk(await tex(`${n}_c_${q.split(':')[1]}.jpg`, true)) }; })); tick();
+  }));
+}
+const PAR = { spine: 'hips', head: 'spine', Rua: 'spine', Lua: 'spine', Rfa: 'Rua', Lfa: 'Lua', Rth: 'hips', Lth: 'hips', Rsn: 'Rth', Lsn: 'Lth' };
+function armsOnly(s) { // chỉ giữ hai cánh tay cho góc nhìn thứ nhất
+  if (s.arms) return s.arms; const g = s.main.clone(), I = g.index.array, si = g.attributes.skinIndex.array, w = g.attributes.skinWeight.array, ok = new Set(['Rua', 'Rfa', 'Lua', 'Lfa'].map(b => s.info.bones.indexOf(b))), arm = v => { let a = 0; for (let k = 0; k < 4; k++) if (ok.has(si[v * 4 + k])) a += w[v * 4 + k]; return a > 150; }, out = [];
+  for (let i = 0; i < I.length; i += 3) if (arm(I[i]) && arm(I[i + 1]) && arm(I[i + 2])) out.push(I[i], I[i + 1], I[i + 2]); g.setIndex(out); return s.arms = g;
+}
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), el = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
+export class Rig extends Motion {
+  constructor(name, { arms = false } = {}) {
+    super(); const s = this.set = sets[name], pv = s.info.piv, B = {}; this.name = name; this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt);
+    const list = s.info.bones.map(n => { const b = B[n] = new THREE.Bone(); b.name = n; b.rotation.order = /th|sn/.test(n) ? 'XYZ' : 'YXZ'; return b; });
+    for (const n of s.info.bones) { const p = pv[n], q = PAR[n] ? pv[PAR[n]] : [0, 0, 0]; B[n].position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); (PAR[n] ? B[PAR[n]] : this.tilt).add(B[n]); }
+    this.root.updateMatrixWorld(true); const sk = new THREE.Skeleton(list), add = (g, m) => { const k = new THREE.SkinnedMesh(g, m); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; this.tilt.add(k); k.bind(sk, k.matrixWorld); return k; };
+    if (arms) add(armsOnly(s), s.mat); else { add(s.main, s.mat); add(s.misc, s.eye).castShadow = false; }
+    this.hips = B.hips; this.spine = B.spine; this.head = B.head; this.R = { ua: B.Rua, fa: B.Rfa, th: B.Rth, sn: B.Rsn }; this.L = { ua: B.Lua, fa: B.Lfa, th: B.Lth, sn: B.Lsn }; this.hy = pv.hips[1]; this.phase = Math.random() * 6;
+    const w = s.info.wr; this.R.wr = new THREE.Vector3(w[0] - pv.Rfa[0], w[1] - pv.Rfa[1], w[2] - pv.Rfa[2]); this.L.wr = this.R.wr.clone(); this.L.wr.x *= -1;
+  }
+  // Đưa cổ tay tới điểm t (toạ độ của khúc lưng): tính khuỷu tay theo hai khúc xương
+  reach(k, t, pole, roll = 0) {
+    const a = this[k], S = a.ua.position, A = a.fa.position.length(), C = a.wr.length(); v1.copy(t).sub(S); let d = v1.length(); v1.divideScalar(d); d = Math.min(d, (A + C) * .995);
+    const x = (A * A - C * C + d * d) / (2 * d), h = Math.sqrt(Math.max(0, A * A - x * x)); v2.copy(pole).addScaledVector(v1, -pole.dot(v1)).normalize(); el.copy(v1).multiplyScalar(x).addScaledVector(v2, h);
+    a.ua.quaternion.setFromUnitVectors(v3.copy(a.fa.position).normalize(), v2.copy(el).normalize()); v1.multiplyScalar(d).sub(el).normalize().applyQuaternion(q1.copy(a.ua.quaternion).invert());
+    a.fa.quaternion.setFromUnitVectors(v3.copy(a.wr).normalize(), v1); if (roll) a.fa.quaternion.multiply(q2.setFromAxisAngle(v3, roll));
+  }
+  hold(gun, off, rl = 0) { // hai tay ôm súng; off: gốc của khúc lưng trong hệ toạ độ chứa súng
+    const G = gun.userData.grip || GRIP; v0.set(...G.R).applyQuaternion(gun.quaternion).add(gun.position).sub(off); this.reach('R', v0, PR, G.rr);
+    v0.set(G.L[0], G.L[1] - rl * .14, G.L[2] + rl * .1).applyQuaternion(gun.quaternion).add(gun.position).sub(off); this.reach('L', v0, PL, G.lr);
+  }
+  aim(speed, dt, pitch, t, o = {}) { super.aim(speed, dt, pitch, t, o); if (this.gun) this.hold(this.gun, ZERO, o.reload ? .6 + Math.sin(t * 7) * .4 : 0); }
+}
+const v0 = new THREE.Vector3(), ZERO = new THREE.Vector3(), PR = new THREE.Vector3(.75, -1, .2), PL = new THREE.Vector3(-.6, -1, .1), GRIP = { R: [.02, -.1, .185], L: [-.045, -.085, -.12], rr: 0, lr: 0 };
