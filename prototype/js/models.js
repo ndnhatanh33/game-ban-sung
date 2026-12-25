@@ -1,6 +1,7 @@
 // Nhân vật, zombie và súng: dựng hoàn toàn bằng code, không dùng model có bản quyền.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { img, geo as real } from './assets.js';
 
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler();
 const col = new THREE.Color();
@@ -25,9 +26,11 @@ export const prim = { sph, box, cyl, cone, caps, taper };
 
 // Vật liệu dùng chung, thêm viền sáng để nhân vật tách khỏi nền tối
 export const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 });
-bodyMat.onBeforeCompile = s => {
+bodyMat.onBeforeCompile = s => { // phủ vân bẩn chụp thật theo 3 trục để da và vải không trơn như nhựa
+  s.uniforms.grime = { value: img.worn_mossy_plasterwall_c }; s.vertexShader = 'varying vec3 oP,oN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\noP=position;oN=abs(normal);');
+  s.fragmentShader = 'uniform sampler2D grime;varying vec3 oP,oN;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 tw=oN/(oN.x+oN.y+oN.z);vec3 gr=texture2D(grime,oP.zy*2.3).rgb*tw.x+texture2D(grime,oP.xz*2.3).rgb*tw.y+texture2D(grime,oP.xy*2.3).rgb*tw.z;float gl=dot(gr,vec3(.333));diffuseColor.rgb*=.35+gl*1.7;');
   s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>',
-    `outgoingLight += (diffuseColor.rgb*.5+vec3(.05,.08,.085))*pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.)*.75;
+    `outgoingLight += (diffuseColor.rgb*.25+vec3(.018,.026,.028))*pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.)*.75;
      #include <opaque_fragment>`);
 };
 export const gunMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.45 });
@@ -233,14 +236,11 @@ export function makeRifle() {
   const m = new THREE.Mesh(g, gunMat); m.castShadow = true; m.userData.muzzle = new THREE.Vector3(0, .012, -.62); return m;
 }
 export function makePistol() {
-  const st = 0x2b2d30, dk = 0x141517;
-  const m = new THREE.Mesh(mergeGeometries([
-    part(box, st, [0, .02, -.05], [0, 0, 0], [.03, .035, .2]), part(box, dk, [0, -.008, -.04], [0, 0, 0], [.028, .025, .17]),
-    part(box, dk, [0, -.065, .03], [-.22, 0, 0], [.029, .11, .046]), part(cyl, dk, [0, .022, -.155], [Math.PI / 2, 0, 0], [.008, .02, .008]),
-    part(box, dk, [0, .042, -.14], [0, 0, 0], [.005, .01, .008]), part(box, dk, [0, .042, .035], [0, 0, 0], [.018, .01, .008]),
-    part(new THREE.TorusGeometry(.022, .004, 6, 12), dk, [0, -.03, -.03], [0, Math.PI / 2, 0]),
-  ]), gunMat); m.castShadow = true; m.userData.muzzle = new THREE.Vector3(0, .022, -.18); return m;
+  const { g, m } = real.service_pistol[0], c = g.clone(); c.computeBoundingBox(); const b = c.boundingBox, z = b.getSize(new THREE.Vector3()), o = b.getCenter(new THREE.Vector3());
+  c.translate(-o.x, -b.max.y, -o.z); if (z.x > z.z) c.rotateY(PISTOL_YAW); c.scale(1.05, 1.05, 1.05); c.translate(0, .04, -.03);
+  const me = new THREE.Mesh(c, m); me.castShadow = true; me.userData.muzzle = new THREE.Vector3(0, .022, -.16); return me;
 }
+const PISTOL_YAW = Math.PI / 2;
 export function makeBomb() {
   return new THREE.Mesh(mergeGeometries([
     part(cyl, 0x6c6f70, [0, 0, 0], [0, 0, 0], [.032, .2, .032]), part(cyl, 0x3a3c3d, [0, .1, 0], [0, 0, 0], [.038, .03, .038]),

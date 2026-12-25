@@ -8,10 +8,16 @@ Tên game, cốt truyện và nhân vật là đề xuất, đổi được. Tê
 |---|---|---|---|
 | Hân vào chơi | Mở link | Cài game, mở Steam | Cài game nặng |
 | Dùng lại code của `online-quiz-game` | Có | Không | Không |
-| Trần đồ hoạ | Khá, phong cách hoá | Khá hơn | Cao nhất |
-| Chơi trên điện thoại | Có, cảm ứng khó bắn hơn chuột | Phải đóng gói riêng | Không phù hợp |
+| Trần đồ hoạ | Khá, tuỳ chất lượng model | Khá hơn | Cao nhất |
+| Chơi bằng trình duyệt điện thoại | Có, cần trợ ngắm | Hạn chế | Không, UE5 không còn xuất ra web |
 
-**Chọn web.** Đánh đổi: không đạt được hình tả thực kiểu Unreal. Hướng hình là phong cách hoá, dựa vào ánh sáng, mưa và sương.
+**Chọn web**, vì điện thoại là máy chính và PC cũng chơi bằng trình duyệt.
+
+Yêu cầu hình: tả thực, tối, rùng rợn; người và zombie phải giống thật.
+
+- **Môi trường:** dùng ảnh chụp vật liệu và đồ vật quét 3D của Poly Haven (CC0). Đã có trong bản thử.
+- **Người và zombie:** phải dùng model do hoạ sĩ làm hoặc quét từ người thật. Đã thử tự sinh từ dữ liệu MakeHuman, kết quả xấu, đã bỏ. Nhân vật trong bản thử hiện chỉ là hình tạm.
+- **Giấy phép:** repo này công khai, không đưa file model gốc của Mixamo hay Fab lên đây khi chưa rõ điều khoản cho phép.
 
 ## 2. Phần mạng: cái gì lấy từ `online-quiz-game`
 
@@ -62,7 +68,7 @@ Bốn người lỡ chuyến di tản tìm đường ra biển. Hân là hướn
 ## 5. Thứ tự làm
 
 1. **Nối mạng trước:** hai người cùng đi, bắn, thấy cùng zombie, chat và mic trong màn 1. Rủi ro lớn nhất nằm ở đây.
-2. **Hình thật:** thay nhân vật dựng bằng code bằng model có xương và động tác. Ứng viên là bộ Zombie Apocalypse Kit của Quaternius (4 nhân vật, 4 kẻ địch, định dạng glTF, ghi là CC0). Kiểm tra lại file giấy phép khi tải.
+2. **Hình thật:** thay nhân vật tạm bằng model tả thực có xương và động tác. Cần chọn nguồn model trước.
 3. **Đủ cơ chế:** thêm súng, zombie đặc biệt, ragdoll, phòng an toàn.
 4. **Màn 2 đến 5**, làm xong màn nào chơi được màn đó.
 5. **Tối ưu và phát hành** lên GitHub Pages như `online-quiz-game`.
@@ -79,5 +85,5 @@ Bốn người lỡ chuyến di tản tìm đường ra biển. Hân là hướn
 
 - Valve, [The AI Systems of Left 4 Dead](https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) và [Replayable Cooperative Game Design](https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf). Phần nhịp ba pha lấy qua kết quả tìm kiếm, chưa đọc hết hai tài liệu này.
 - Cloudflare, [giá Realtime TURN](https://developers.cloudflare.com/realtime/pricing/) (qua kết quả tìm kiếm, 25/12/2026).
-- Quaternius, [Zombie Apocalypse Kit](https://quaternius.com/packs/zombieapocalypsekit.html).
+- [Poly Haven](https://polyhaven.com/license), CC0: ảnh vật liệu và đồ vật trong `prototype/assets/`.
 - [Three.js](https://threejs.org), giấy phép MIT, bản sao ở `prototype/vendor/LICENSE`.
