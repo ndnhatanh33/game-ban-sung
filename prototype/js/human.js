@@ -15,7 +15,7 @@ export async function loadHumans(list, tick = () => {}) {
   const base = [...new Set(list.map(n => n.split(':')[0]))];
   await Promise.all(base.map(async n => {
     const [j, c, r, b, e] = await Promise.all([fetch(DIR + n + '.json').then(r => { if (!r.ok) throw new Error(n); return r.json(); }), tex(n + '_c.jpg', true), tex(n + '_r.jpg'), tex(n + '_n.jpg'), tex(n + '_e.jpg', true)]);
-    const mk = map => rim(new THREE.MeshStandardMaterial({ map, color: 0xb4b4b4, roughnessMap: r, normalMap: b, roughness: 1 }));
+    const mk = map => rim(new THREE.MeshStandardMaterial({ map, color: 0xb4b4b4, roughnessMap: r, normalMap: b, roughness: 1, side: THREE.DoubleSide }));
     sets[n] = { info: j.info, main: geom(j.main), misc: geom(j.misc), mat: mk(c), eye: new THREE.MeshStandardMaterial({ map: e, roughness: .3, emissive: j.info.z ? 0xffffff : 0, emissiveMap: j.info.z ? e : null, emissiveIntensity: .05 }) };
     await Promise.all(list.filter(q => q.startsWith(n + ':')).map(async q => { sets[q] = { ...sets[n], mat: mk(await tex(`${n}_c_${q.split(':')[1]}.jpg`, true)) }; })); tick();
   }));

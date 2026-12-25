@@ -226,20 +226,34 @@ export const zombieSets = [
 ].map(o => ({ ...o, shirt: new THREE.Color(o.shirt).lerp(new THREE.Color(0x3a372c), .5).getHex(), pants: new THREE.Color(o.pants).lerp(new THREE.Color(0x24211b), .4).getHex() })).map((o, i) => buildSet({ zombie: 1, skin: zs[i % 5], hair: 0x17130f, blood: .13, seed: 20 + i * 7, ...o }));
 export const bruteSet = buildSet({ zombie: 1, skin: 0x8d6f62, shirt: 0x3e3a32, pants: 0x2a2723, bald: 1, wide: 1.75, belly: 1, blood: .14, torn: 1, seed: 77 });
 
-export function makeRifle() {
-  const st = 0x25272a, wd = 0x3a2416, dk = 0x131416;
-  const g = mergeGeometries([
-    part(box, st, [0, 0, 0], [0, 0, 0], [.044, .072, .27]), part(box, dk, [0, .043, .01], [0, 0, 0], [.036, .022, .24]),
-    part(box, wd, [0, .004, -.215], [0, 0, 0], [.05, .055, .17]), part(cyl, wd, [0, .035, -.21], [Math.PI / 2, 0, 0], [.019, .15, .022]),
-    part(cyl, dk, [0, .012, -.42], [Math.PI / 2, 0, 0], [.0105, .27, .0105]), part(cyl, dk, [0, .012, -.565], [Math.PI / 2, 0, 0], [.016, .05, .016]),
-    part(box, dk, [0, .045, -.505], [0, 0, 0], [.008, .06, .014]), part(box, dk, [0, .062, -.09], [0, 0, 0], [.03, .018, .03]),
-    part(box, wd, [0, -.032, .22], [-.13, 0, 0], [.038, .078, .2]), part(box, wd, [0, -.05, .325], [-.13, 0, 0], [.04, .115, .05]),
-    part(box, wd, [0, -.075, .095], [-.35, 0, 0], [.034, .105, .045]),
-    part(box, st, [0, -.085, -.06], [.12, 0, 0], [.028, .1, .062]), part(box, st, [0, -.17, -.083], [.38, 0, 0], [.028, .1, .06]),
-    part(box, dk, [0, -.055, .035], [0, 0, 0], [.012, .006, .07]), part(cyl, st, [.03, .02, -.02], [0, 0, Math.PI / 2], [.006, .03, .006]),
-    part(cyl, 0x111214, [.036, -.004, -.3], [Math.PI / 2, 0, 0], [.014, .09, .014]), // đèn pin gắn súng
+// Tấm cắt theo hình nhìn ngang (z, y), vát cạnh để bắt sáng như kim loại thật
+const slab = (pts, w, bv = .004) => {
+  const sh = new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(-z, y))), g = new THREE.ExtrudeGeometry(sh, { depth: w - bv * 2, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 2, steps: 1 });
+  g.translate(0, 0, -(w - bv * 2) / 2); g.rotateY(Math.PI / 2); return g.toNonIndexed();
+};
+const flat = l => mergeGeometries(l.map(g => g.index ? g.toNonIndexed() : g));
+let rifleGeo;
+export function makeRifle() { // súng trường ngắn kiểu quân dụng: thân hợp kim, ốp nhựa đen, ống ngắm chấm đỏ
+  const st = 0x34373a, dk = 0x1b1d1f, pl = 0x24262a, wear = 0x55585a, tan = 0x6b5c44;
+  rifleGeo ||= flat([
+    part(slab([[-.09, .036], [.13, .036], [.135, .012], [.13, -.004], [-.09, -.004]], .04), st), // thân trên
+    part(slab([[-.085, -.002], [.128, -.002], [.128, -.03], [.075, -.036], [.02, -.034], [-.02, -.052], [-.085, -.048]], .034), dk), // thân dưới
+    ...[...Array(13)].map((_, i) => part(slab([[-.33 + i * .036, .038], [-.314 + i * .036, .038], [-.314 + i * .036, .048], [-.33 + i * .036, .048]], .021, .0015), dk)), // ray
+    part(slab([[-.335, .032], [-.092, .034], [-.092, -.026], [-.335, -.02]], .05, .009), pl), // ốp tay
+    ...[-1, 1].flatMap(k => [...Array(5)].map((_, i) => part(cyl, 0x08090a, [k * .0245, .006, -.3 + i * .043], [0, 0, Math.PI / 2], [.006, .004, .014]))),
+    part(cyl, wear, [0, .008, -.4], [Math.PI / 2, 0, 0], [.0085, .16, .0085]), part(cyl, dk, [0, .008, -.5], [Math.PI / 2, 0, 0], [.0125, .06, .0125]), part(cyl, dk, [0, .008, -.462], [Math.PI / 2, 0, 0], [.0145, .012, .0145]),
+    part(slab([[-.352, .03], [-.338, .03], [-.34, .072], [-.35, .072]], .007, .001), dk), // đầu ruồi
+    part(slab([[.06, -.034], [.098, -.034], [.135, -.135], [.092, -.142]], .03, .007), pl), // tay cầm
+    part(slab([[-.078, -.045], [-.022, -.045], [-.03, -.1], [-.052, -.19], [-.108, -.176], [-.086, -.1]], .024, .004), wear), // băng đạn
+    part(slab([[-.018, -.06], [.066, -.056], [.066, -.05], [-.012, -.053]], .01, .001), dk), part(slab([[.014, -.034], [.022, -.034], [.018, -.054], [.012, -.052]], .006, .001), wear), // vòng cò, cò
+    part(cyl, st, [0, .01, .2], [Math.PI / 2, 0, 0], [.014, .16, .014]), part(slab([[.185, .03], [.325, .03], [.332, -.095], [.31, -.1], [.285, -.03], [.185, -.012]], .032, .006), pl), // báng
+    part(slab([[.327, .032], [.338, .03], [.344, -.096], [.333, -.1]], .034, .002), 0x0d0e0f),
+    part(slab([[-.03, .046], [.05, .046], [.045, .058], [-.025, .058]], .026, .002), dk), part(cyl, dk, [0, .077, .01], [Math.PI / 2, 0, 0], [.021, .062, .021]), part(cyl, 0x2b0d0a, [0, .077, .0415], [Math.PI / 2, 0, 0], [.0165, .001, .0165]), part(cyl, 0x1a2a38, [0, .077, -.0215], [Math.PI / 2, 0, 0], [.0165, .001, .0165]), // ống ngắm
+    part(slab([[-.02, .024], [.035, .024], [.035, .008], [-.02, .008]], .0425, .001), wear), part(cyl, wear, [.03, .022, .1], [0, 0, Math.PI / 2], [.005, .02, .005]), // cửa vỏ đạn
+    part(cyl, dk, [.036, .004, -.3], [Math.PI / 2, 0, 0], [.013, .085, .013]), part(cyl, 0xc9c6b4, [.036, .004, -.3435], [Math.PI / 2, 0, 0], [.0105, .001, .0105]), // đèn pin
+    ...[0, 1, 2].map(i => part(cyl, tan, [0, .003, -.135 - i * .013], [Math.PI / 2, 0, 0], [.0295, .012, .035])), // quấn vải
   ]);
-  const m = new THREE.Mesh(g, gunMat); m.castShadow = true; m.userData.muzzle = new THREE.Vector3(0, .012, -.62); return m;
+  const m = new THREE.Mesh(rifleGeo, gunMat); m.castShadow = true; m.userData.muzzle = new THREE.Vector3(0, .008, -.54); return m;
 }
 export function makePistol() {
   const { g, m } = real.service_pistol[0], c = g.clone(); c.computeBoundingBox(); const b = c.boundingBox, z = b.getSize(new THREE.Vector3()), o = b.getCenter(new THREE.Vector3());
