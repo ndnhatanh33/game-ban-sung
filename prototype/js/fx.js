@@ -1,0 +1,79 @@
+// Hiệu ứng: mưa, máu, tia lửa, vệt đạn, vỏ đạn, vết máu, nổ + âm thanh tổng hợp bằng WebAudio
+import * as THREE from 'three';
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+export class FX {
+  constructor(scene) {
+    this.scene = scene;
+    /* hạt */
+    const N = this.N = 900, g = new THREE.BufferGeometry(); this.p = [...Array(N)].map(() => ({ l: 0 })); this.i = 0;
+    this.pos = new Float32Array(N * 3).fill(-99); this.col = new Float32Array(N * 4); this.size = new Float32Array(N);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('c', new THREE.BufferAttribute(this.col, 4)); g.setAttribute('s', new THREE.BufferAttribute(this.size, 1));
+    this.pts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { h: { value: 800 } },
+      vertexShader: 'attribute vec4 c;attribute float s;varying vec4 k;uniform float h;void main(){k=c;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(s*h/-m.z,260.);gl_Position=projectionMatrix*m;}',
+      fragmentShader: 'varying vec4 k;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(k.rgb,k.a*smoothstep(.5,.2,d));}' }));
+    this.pts.frustumCulled = false; scene.add(this.pts);
+    /* mưa */
+    const rn = 2600, rp = new Float32Array(rn * 6), re = new Float32Array(rn * 2);
+    for (let i = 0; i < rn; i++) { const x = Math.random() * 30, y = Math.random() * 14, z = Math.random() * 30; rp.set([x, y, z, x, y, z], i * 6); re[i * 2 + 1] = 1; }
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('e', new THREE.BufferAttribute(re, 1));
+    this.rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: V(0, 0, 0) } },
+      vertexShader: 'attribute float e;uniform float t;uniform vec3 c;varying float a;void main(){vec3 p=position;p.y-=t*17.;p.x+=t*1.2;p=mod(p-c+vec3(15.,0.,15.),vec3(30.,14.,30.))+c-vec3(15.,0.,15.);p.y=mod(position.y-t*17.,14.);p.y+=e*.42;p.x-=e*.03;vec4 m=modelViewMatrix*vec4(p,1.);a=smoothstep(.6,3.,-m.z)*(1.-e*.7)*smoothstep(26.,5.,-m.z);gl_Position=projectionMatrix*m;}',
+      fragmentShader: 'varying float a;void main(){gl_FragColor=vec4(vec3(.5,.56,.55)*a*.26,1.);}' })); this.rain.frustumCulled = false; scene.add(this.rain);
+    /* gợn mưa trên mặt đường */
+    const sn = 240; this.sp = new THREE.InstancedMesh(new THREE.RingGeometry(.75, 1, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fa09c, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending }), sn);
+    this.sp.frustumCulled = false; this.sd = [...Array(sn)].map(() => ({ x: 0, z: 0, t: Math.random() })); scene.add(this.sp);
+    /* vệt đạn */
+    this.tr = [...Array(16)].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(.018, .018, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd9a0).multiplyScalar(2.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; m.frustumCulled = false; scene.add(m); return { m, l: 0 }; }); this.ti = 0;
+    /* vết máu */
+    const bc = document.createElement('canvas'); bc.width = bc.height = 128; const q = bc.getContext('2d'); q.fillStyle = '#fff';
+    for (let i = 0; i < 46; i++) { const a = Math.random() * 6.3, r = Math.pow(Math.random(), 1.6) * 56, s = Math.max(1.5, 17 - r * .28) * (.4 + Math.random() * .8); q.beginPath(); q.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, s, 0, 7); q.fill(); }
+    this.dn = 160; this.di = 0; this.dec = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x3a0605, alphaMap: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false, roughness: .18, polygonOffset: true, polygonOffsetFactor: -3 }), this.dn);
+    this.dec.frustumCulled = false; this.m = new THREE.Matrix4(); for (let i = 0; i < this.dn; i++) this.dec.setMatrixAt(i, this.m.makeScale(0, 0, 0)); scene.add(this.dec);
+    /* vỏ đạn */
+    this.cn = 50; this.ci = 0; this.cs = [...Array(this.cn)].map(() => ({ p: V(0, -9, 0), v: V(0, 0, 0), r: V(0, 0, 0), l: 0 }));
+    this.cas = new THREE.InstancedMesh(new THREE.CylinderGeometry(.006, .006, .036, 6), new THREE.MeshStandardMaterial({ color: 0xc69a3d, metalness: .8, roughness: .3 }), this.cn); this.cas.frustumCulled = false; scene.add(this.cas);
+    this.o = new THREE.Object3D();
+  }
+  one(x, y, z, vx, vy, vz, r, g, b, a, s, l, grav = 9, grow = 0) { const p = this.p[this.i], i = this.i; this.i = (i + 1) % this.N; Object.assign(p, { vx, vy, vz, a, s, l, L: l, grav, grow }); this.pos.set([x, y, z], i * 3); this.col.set([r, g, b, a], i * 4); }
+  blood(p, d, n = 10) { for (let i = 0; i < n; i++) { const k = .3 + Math.random() * .7; this.one(p.x, p.y, p.z, d.x * 3 * k + (Math.random() - .5) * 2.6, Math.random() * 2.4, d.z * 3 * k + (Math.random() - .5) * 2.6, .24 * k, .012, .01, .95, .03 + Math.random() * .07, .5 + Math.random() * .3); } this.one(p.x, p.y, p.z, d.x, .3, d.z, .2, .01, .01, .45, .3, .3, 0, 1.4); }
+  spark(p, n) { for (let i = 0; i < 5; i++) this.one(p.x, p.y, p.z, n[0] * 3 + (Math.random() - .5) * 4, n[1] * 3 + Math.random() * 2, n[2] * 3 + (Math.random() - .5) * 4, 2.4, 1.3, .5, 1, .025, .25); this.one(p.x, p.y, p.z, n[0], .4 + n[1], n[2], .2, .2, .18, .4, .16, .6, -.3, .8); }
+  smoke(p, d) { this.one(p.x, p.y, p.z, d.x, .5, d.z, .24, .24, .22, .16, .09, .5, -.6, .9); }
+  boom(p) { for (let i = 0; i < 70; i++) { const a = Math.random() * 6.3, e = Math.random(), s = 2 + Math.random() * 9; this.one(p.x, p.y + .2, p.z, Math.cos(a) * s * (1 - e * .5), e * 8, Math.sin(a) * s * (1 - e * .5), 3, 1.3 * Math.random() + .4, .15, .9, .16 + Math.random() * .5, .3 + Math.random() * .4, 6, .6); } for (let i = 0; i < 26; i++) this.one(p.x + Math.random() * 2 - 1, p.y + .4, p.z + Math.random() * 2 - 1, Math.random() * 4 - 2, 1 + Math.random() * 2, Math.random() * 4 - 2, .07, .07, .065, .55, .9, 1.6, -.4, 1.5); }
+  tracer(a, b) { const t = this.tr[this.ti++ % 16], l = a.distanceTo(b); t.m.position.copy(a).lerp(b, .5); t.m.lookAt(b); t.m.scale.set(1, 1, l); t.m.visible = true; t.l = .055; }
+  casing(p, r) { const c = this.cs[this.ci++ % this.cn]; c.p.copy(p); c.v.copy(r).multiplyScalar(1.6 + Math.random()).add(V(0, 1.6 + Math.random(), 0)); c.l = 6; }
+  decal(p, n = [0, 1, 0], s = 1) { const o = this.o; o.position.set(p.x + n[0] * .012, p.y + n[1] * .02, p.z + n[2] * .012); o.lookAt(o.position.x + n[0], o.position.y + n[1], o.position.z + n[2]); o.rotateZ(Math.random() * 6); o.scale.setScalar(s * (.7 + Math.random() * .6)); o.updateMatrix(); this.dec.setMatrixAt(this.di++ % this.dn, o.matrix); this.dec.instanceMatrix.needsUpdate = true; }
+  update(dt, cam, t) {
+    for (let i = 0; i < this.N; i++) { const p = this.p[i]; if (p.l <= 0) { this.size[i] = 0; continue; } p.l -= dt; p.vy -= p.grav * dt; const k = i * 3; this.pos[k] += p.vx * dt; this.pos[k + 1] = Math.max(.02, this.pos[k + 1] + p.vy * dt); this.pos[k + 2] += p.vz * dt; this.col[i * 4 + 3] = p.a * Math.max(0, p.l / p.L); p.s += p.grow * dt; this.size[i] = p.s; }
+    const a = this.pts.geometry.attributes; a.position.needsUpdate = a.c.needsUpdate = a.s.needsUpdate = true;
+    this.rain.material.uniforms.t.value = t % 1000; this.rain.material.uniforms.c.value.copy(cam.position);
+    const o = this.o; o.rotation.set(0, 0, 0);
+    this.sd.forEach((s, i) => { s.t += dt * 2.6; if (s.t > 1) { s.t = Math.random() * .3; const r = Math.sqrt(Math.random()) * 13, q = Math.random() * 6.3; s.x = cam.position.x + Math.cos(q) * r; s.z = cam.position.z + Math.sin(q) * r; } o.position.set(s.x, Math.abs(s.x) > 7 ? .1 : .015, s.z); o.scale.setScalar(.02 + s.t * .1); o.updateMatrix(); this.sp.setMatrixAt(i, o.matrix); }); this.sp.instanceMatrix.needsUpdate = true;
+    for (const q of this.tr) if (q.l > 0) { q.l -= dt; q.m.material.opacity = Math.max(0, q.l / .055) * .7; if (q.l <= 0) q.m.visible = false; }
+    this.cs.forEach((c, i) => { if (c.l > 0) { c.l -= dt; c.v.y -= 9.8 * dt; c.p.addScaledVector(c.v, dt); if (c.p.y < .02) { c.p.y = .02; c.v.y *= -.35; c.v.x *= .5; c.v.z *= .5; } else { c.r.x += dt * 20; c.r.z += dt * 13; } } o.position.copy(c.p); o.rotation.set(c.r.x, 0, c.r.z); o.scale.setScalar(c.l > 0 ? 1 : 0); o.updateMatrix(); this.cas.setMatrixAt(i, o.matrix); }); this.cas.instanceMatrix.needsUpdate = true;
+  }
+}
+
+export class Sound {
+  start() {
+    if (this.c) { this.c.resume(); return; }
+    try { this.c = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+    const c = this.c; this.out = c.createGain(); this.out.gain.value = .5; const k = c.createDynamicsCompressor(); this.out.connect(k); k.connect(c.destination);
+    const n = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const r = c.createBufferSource(); r.buffer = n; r.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .3; const g = c.createGain(); g.gain.value = .05; r.connect(f).connect(g).connect(this.out); r.start();
+    for (const [q, v] of [[55, .05], [58.3, .04], [82, .018]]) { const o = c.createOscillator(), h = c.createGain(); o.type = 'sawtooth'; o.frequency.value = q; const lp = c.createBiquadFilter(); lp.frequency.value = 190; h.gain.value = v; o.connect(lp).connect(h).connect(this.out); o.start(); }
+  }
+  mute(m) { if (this.c) this.out.gain.value = m ? 0 : .5; }
+  noise(vol, dur, freq, type = 'lowpass', to) { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; f.type = type; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random()); s.stop(t + dur); }
+  tone(vol, dur, f0, f1, type = 'sine') { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(this.out); o.start(); o.stop(t + dur); }
+  shot(v = 1, pistol) { this.noise(.8 * v, pistol ? .16 : .22, pistol ? 3800 : 5200, 'lowpass', 350); this.tone(.6 * v, .11, pistol ? 210 : 155, 45); this.noise(.12 * v, .6, 900, 'lowpass', 150); }
+  hit(head) { this.noise(.22, .07, head ? 2600 : 900); if (head) this.tone(.12, .09, 900, 300, 'triangle'); }
+  growl(v) { const f = 70 + Math.random() * 60; this.tone(.22 * v, .5 + Math.random() * .5, f * 1.7, f, 'sawtooth'); this.noise(.13 * v, .5, 700, 'bandpass', 260); }
+  hurt() { this.tone(.25, .2, 190, 90, 'square'); this.noise(.3, .12, 600); }
+  click(f = 1700) { this.noise(.22, .04, f, 'highpass'); }
+  step() { this.noise(.06, .08, 480); }
+  beep() { this.tone(.2, .07, 1500, 1500, 'square'); }
+  boom() { this.noise(1.2, 1.3, 1500, 'lowpass', 50); this.tone(1, .7, 90, 25); }
+  horde() { for (const f of [98, 103.8, 146.8]) this.tone(.22, 2.6, f, f * .94, 'sawtooth'); }
+  engine() { this.tone(.35, 2.2, 30, 78, 'sawtooth'); }
+}
