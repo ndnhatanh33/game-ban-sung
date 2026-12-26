@@ -1,9 +1,10 @@
 // Nạp người và zombie có xương (dựng từ ảnh trên cơ thể MakeHuman CC0, xem tools/). API giống lớp Body cũ.
 import * as THREE from 'three';
+import { vl, THAP, KHUC } from './hinh.js';
 import { Motion } from './models.js';
 const DIR = 'assets/nv/', TL = new THREE.TextureLoader(), sets = {};
 // điện thoại: thu ảnh của zombie còn một nửa cạnh để đỡ tốn bộ nhớ đồ hoạ
-const gon = matchMedia('(pointer:coarse)').matches, chinh = /^(nam|han|khoa|minh)_/;
+const gon = THAP, chinh = /^(nam|han|khoa|minh)_/;
 const nho = (t, u) => { if (!gon || chinh.test(u) || t.image.width < 1000) return; const c = document.createElement('canvas'); c.width = t.image.width >> 1; c.height = t.image.height >> 1; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; };
 const tex = (u, srgb) => new Promise((ok, no) => TL.load(DIR + u, t => { nho(t, u); t.flipY = true; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, () => no(new Error(u))));
 const bytes = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
@@ -11,7 +12,7 @@ const rim = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShade
 function geom(d) {
   const g = new THREE.BufferGeometry(), q = new Uint16Array(bytes(d.pos)), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = d.lo[i % 3] + q[i] / 65535 * (d.hi[i % 3] - d.lo[i % 3]);
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(d.nor)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bytes(d.uv)), 2, true));
-  g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(bytes(d.si)), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bytes(d.sw)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(d.idx)), 1)); return g;
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(bytes(d.si)), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bytes(d.sw)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(THAP && d.idxl || d.idx)), 1)); return g;
 }
 const HK = new Set(['nu:bac', 'bo:bun']); // biến thể có ảnh tóc riêng
 // list: ['vp', 'vp:a'] nghĩa là nhân vật vp và bản đổi màu a của nó
@@ -19,9 +20,9 @@ export async function loadHumans(list, tick = () => {}) {
   const base = [...new Set(list.map(n => n.split(':')[0]))];
   await Promise.all(base.map(async n => {
     const [j, c, r, b, e] = await Promise.all([fetch(DIR + n + '.json').then(r => { if (!r.ok) throw new Error(n); return r.json(); }), tex(n + '_c.jpg', true), tex(n + '_r.jpg'), tex(n + '_n.jpg'), tex(n + '_e.jpg', true)]);
-    const mk = map => rim(new THREE.MeshStandardMaterial({ map, color: 0xb4b4b4, roughnessMap: r, normalMap: b, roughness: 1, side: THREE.DoubleSide }));
-    sets[n] = { info: j.info, main: geom(j.main), misc: geom(j.misc), mat: mk(c), eye: new THREE.MeshStandardMaterial({ map: e, roughness: .3, emissive: j.info.z ? 0xffffff : 0, emissiveMap: j.info.z ? e : null, emissiveIntensity: .05 }) };
-    if (j.hair) { sets[n].hair = geom(j.hair); sets[n].hmat = new THREE.MeshStandardMaterial({ map: await tex(n + '_h.webp', true), color: 0xb4b4b4, roughness: .7, alphaTest: .1, transparent: true, side: THREE.DoubleSide }); }
+    const mk = map => rim(vl({ map, color: 0xb4b4b4, roughnessMap: r, normalMap: b, roughness: 1, side: THREE.DoubleSide }, 'nguoi'));
+    sets[n] = { info: j.info, main: geom(j.main), misc: geom(j.misc), mat: mk(c), eye: vl({ map: e, roughness: .3, emissive: j.info.z ? 0xffffff : 0, emissiveMap: j.info.z ? e : null, emissiveIntensity: .05 }) };
+    if (j.hair) { sets[n].hair = geom(j.hair); sets[n].hmat = vl({ map: await tex(n + '_h.webp', true), color: 0xb4b4b4, roughness: .7, alphaTest: .1, transparent: true, side: THREE.DoubleSide }); }
     await Promise.all(list.filter(q => q.startsWith(n + ':')).map(async q => { const k = q.split(':')[1]; sets[q] = { ...sets[n], mat: mk(await tex(`${n}_c_${k}.jpg`, true)), la: k === 'la' }; if (HK.has(q)) { sets[q].hmat = sets[n].hmat.clone(); sets[q].hmat.map = await tex(`${n}_h_${k}.webp`, true); } })); tick();
   }));
 }
@@ -33,12 +34,12 @@ function armsOnly(s) { // chỉ giữ hai cánh tay cho góc nhìn thứ nhất
 // Nón lá cho ông áo chàm
 let nonGeo, nonMat;
 function nonLa() {
-  if (!nonGeo) { nonGeo = new THREE.ConeGeometry(.235, .165, 28, 1, true); const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#a8946a'; g.fillRect(0, 0, 256, 64); for (let i = 0; i < 128; i++) { g.fillStyle = `rgba(${i % 2 ? '60,45,25' : '225,208,165'},${.08 + Math.random() * .22})`; g.fillRect(i * 2, 0, 1 + Math.random(), 64); } g.fillStyle = 'rgba(70,52,30,.55)'; for (let i = 1; i < 8; i++) g.fillRect(0, i * 8, 256, 1); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; nonMat = new THREE.MeshStandardMaterial({ map: t, color: 0x9a9a9a, roughness: .85, side: THREE.DoubleSide }); }
+  if (!nonGeo) { nonGeo = new THREE.ConeGeometry(.235, .165, 28, 1, true); const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#a8946a'; g.fillRect(0, 0, 256, 64); for (let i = 0; i < 128; i++) { g.fillStyle = `rgba(${i % 2 ? '60,45,25' : '225,208,165'},${.08 + Math.random() * .22})`; g.fillRect(i * 2, 0, 1 + Math.random(), 64); } g.fillStyle = 'rgba(70,52,30,.55)'; for (let i = 1; i < 8; i++) g.fillRect(0, i * 8, 256, 1); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; nonMat = vl({ map: t, color: 0x9a9a9a, roughness: .85, side: THREE.DoubleSide }); }
   const m = new THREE.Mesh(nonGeo, nonMat); m.castShadow = true; return m;
 }
 // Kính của Minh: gọng là ống mảnh, tròng là tấm trong mờ
 function glasses(i, o) {
-  const g = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: 0x4a4642, metalness: .8, roughness: .35 }), lens = new THREE.MeshStandardMaterial({ color: 0xbfd4dc, transparent: true, opacity: .1, roughness: .05, metalness: .3, side: THREE.DoubleSide, depthWrite: false });
+  const g = new THREE.Group(), gm = vl({ color: 0x4a4642, metalness: .8, roughness: .35 }), lens = vl({ color: 0xbfd4dc, transparent: true, opacity: .1, roughness: .05, metalness: .3, side: THREE.DoubleSide, depthWrite: false });
   i.kinh.forEach((q, k) => { const p = q.map(v => new THREE.Vector3(v[0] - o[0], v[1] - o[1], v[2] - o[2])), c = new THREE.CatmullRomCurve3(k < 2 ? p.slice(0, -1) : p, k < 2, 'catmullrom', .25); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, k < 2 ? 40 : 16, .0008, 5, k < 2), gm)); if (k < 2) { const f = new THREE.BufferGeometry().setFromPoints(p.slice(0, -1)); f.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]); f.computeVertexNormals(); g.add(new THREE.Mesh(f, lens)); } });
   return g;
 }

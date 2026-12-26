@@ -1,5 +1,6 @@
 // Hiệu ứng: mưa, máu, tia lửa, vệt đạn, vỏ đạn, vết máu, nổ + âm thanh tổng hợp bằng WebAudio
 import * as THREE from 'three';
+import { vl, THAP, KHUC } from './hinh.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export class FX {
@@ -14,25 +15,25 @@ export class FX {
       fragmentShader: 'varying vec4 k;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(k.rgb,k.a*smoothstep(.5,.2,d));}' }));
     this.pts.frustumCulled = false; scene.add(this.pts);
     /* mưa */
-    const rn = 2600, rp = new Float32Array(rn * 6), re = new Float32Array(rn * 2);
+    const rn = THAP ? 800 : 2600, rp = new Float32Array(rn * 6), re = new Float32Array(rn * 2);
     for (let i = 0; i < rn; i++) { const x = Math.random() * 30, y = Math.random() * 14, z = Math.random() * 30; rp.set([x, y, z, x, y, z], i * 6); re[i * 2 + 1] = 1; }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('e', new THREE.BufferAttribute(re, 1));
     this.rain = new THREE.LineSegments(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: V(0, 0, 0) } },
       vertexShader: 'attribute float e;uniform float t;uniform vec3 c;varying float a;void main(){vec3 p=position;p.y-=t*17.;p.x+=t*1.2;p=mod(p-c+vec3(15.,0.,15.),vec3(30.,14.,30.))+c-vec3(15.,0.,15.);p.y=mod(position.y-t*17.,14.);p.y+=e*.42;p.x-=e*.03;vec4 m=modelViewMatrix*vec4(p,1.);a=smoothstep(.6,3.,-m.z)*(1.-e*.7)*smoothstep(26.,5.,-m.z);gl_Position=projectionMatrix*m;}',
       fragmentShader: 'varying float a;void main(){gl_FragColor=vec4(vec3(.5,.56,.55)*a*.26,1.);}' })); this.rain.frustumCulled = false; scene.add(this.rain);
     /* gợn mưa trên mặt đường */
-    const sn = 240; this.sp = new THREE.InstancedMesh(new THREE.RingGeometry(.75, 1, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fa09c, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending }), sn);
+    const sn = THAP ? 60 : 240; this.sp = new THREE.InstancedMesh(new THREE.RingGeometry(.75, 1, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fa09c, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending }), sn);
     this.sp.frustumCulled = false; this.sd = [...Array(sn)].map(() => ({ x: 0, z: 0, t: Math.random() })); scene.add(this.sp);
     /* vệt đạn */
     this.tr = [...Array(16)].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(.018, .018, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd9a0).multiplyScalar(1.1), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; m.frustumCulled = false; scene.add(m); return { m, l: 0 }; }); this.ti = 0;
     /* vết máu */
     const bc = document.createElement('canvas'); bc.width = bc.height = 128; const q = bc.getContext('2d'); q.fillStyle = '#fff';
     for (let i = 0; i < 46; i++) { const a = Math.random() * 6.3, r = Math.pow(Math.random(), 1.6) * 56, s = Math.max(1.5, 17 - r * .28) * (.4 + Math.random() * .8); q.beginPath(); q.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, s, 0, 7); q.fill(); }
-    this.dn = 160; this.di = 0; this.dec = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x3a0605, alphaMap: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false, roughness: .18, polygonOffset: true, polygonOffsetFactor: -3 }), this.dn);
+    this.dn = 160; this.di = 0; this.dec = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), vl({ color: 0x3a0605, alphaMap: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false, roughness: .18, polygonOffset: true, polygonOffsetFactor: -3 }), this.dn);
     this.dec.frustumCulled = false; this.m = new THREE.Matrix4(); for (let i = 0; i < this.dn; i++) this.dec.setMatrixAt(i, this.m.makeScale(0, 0, 0)); scene.add(this.dec);
     /* vỏ đạn */
     this.cn = 50; this.ci = 0; this.cs = [...Array(this.cn)].map(() => ({ p: V(0, -9, 0), v: V(0, 0, 0), r: V(0, 0, 0), l: 0 }));
-    this.cas = new THREE.InstancedMesh(new THREE.CylinderGeometry(.006, .006, .036, 6), new THREE.MeshStandardMaterial({ color: 0xc69a3d, metalness: .8, roughness: .3 }), this.cn); this.cas.frustumCulled = false; scene.add(this.cas);
+    this.cas = new THREE.InstancedMesh(new THREE.CylinderGeometry(.006, .006, .036, 6), vl({ color: 0xc69a3d, metalness: .8, roughness: .3 }), this.cn); this.cas.frustumCulled = false; scene.add(this.cas);
     this.o = new THREE.Object3D();
   }
   one(x, y, z, vx, vy, vz, r, g, b, a, s, l, grav = 9, grow = 0) { const p = this.p[this.i], i = this.i; this.i = (i + 1) % this.N; Object.assign(p, { vx, vy, vz, a, s, l, L: l, grav, grow }); this.pos.set([x, y, z], i * 3); this.col.set([r, g, b, a], i * 4); }
@@ -58,14 +59,19 @@ export class Sound {
   start() {
     if (this.c) { this.c.resume(); return; }
     try { this.c = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
-    const c = this.c; this.out = c.createGain(); this.out.gain.value = .5; const k = c.createDynamicsCompressor(); this.out.connect(k); k.connect(c.destination);
+    const c = this.c; this.out = c.createGain(); this.out.gain.value = this.am; const k = c.createDynamicsCompressor(); this.out.connect(k); k.connect(c.destination); this.gv = c.createGain(); this.gv.gain.value = this.loi; this.gv.connect(c.destination);
     const n = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const r = c.createBufferSource(); r.buffer = n; r.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .3; const g = c.createGain(); g.gain.value = .05; r.connect(f).connect(g).connect(this.out); r.start();
     for (const [q, v] of [[55, .05], [58.3, .04], [82, .018]]) { const o = c.createOscillator(), h = c.createGain(); o.type = 'sawtooth'; o.frequency.value = q; const lp = c.createBiquadFilter(); lp.frequency.value = 190; h.gain.value = v; o.connect(lp).connect(h).connect(this.out); o.start(); }
   }
-  mute(m) { if (this.c) this.out.gain.value = m ? 0 : .5; }
-  noise(vol, dur, freq, type = 'lowpass', to) { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; f.type = type; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random()); s.stop(t + dur); }
-  tone(vol, dur, f0, f1, type = 'sine') { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(this.out); o.start(); o.stop(t + dur); }
+  am = .5; loi = 1; p = 0; // âm lượng chung, độ lệch tai trái phải của tiếng sắp phát
+  mute(m) { if (!this.c) return; this.out.gain.value = m ? 0 : this.am; this.gv.gain.value = m ? 0 : this.loi; m ? this.c.suspend() : this.c.resume(); }
+  nhuong(x) { if (this.c && this.c.state === 'running') this.out.gain.setTargetAtTime(this.am * (x ? .5 : 1), this.c.currentTime, x ? .08 : .35); } // nhỏ tiếng nền khi có người nói
+  ra() { if (!this.p || !this.c.createStereoPanner) return this.out; const n = this.c.createStereoPanner(); n.pan.value = this.p; n.connect(this.out); return n; }
+  sam(v, d) { this.noise(v, d, 260, 'lowpass', 60); this.noise(v * .7, d * .6, 130, 'lowpass', 45); this.tone(v * .3, d * .5, 52, 28); }
+  loa(v) { const f = 420 + Math.random() * 500; this.tone(v * .5, .3, f, f * (.8 + Math.random() * .4), 'sawtooth'); this.noise(v * .5, .3, 1500, 'bandpass', 900); }
+  noise(vol, dur, freq, type = 'lowpass', to) { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; f.type = type; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f).connect(g).connect(this.ra()); s.start(t, Math.random()); s.stop(t + dur); }
+  tone(vol, dur, f0, f1, type = 'sine') { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(this.ra()); o.start(); o.stop(t + dur); }
   shot(v = 1, k = 'rifle') { const [f, d, t, b, du] = { rifle: [5200, .22, 155, .8, .6], smg: [6000, .13, 200, .5, .3], shotgun: [3000, .36, 92, 1.05, .9], dmr: [4300, .34, 112, 1, 1.1], lmg: [4000, .25, 128, .85, .6], pistol: [3800, .16, 210, .75, .5] }[k]; this.noise(b * v, d, f, 'lowpass', 320); this.tone(b * .75 * v, .11 + (b > .9 ? .08 : 0), t, 42); this.noise(.13 * b * v, du, 900, 'lowpass', 150); }
   hit(head) { this.noise(.22, .07, head ? 2600 : 900); if (head) this.tone(.12, .09, 900, 300, 'triangle'); }
   growl(v) { const f = 70 + Math.random() * 60; this.tone(.22 * v, .5 + Math.random() * .5, f * 1.7, f, 'sawtooth'); this.noise(.13 * v, .5, 700, 'bandpass', 260); }

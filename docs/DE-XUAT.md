@@ -59,8 +59,15 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 | Zombie nghe tiếng động, thấy đèn pin, vòng hai bên | Tiếng súng to thì gọi zombie ở xa hơn | Có |
 | Nhiều súng | 5 súng dài và súng lục, nhặt dọc phố | Có |
 | Đèn pin, túi cứu thương, thuốc giảm đau | Băng bó được cho đồng đội, bot cũng băng lại cho mình | Có |
-| Cảnh dẫn truyện | Mở đầu, khổng lồ xuất hiện, mở cổng, kết màn | Có, chưa lồng tiếng |
+| Cảnh dẫn truyện | Mở đầu, khổng lồ xuất hiện, mở cổng, kết màn | Có, lồng tiếng |
 | Chế độ dịu mắt | Giảm chớp lửa súng, rung và nhiễu hạt | Có, bật sẵn |
+| Sấm che tiếng súng | Lúc trời đang sấm, zombie gần như không nghe thấy súng | Có |
+| Phố là vũ khí | Bật chống trộm xe máy hoặc loa phường để dụ zombie, bắn nổ xe và bình gas | Có |
+| Hạ lén, né đẹp | Hạ zombie từ sau lưng không gây tiếng động; né đúng lúc bị đánh thì con đó lảo đảo, ăn đòn gấp đôi | Có |
+| Hiệu lệnh cho đồng đội | Chỉ một con để cả đội bắn, hoặc bảo đội giữ chỗ | Có |
+| Đồng hồ thật, vé xe 47 | Trận bắt đầu lúc 2 giờ 13, quá 3 giờ zombie dồn dập hơn; sáu tấm vé trên phố đổi lời kết | Có |
+| Mỗi đêm một kiểu trời | Mưa, giông, sương, từ trận thứ hai chọn ngẫu nhiên | Có |
+| Trợ ngắm, tự bắn, tay cầm, dời nút | Chỉnh trong Cài đặt | Có |
 | Phòng an toàn, lưu tiến trình | Cuối mỗi màn | Chưa |
 
 ## 4. Cốt truyện 5 màn
@@ -83,14 +90,17 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 ## 5. Thứ tự làm
 
 1. **Nối mạng trước:** hai người cùng đi, bắn, thấy cùng zombie, chat và mic trong màn 1. Rủi ro lớn nhất nằm ở đây.
-2. **Lồng tiếng Việt** cho cảnh dẫn và lời thoại.
+2. **Lồng tiếng Việt:** đã xong cho màn 1, xem [tools/giong](../tools/giong/README.md).
 3. **Đủ cơ chế:** ragdoll, phòng an toàn, động tác tự nhiên hơn.
 4. **Màn 2 đến 5**, làm xong màn nào chơi được màn đó.
 5. **Tối ưu và phát hành** lên GitHub Pages như `online-quiz-game`.
 
 ## 6. Bản chơi thử đã kiểm tra gì
 
-- Trình duyệt tự động chơi màn 1: mức Dễ thắng cả 2 lượt, Vừa thắng cả 3 lượt, Khó thua cả 2 lượt (máy chơi thử đứng bắn, không né).
+- Trình duyệt tự động chơi màn 1: mức Dễ và Vừa thắng, Khó thua (máy chơi thử đứng bắn, không né). Bản cũ chạy nhiều lượt hơn, kết quả giống vậy.
+- Sấm, dụ bằng xe máy và loa phường, nổ xe, hạ lén, né đẹp, hiệu lệnh, nhặt vé, đồng hồ.
+- Lồng tiếng: 195 câu đều có tiếng và giải mã được; máy nhận dạng nghe đúng từng chữ khoảng chín phần mười số câu. Chưa có người nghe duyệt giọng và sắc thái.
+- Mức hình Mượt: khoảng 170 nghìn tam giác mỗi khung hình, trước đó 1,4 triệu.
 - Cả 6 súng bắn và nạp đạn, đèn pin, băng bó, thuốc, nhặt súng, bot cứu người, và 9 năng lực, giác quan của zombie.
 - Chuột, bàn phím, chat, thua, chơi lại, về màn hình chính.
 - Bố cục và các nút cảm ứng trên điện thoại giả lập, dọc và ngang.
@@ -103,4 +113,5 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 - Cloudflare, [giá Realtime TURN](https://developers.cloudflare.com/realtime/pricing/) (qua kết quả tìm kiếm, 25/12/2026).
 - [Poly Haven](https://polyhaven.com/license), CC0: ảnh vật liệu và đồ vật trong `prototype/assets/`.
 - [MakeHuman](https://github.com/makehumancommunity/makehuman), dữ liệu cơ thể CC0: nền của các nhân vật trong `prototype/assets/nv/`.
+- [Supertonic 3](https://github.com/supertone-inc/supertonic), giấy phép MIT: giọng đọc trong `prototype/assets/giong/`, tạo bằng máy, không phải diễn viên.
 - [Three.js](https://threejs.org), giấy phép MIT, bản sao ở `prototype/vendor/LICENSE`.

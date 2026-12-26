@@ -1,5 +1,6 @@
 // Động tác của người và zombie, súng và đồ mang theo.
 import * as THREE from 'three';
+import { vl, THAP, KHUC } from './hinh.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { img, geo as real } from './assets.js';
 
@@ -25,7 +26,7 @@ const taper = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 14, 3);
 export const prim = { sph, box, cyl, cone, caps, taper };
 
 // Vật liệu dùng chung, thêm viền sáng để nhân vật tách khỏi nền tối
-export const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 });
+export const bodyMat = vl({ vertexColors: true, roughness: 0.72, metalness: 0.02 });
 bodyMat.onBeforeCompile = s => { // phủ vân bẩn chụp thật theo 3 trục để da và vải không trơn như nhựa
   s.uniforms.grime = { value: img.worn_mossy_plasterwall_c }; s.vertexShader = 'varying vec3 oP,oN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\noP=position;oN=abs(normal);');
   s.fragmentShader = 'uniform sampler2D grime;varying vec3 oP,oN;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 tw=oN/(oN.x+oN.y+oN.z);vec3 gr=texture2D(grime,oP.zy*2.3).rgb*tw.x+texture2D(grime,oP.xz*2.3).rgb*tw.y+texture2D(grime,oP.xy*2.3).rgb*tw.z;float gl=dot(gr,vec3(.333));diffuseColor.rgb*=.35+gl*1.7;');
@@ -33,7 +34,7 @@ bodyMat.onBeforeCompile = s => { // phủ vân bẩn chụp thật theo 3 trục
     `outgoingLight += (diffuseColor.rgb*.25+vec3(.018,.026,.028))*pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.)*.75;
      #include <opaque_fragment>`);
 };
-export const gunMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.45 });
+export const gunMat = vl({ vertexColors: true, roughness: 0.42, metalness: 0.45 });
 
 const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 

@@ -1,5 +1,6 @@
 // Màn 1: một con phố Sài Gòn đêm mưa. Đường chạy theo trục -z.
 import * as THREE from 'three';
+import { vl, THAP, KHUC } from './hinh.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, prim } from './models.js';
 import { img, put as prop, flush, WALLS, SHUT } from './assets.js';
@@ -17,6 +18,7 @@ export const alleys = [];         // điểm zombie chui ra
 export const gate = { open: 0, box: null, mesh: null };
 export const generator = new THREE.Vector3(6.6, 0, -88);
 export const supplies = [];
+export const dungDuoc = [];       // đồ vật người chơi bật hoặc bắn nổ được: [loại, x, z]
 const solid = (x, z, w, d, h, y0 = 0) => { const b = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, h, y0 }; colliders.push(b); return b; };
 
 /* ---------- texture vẽ bằng canvas ---------- */
@@ -25,7 +27,7 @@ function noise(g, w, h, n, a, dark = '0,0,0', light = '255,255,255') {
 }
 function asphalt() {
   const [c, g] = canvas(1024, 1024), [b, q] = canvas(1024, 1024);
-  g.drawImage(img.asphalt_04_c.image, 0, 0, 1024, 1024); g.fillStyle = 'rgba(12,14,14,.45)'; g.fillRect(0, 0, 1024, 1024); q.fillStyle = '#b4b4b4'; q.fillRect(0, 0, 1024, 1024);
+  g.drawImage(img.asphalt_04_c.image, 0, 0, 1024, 1024); g.fillStyle = THAP ? 'rgba(12,14,14,.2)' : 'rgba(12,14,14,.35)'; g.fillRect(0, 0, 1024, 1024); q.fillStyle = '#b4b4b4'; q.fillRect(0, 0, 1024, 1024);
   
   for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${R() < .5 ? '20,21,21' : '74,75,72'},.16)`; g.fillRect(R() * 1024, R() * 1024, rr(60, 260), rr(60, 200)); }
   for (let i = 0; i < 26; i++) { // vết nứt
@@ -37,7 +39,7 @@ function asphalt() {
     for (const [ox, oy] of [[0, 0], [1024, 0], [-1024, 0], [0, 1024], [0, -1024]]) {
       const G = q.createRadialGradient(x + ox, y + oy, r * .35, x + ox, y + oy, r); G.addColorStop(0, 'rgba(20,20,20,.95)'); G.addColorStop(1, 'rgba(20,20,20,0)');
       q.fillStyle = G; q.fillRect(0, 0, 1024, 1024);
-      const D = g.createRadialGradient(x + ox, y + oy, r * .3, x + ox, y + oy, r); D.addColorStop(0, 'rgba(8,10,10,.55)'); D.addColorStop(1, 'rgba(8,10,10,0)'); g.fillStyle = D; g.fillRect(0, 0, 1024, 1024);
+      const D = g.createRadialGradient(x + ox, y + oy, r * .3, x + ox, y + oy, r); D.addColorStop(0, THAP ? 'rgba(8,10,10,.26)' : 'rgba(8,10,10,.45)'); D.addColorStop(1, 'rgba(8,10,10,0)'); g.fillStyle = D; g.fillRect(0, 0, 1024, 1024);
     }
   }
   noise(q, 1024, 1024, 9000, .25);
@@ -102,7 +104,7 @@ function motorbike(x, z, ry, color, fallen) {
     part(p.sph, 0xd8d4c4, [0, .9, -.56], [0, 0, 0], [.09, .08, .06]), part(p.box, 0x9c1a14, [0, .72, .8], [0, 0, 0], [.14, .06, .04]),
     part(p.cyl, 0x77797a, [.14, .32, .45], [Math.PI / 2, 0, 0], [.045, .5, .045]), part(p.box, color, [0, .5, -.68], [-.4, 0, 0], [.13, .03, .3]));
   place(l, 'props', x, z, ry, fallen ? .12 : 0, fallen ? 1.35 : -.12);
-  if (!fallen) { const s = Math.abs(Math.sin(ry)) > .7; solid(x, z, s ? 1.6 : .7, s ? .7 : 1.6, 1); }
+  if (!fallen) { const s = Math.abs(Math.sin(ry)) > .7; solid(x, z, s ? 1.6 : .7, s ? .7 : 1.6, 1); if (!dungDuoc.some(o => Math.hypot(o[1] - x, o[2] - z) < 4)) dungDuoc.push(['xe', x, z]); }
 }
 function car(x, z, ry, color) {
   prop('covered_car', x, 0, z, ry, 1, 0, 0, new THREE.Color(color).lerp(new THREE.Color(0x8a8a84), .55).getHex());
@@ -115,7 +117,7 @@ function tree(x, z) { // cây chết trụi lá
 function foodCart(x, z, ry) {
   const p = prim, l = [part(p.box, 0x9ea3a2, [0, .78, 0], [0, 0, 0], [1.5, .6, .75]), part(p.box, 0x38474a, [0, 1.35, -.1], [0, 0, 0], [1.44, .5, .5]), part(p.box, 0xb23a25, [0, 2.12, 0], [.1, 0, 0], [2, .05, 1.5]),
     ...[-.7, .7].map(a => part(p.cyl, 0x8a8c8d, [a, 1.5, .3], [0, 0, 0], [.02, 1.3, .02])), ...[-.55, .55].map(a => part(new THREE.TorusGeometry(.24, .035, 6, 14), 0x151515, [a, .28, .4]))];
-  place(l, 'props', x, z, ry); solid(x, z, 1.6, 1.4, 1.5);
+  place(l, 'props', x, z, ry); solid(x, z, 1.6, 1.4, 1.5); dungDuoc.push(['gas', x - Math.sign(x) * 1.05, z + .75]);
   for (let i = 0; i < 4; i++) { const f = R() < .5; prop('plastic_monobloc_chair_01', x + rr(-1.6, 1.2), f ? .3 : .08, z + rr(1.4, 3), R() * 6, 1, f ? 1.5 : 0, 0, pick([0xb03a30, 0x3a68a0, 0xbdbdb4])); }
 }
 
@@ -124,9 +126,9 @@ export function buildWorld(scene) {
   /* đường và vỉa hè */
   const [ac, ar] = asphalt(), an = img.asphalt_04_n; an.repeat.set(5, 68);
   const bn = img.square_brick_paving_n, bc = img.square_brick_paving_c; bn.repeat.set(9, 86); bc.repeat.set(9, 86);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(14, 190), new THREE.MeshStandardMaterial({ map: tex(ac, true, [1.6, 21]), roughnessMap: tex(ar, false, [1.6, 21]), normalMap: an, normalScale: new THREE.Vector2(.55, .55), roughness: .95, metalness: .12 }));
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(14, 190), vl({ map: tex(ac, true, [1.6, 21]), roughnessMap: tex(ar, false, [1.6, 21]), normalMap: an, normalScale: new THREE.Vector2(.55, .55), roughness: .95, metalness: .12 }, 'duong'));
   road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -75); road.receiveShadow = true; scene.add(road);
-  const pave = new THREE.MeshStandardMaterial({ map: bc, normalMap: bn, color: 0xb9b9b0, roughness: .5 }), tin = [];
+  const pave = vl({ map: bc, normalMap: bn, color: 0xb9b9b0, roughness: .5 }), tin = [];
   for (const s of [-1, 1]) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(20, .14, 190), pave); m.position.set(s * 17, .02, -75); m.receiveShadow = true; scene.add(m);
     B('props', 0x77736a, s * 7.05, .05, -75, .22, .16, 190);
@@ -159,7 +161,7 @@ export function buildWorld(scene) {
       if (R() < .75) { const t = new THREE.BoxGeometry(1.9, .04, w * .92); const u = t.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, u.getY(k) * 3, u.getX(k)); t.rotateZ(s * rr(.14, .32)); t.rotateX(rr(-.03, .03)); t.translate(s * 9.15, fh * .98, cz); tin.push(t); } // mái tôn
       if (si < 30 && R() < .8) {
         const [t, bg, fgc] = signs[si++ % signs.length], vert = R() < .5, on = R() < .3, T = signTex(t, bg, fgc, vert);
-        const m = new THREE.MeshStandardMaterial({ map: T, emissive: 0xffffff, emissiveMap: T, emissiveIntensity: on ? .8 : 0, color: 0x8a8a80, roughness: .5 });
+        const m = vl({ map: T, emissive: 0xffffff, emissiveMap: T, emissiveIntensity: on ? .8 : 0, color: 0x8a8a80, roughness: .5 });
         const mesh = new THREE.Mesh(vert ? new THREE.BoxGeometry(.8, 3.1, .16) : new THREE.BoxGeometry(.16, .95, w * .8), m);
         mesh.position.set(s * (vert ? 9.2 : 9.75), vert ? fh * 1.95 : fh * 1.28, vert ? cz + w * .36 : cz); scene.add(mesh);
         if (on) lamps.push({ x: s * 8, y: vert ? 5 : 3.6, z: cz, c: new THREE.Color(bg).lerp(new THREE.Color(fgc), .45).offsetHSL(0, .25, 0).getHex(), i: 15, r: 11, mesh: (R(), mesh) });
@@ -167,9 +169,9 @@ export function buildWorld(scene) {
       z -= w;
     }
   }
-  fac.forEach((f, i) => { if (!fg[i].length) return; const m = new THREE.Mesh(mergeGeometries(fg[i]), new THREE.MeshStandardMaterial({ map: f.map, normalMap: f.nm, roughnessMap: f.rm, normalScale: new THREE.Vector2(1.3, 1.3), emissiveMap: f.em, emissive: 0xffffff, emissiveIntensity: .8, roughness: 1 })); m.receiveShadow = true; scene.add(m); });
+  fac.forEach((f, i) => { if (!fg[i].length) return; const m = new THREE.Mesh(mergeGeometries(fg[i]), vl({ map: f.map, normalMap: f.nm, roughnessMap: f.rm, normalScale: new THREE.Vector2(1.3, 1.3), emissiveMap: f.em, emissive: 0xffffff, emissiveIntensity: .8, roughness: 1 })); m.receiveShadow = true; scene.add(m); });
 
-  { const m = new THREE.Mesh(mergeGeometries(tin), new THREE.MeshStandardMaterial({ map: img.rusty_corrugated_iron_c, normalMap: img.rusty_corrugated_iron_n, roughness: .6, metalness: .25, color: 0xa39c90 })); m.castShadow = m.receiveShadow = true; scene.add(m); }
+  { const m = new THREE.Mesh(mergeGeometries(tin), vl({ map: img.rusty_corrugated_iron_c, normalMap: img.rusty_corrugated_iron_n, roughness: .6, metalness: .25, color: 0xa39c90 })); m.castShadow = m.receiveShadow = true; scene.add(m); }
 
   /* cột đèn và dây điện chằng chịt */
   const wires = [], coneG = [], poles = { '-1': [], '1': [] };
@@ -215,9 +217,9 @@ prop('portable_generator', gx + .5, 0, gz, -Math.PI / 2, 2.1); prop('power_box_0
   for (const s of [-1, 1]) { B('wall', 0x6d6a5e, s * 8.6, 2.4, GATE_Z, 2.9, 4.8, .8); solid(s * 8.6, GATE_Z, 2.9, .8, 5); }
   B('metal', 0x3a403d, 0, 5, GATE_Z, 15, .5, .5);
   const gl = []; for (let i = 0; i < 25; i++) gl.push(part(prim.box, 0x6e2f22, [-7 + i * .585, 2.4, 0], [0, 0, 0], [.09, 4.7, .09])); for (const y of [.35, 1.7, 3.1, 4.5]) gl.push(part(prim.box, 0x57261c, [0, y, 0], [0, 0, 0], [14.2, .13, .07]));
-  gate.mesh = new THREE.Mesh(mergeGeometries(gl), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .4 })); gate.mesh.position.z = GATE_Z; gate.mesh.castShadow = true; scene.add(gate.mesh);
+  gate.mesh = new THREE.Mesh(mergeGeometries(gl), vl({ vertexColors: true, roughness: .5, metalness: .4 })); gate.mesh.position.z = GATE_Z; gate.mesh.castShadow = true; scene.add(gate.mesh);
   gate.box = solid(0, GATE_Z, 14.4, .5, 5);
-  const T = signTex('BẾN XE LIÊN TỈNH', '#0d3f66', '#ffffff'), bs = new THREE.Mesh(new THREE.BoxGeometry(8, 1.5, .2), new THREE.MeshStandardMaterial({ map: T, emissive: 0xffffff, emissiveMap: T, emissiveIntensity: .7 })); bs.position.set(0, 6.1, GATE_Z); scene.add(bs);
+  const T = signTex('BẾN XE LIÊN TỈNH', '#0d3f66', '#ffffff'), bs = new THREE.Mesh(new THREE.BoxGeometry(8, 1.5, .2), vl({ map: T, emissive: 0xffffff, emissiveMap: T, emissiveIntensity: .7 })); bs.position.set(0, 6.1, GATE_Z); scene.add(bs);
 
   /* xe khách giải cứu */
   const bz = END_Z - 5, l = [], p = prim;
@@ -233,13 +235,20 @@ prop('portable_generator', gx + .5, 0, gz, -Math.PI / 2, 2.1); prop('power_box_0
   const crate = (x, z) => { B('props', 0x3f4a33, x, .35, z, 1.1, .7, .7); B('props', 0xd4c9a2, x, .45, z + .36, .5, .18, .01); prop('medical_box', x - .2, .7, z, .3, 1.2); lamps.push({ x, y: 1.5, z: z + .3, c: 0xbfe0c8, i: 4, r: 5, main: 1 }); solid(x, z, 1.1, .7, .75); supplies.push(new THREE.Vector3(x, 0, z)); };
   crate(-6.3, .5); crate(7.9, -44); crate(3.4, -92.5);
 
+  /* loa phường */
+  for (const [x, z] of [[-7.3, -29.5], [7.3, -51], [-7.3, -77], [7.3, -110]]) {
+    const h = -Math.sign(x); B('metal', 0x7b8080, x, 2.1, z, .09, 4.2, .09); B('metal', 0x59655f, x + h * .08, 1.35, z, .16, .34, .26);
+    for (const d of [-1, 1]) put('metal', part(new THREE.ConeGeometry(.27, .5, 16, 1, true), 0xb4b8b2, [x, 3.75, z + d * .3], [d * Math.PI / -2, 0, 0]), ); solid(x, z, .2, .2, 4); dungDuoc.push(['loa', x, z]);
+  }
+  for (const [x, z] of [[-8.4, -70], [7.6, -84.5], [-7.6, -88], [7.8, -124]]) dungDuoc.push(['gas', x, z]);
+
   const mats = { props: { roughness: .5, metalness: .12 }, wall: { roughness: .9 }, metal: { roughness: .45, metalness: .5 }, leaf: { roughness: .8, flatShading: true }, paint: { roughness: .6 } };
-  for (const k in batch) { const list = batch[k].map(g => g.index ? g.toNonIndexed() : g); const m = new THREE.Mesh(mergeGeometries(list), new THREE.MeshStandardMaterial({ vertexColors: true, ...mats[k] })); m.castShadow = k !== 'paint' && k !== 'wall'; m.receiveShadow = true; scene.add(m); }
+  for (const k in batch) { const list = batch[k].map(g => g.index ? g.toNonIndexed() : g); const khuc = {}, vk = vl({ vertexColors: true, ...mats[k] }); for (const g of list) { g.computeBoundingBox(); const b = g.boundingBox; (khuc[b.max.z - b.min.z > KHUC ? 'dai' : Math.floor((b.min.z + b.max.z) / 2 / KHUC)] ||= []).push(g); } for (const q in khuc) { const m = new THREE.Mesh(mergeGeometries(khuc[q]), vk); m.castShadow = k !== 'paint' && k !== 'wall'; m.receiveShadow = true; m.userData.khuc = q !== 'dai'; scene.add(m); } }
 
   flush(scene);
   /* bầu trời */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec3 p;void main(){vec3 d=normalize(p);float h=max(d.y,0.);vec3 c=mix(vec3(.022,.028,.027),vec3(.004,.007,.009),smoothstep(0.,.55,h));c+=vec3(.05,.014,.006)*exp(-h*7.)*max(0.,-d.z)*.7;gl_FragColor=vec4(c,1.);}' }));
+    fragmentShader: 'varying vec3 p;void main(){vec3 d=normalize(p);float h=max(d.y,0.);vec3 c=mix(vec3(.05,.068,.076),vec3(.014,.022,.03),smoothstep(0.,.55,h));c+=vec3(.05,.014,.006)*exp(-h*7.)*max(0.,-d.z)*.7;gl_FragColor=vec4(c,1.);}' }));
   scene.add(sky); return { sky };
 }
 

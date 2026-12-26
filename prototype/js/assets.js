@@ -1,5 +1,6 @@
 // Vật liệu và đồ vật chụp thật từ Poly Haven (CC0). Model lưu dạng JSON gọn, ảnh để riêng.
 import * as THREE from 'three';
+import { vl, THAP, KHUC } from './hinh.js';
 const T = 'assets/t/', M = 'assets/m/', loader = new THREE.TextureLoader();
 export const img = {}, geo = {};
 const load = (url, srgb) => new Promise((ok, no) => loader.load(url, t => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; ok(t); }, undefined, () => no(new Error(url))));
@@ -13,9 +14,9 @@ export async function loadAll(progress) {
     ...models.map(async n => {
       const r = await fetch(M + n + '.json'); if (!r.ok) throw new Error(n); const j = await r.json();
       geo[n] = await Promise.all(j.prims.map(async p => {
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(f32(p.pos)), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(f32(p.nor)), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(f32(p.uv)), 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(f32(p.idx)), 1)); g.applyMatrix4(new THREE.Matrix4().fromArray(p.m));
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(f32(p.pos)), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(f32(p.nor)), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(f32(p.uv)), 2)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(f32(THAP && p.idxl || p.idx)), 1)); g.applyMatrix4(new THREE.Matrix4().fromArray(p.m));
         const get = async (f, s) => { if (!f) return null; const t = await load(M + f, s); t.flipY = false; return t; }, [map, normalMap, orm] = await Promise.all([get(p.map, true), get(p.nm), get(p.orm)]);
-        return { g, m: new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap: orm, metalnessMap: orm, metalness: orm ? 1 : 0, roughness: .85, side: p.ds ? THREE.DoubleSide : THREE.FrontSide }) };
+        return { g, m: vl({ map, normalMap, roughnessMap: orm, metalnessMap: orm, metalness: orm ? 1 : 0, roughness: .85, side: p.ds ? THREE.DoubleSide : THREE.FrontSide }) };
       })); tick();
     })]);
 }
@@ -23,6 +24,7 @@ export async function loadAll(progress) {
 const queue = {};
 export const put = (name, x, y, z, ry = 0, s = 1, rx = 0, rz = 0, tint) => (queue[name] ||= []).push([new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s)), tint]);
 export function flush(scene) {
-  for (const n in queue) for (const { g, m } of geo[n]) { const im = new THREE.InstancedMesh(g, m, queue[n].length); queue[n].forEach(([mx, c], i) => { im.setMatrixAt(i, mx); if (queue[n].some(q => q[1])) im.setColorAt(i, new THREE.Color(c || 0xffffff)); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; scene.add(im); }
+  for (const n in queue) { const mau = queue[n].some(q => q[1]), khuc = {}; for (const q of queue[n]) (khuc[Math.floor(q[0].elements[14] / KHUC)] ||= []).push(q);
+    for (const { g, m } of geo[n]) for (const k in khuc) { const l = khuc[k], im = new THREE.InstancedMesh(g, m, l.length); l.forEach(([mx, c], i) => { im.setMatrixAt(i, mx); if (mau) im.setColorAt(i, new THREE.Color(c || 0xffffff)); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); im.userData.khuc = 1; scene.add(im); } }
 }
 export const size = n => { const b = new THREE.Box3(); for (const { g } of geo[n]) { g.computeBoundingBox(); b.union(g.boundingBox); } return b; };
