@@ -12,7 +12,7 @@ export class Tran {
     const t = { ...c, X, h, hp: X.hp, hpM: X.hp, x: x0, z: z0, y: D.cao(x0, z0), ry, v: 0, vq: 0, ty: 0, gp: 0, lac: 0, vlac: 0, q: new THREE.Quaternion(), m: new THREE.Matrix4(), ga: 0, lai: 0, ngam: null, tan: 6, nap: 1.5, ban: false, loaiDan: 'ap', bang: X.bang ? X.bang[0] : 0, dut: [0, 0], chay: 0, song: true, thay: [c.doi === 0 ? 1e9 : 0, c.doi === 1 ? 1e9 : 0], banLuc: -9, ha: 0, gay: 0, do: 0, sua: 0, khoi: 0, tich: .25, x0, z0, ry0: ry, hoi: 0, bot: !c.ng, n: [0, 1, 0], net: null };
     this.xe.push(t); this.theo(t, 1, true); return t; }
   lay(id) { return this.xe.find(t => t.id === id); }
-  cuaToi(t) { return t.ng === this.toiLa || (this.chu && !t.ng); }
+  cuaToi(t) { return t.ng === this.toiLa || (this.chu && (!t.ng || !!t.tam)); } /* t.tam: người lái mất mạng, chủ phòng cho bot lái tạm */
   thayBoi(t, doi) { return t.doi === doi || t.thay[doi] > this.t; }
   /* ---- xe đi ---- */
   di(t, dt) { const { X } = t, m = D.mat(t.x, t.z), h = [Math.sin(t.ry), Math.cos(t.ry)], dut = t.dut[0] > 0 || t.dut[1] > 0, nen = t.trenGach ? .42 : m === 'nuoc' ? (X.loi ? .95 : .5) : m === 'ruong' ? .72 : m === 'duong' ? 1.06 : .94, s = (D.cao(t.x + h[0] * 2.4, t.z + h[1] * 2.4) - D.cao(t.x - h[0] * 2.4, t.z - h[1] * 2.4)) / 4.8, dung = !t.song || dut || this.nghiDau > 0;
