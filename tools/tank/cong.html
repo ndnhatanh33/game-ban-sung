@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><title>Đại chiến Tank</title>
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1d211a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Đại chiến Tank">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-apple.png">
 <link rel="stylesheet" href="style.css">
 <style>
 #gate{position:fixed;inset:0;display:grid;place-content:safe center;justify-items:center;gap:14px;padding:16px;overflow:auto;background:#1d211a url(assets/ban/ninhkieu.webp) center/cover;background-blend-mode:soft-light;color:#ece6d3;text-align:center;z-index:99}
@@ -14,7 +16,8 @@
 const $ = i => document.getElementById(i), enc = new TextEncoder(), S = crypto.subtle, SALT = enc.encode('dai-chien-tank'), box = fetch('game.bin?v=__V__').then(r => { if (!r.ok) throw new Error('game.bin ' + r.status); return r.arrayBuffer(); }); box.catch(() => {});
 const kho = { doc: () => { try { return localStorage.getItem('tank.khoa'); } catch { return null; } }, ghi: v => { try { v ? localStorage.setItem('tank.khoa', v) : localStorage.removeItem('tank.khoa'); } catch { /* chế độ ẩn danh */ } } };
 const khoa = async p => new Uint8Array(await S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: SALT, iterations: 600000 }, await S.importKey('raw', enc.encode(p.normalize('NFC').trim()), 'PBKDF2', false, ['deriveBits']), 256));
-const vao = async m => { const b = new Uint8Array(await box), k = await S.importKey('raw', m, 'AES-GCM', false, ['decrypt']); let g; try { g = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } catch { return false; } kho.ghi(btoa(String.fromCharCode(...m))); document.body.innerHTML = g.html; await import(URL.createObjectURL(new Blob([g.js], { type: 'text/javascript' }))); return true; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); self.__cai = e; });
+const vao = async m => { const b = new Uint8Array(await box), k = await S.importKey('raw', m, 'AES-GCM', false, ['decrypt']); let g; try { g = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } catch { return false; } self.__phong = [...new Uint8Array(await S.digest('SHA-256', new Uint8Array([...enc.encode('phong/'), ...m])))].map(v => v.toString(16).padStart(2, '0')).join(''); /* trộn vào khóa phòng chơi */ kho.ghi(btoa(String.fromCharCode(...m))); document.body.innerHTML = g.html; await import(URL.createObjectURL(new Blob([g.js], { type: 'text/javascript' }))); return true; };
 const noi = t => { const e = $('gs'); if (e) e.textContent = t; }, loi = e => { console.error(e); noi('Không tải được game. Hãy kiểm tra mạng rồi tải lại trang.'); };
 $('gf').onsubmit = async e => { e.preventDefault(); const b = $('gf').querySelector('button'); b.disabled = true; noi('Đang mở khóa'); try { if (!await vao(await khoa($('pw').value))) { noi('Sai mật khẩu'); b.disabled = false; $('pw').select(); } } catch (x) { loi(x); b.disabled = false; } };
 const cu = kho.doc(); if (cu) { noi('Đang vào game'); try { if (!await vao(Uint8Array.from(atob(cu), c => c.charCodeAt(0)))) { kho.ghi(''); noi('Mật khẩu đã đổi, hãy nhập lại'); } } catch (x) { loi(x); } }
