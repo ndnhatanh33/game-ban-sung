@@ -29,3 +29,16 @@ export function bui(K, ds) { // lau sậy, cỏ cao: hai tấm chéo
 // Vật tự sáng (đèn lồng, bóng đèn, ô cửa có điện)
 export const sangRuc = (K, g, mau, k = 1) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(mau).multiplyScalar(k) })); m.receiveShadow = false; K.scene.add(m); return m; };
 export const bong = (K, x, y, z, mau, i, r, co = .09, them = {}) => { const m = sangRuc(K, new THREE.SphereGeometry(co, 10, 8).translate(x, y, z), mau, 1.6); K.lamps.push({ x, y: y - .05, z, c: mau, i, r, mesh: m, ...them }); };
+// Chặn mọi ô không nằm trong các mảng đi được (nước, mép bè). mang: [[x0, x1, z0, z1]] số nguyên
+export function chanNgoai(K, mang, cao = .95) {
+  const o = (x, z) => mang.some(m => x > m[0] && x < m[1] && z > m[2] && z < m[3]); let mo = new Map(); const xong = (k, z) => { const [a, b, z0] = mo.get(k); K.solid((a + b) / 2, (z0 + z) / 2, b - a, z - z0, cao); mo.delete(k); };
+  for (let z = -166; z < 11; z++) { const nay = new Set(); if (z < 10) for (let x = -23; x < 23; x++) if (!o(x + .5, z + .5)) { const a = x; while (x < 23 && !o(x + .5, z + .5)) x++; nay.add(a + ',' + x); } for (const k of [...mo.keys()]) if (!nay.has(k)) xong(k, z); for (const k of nay) if (!mo.has(k)) { const [a, b] = k.split(',').map(Number); mo.set(k, [a, b, z]); } }
+}
+// Ghe gỗ miền Tây: thân cong, mũi sơn đỏ có mắt, mui vòm. Gốc ở giữa ghe, mũi quay về -z
+export function ghe(K, x, z, ry, L = 8, W = 2.4, o = {}) {
+  const { THREE } = K, m = new THREE.Matrix4().makeRotationY(ry).setPosition(x, o.y ?? -.55, z), w = t => W / 2 * Math.pow(Math.sin(Math.PI * Math.min(.985, Math.max(.05, .06 + t * .9))), .55), cao = t => .55 + 1.05 * Math.pow(Math.abs(t - .5) * 2, 3), p = new THREE.Vector3(), diem = (a, b, c) => { p.set(a, b, c).applyMatrix4(m); return [p.x, p.y, p.z]; };
+  for (const s of [-1, 1]) K.luoi('weathered_planks', 14, 3, (u, v) => { const a = w(u) * (.55 + .45 * v ** .6), y = -.3 + v * (cao(u) + .3); return [...diem(s * a, y, (u - .5) * L), u * L, v * 1.4]; }, { s: 1.6, c: o.c || 0x9a8468 });
+  K.luoi('weathered_planks', 10, 1, (u, v) => { const t = .06 + u * .88; return [...diem((v - .5) * 2 * w(t) * .96, .3 + (cao(t) - .55) * .7, (t - .5) * L), t * L, v * W]; }, { s: 1.6, c: 0x8a7a66 });
+  const vt = [[-1, 0], [1, 0]].map(([s]) => [K.part(K.prim.sph, 0xd8d2c2, [s * w(.1) * .97, .95, -.4 * L], [0, 0, 0], [.06, .17, .24]), K.part(K.prim.sph, 0x0c0c0c, [s * (w(.1) * .97 + .04), .95, -.4 * L], [0, 0, 0], [.04, .09, .12]), K.part(K.prim.box, 0x8f2418, [s * w(.05) * .8, 1.28, -.455 * L], [0, s * .5, 0], [.07, .36, 1])]).flat(); if (o.mat !== 0) K.place(vt, 'props', x, z, ry, o.y ?? -.55);
+  if (o.mui !== 0) K.luoi('rusty_corrugated_iron', 8, 6, (u, v) => { const q = Math.PI * u, r = w(.5) * .98; return [...diem(-Math.cos(q) * r, .55 + Math.sin(q) * 1.45, (v - .42) * L * .5), u * 3.4, v * L * .5]; }, { s: 1.5, c: o.mc || 0xa8a294 });
+}

@@ -170,7 +170,7 @@ export function nuoc(x0, x1, z0, z1, y, mau = 0x0a1a1c, sang = 1) {
     fragmentShader: `varying vec3 w;uniform float t,fd,sg;uniform vec3 c,tr,fc;uniform vec4 uDen[${SO_DEN}];uniform vec3 uMau[${SO_DEN}];
 float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
 float s(vec2 p){return n(p*.55+vec2(t*.22,t*.1))*.6+n(p*1.7+vec2(-t*.35,t*.28))*.28+n(p*4.6+vec2(t*.5,-t*.6))*.12;}
-void main(){vec2 p=w.xz;float d=distance(cameraPosition,w),e=.06,a=s(p);vec3 N=normalize(vec3(-(s(p+vec2(e,0.))-a)/e*.34,1.,-(s(p+vec2(0.,e))-a)/e*.34));N=normalize(mix(N,vec3(0.,1.,0.),clamp(d/70.,0.,.75)));vec3 V=normalize(cameraPosition-w);float f=.03+.97*pow(1.-max(dot(N,V),0.),5.);vec3 o=c*(.5+.7*a)+tr*f*3.*sg;
+void main(){vec2 p=w.xz;float d=distance(cameraPosition,w),e=.06,a=s(p);vec3 N=normalize(vec3(-(s(p+vec2(e,0.))-a)/e*.34,1.,-(s(p+vec2(0.,e))-a)/e*.34));N=normalize(mix(N,vec3(0.,1.,0.),clamp(d/70.,0.,.75)));vec3 V=normalize(cameraPosition-w);float f=.03+.97*pow(1.-max(dot(N,V),0.),5.);vec3 o=c*(.5+.7*a)+tr*f*1.35*sg;
 for(int i=0;i<${SO_DEN};i++){vec3 L=uDen[i].xyz-w;float l=length(L);L/=l;float k=max(dot(N,normalize(L+V)),0.);o+=uMau[i]*pow(k,140.)*1.5*uDen[i].w/(1.+l*l*.02);}
 float g=1.-exp(-fd*fd*d*d);gl_FragColor=vec4(mix(o,fc,g),1.);
 #include <tonemapping_fragment>
