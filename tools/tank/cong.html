@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Đại chiến Tank</title>
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1d211a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+<style>
+#gate{position:fixed;inset:0;display:grid;place-content:safe center;justify-items:center;gap:14px;padding:16px;overflow:auto;background:#1d211a url(assets/ban/ninhkieu.webp) center/cover;background-blend-mode:soft-light;color:#ece6d3;text-align:center;z-index:99}
+#gate h1{margin:0;font-size:clamp(28px,6vw,44px)}#gate form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#gate label{flex:1 0 100%}
+#gate input{font:500 17px/1.2 system-ui,sans-serif;width:230px;min-height:50px;box-sizing:border-box;padding:0 14px;border-radius:6px;border:1px solid #ece6d380;background:#000a;color:inherit;-webkit-user-select:text;user-select:text}
+#gate button{font:700 17px/1 system-ui,sans-serif;min-height:50px;padding:0 28px;border:0;border-radius:6px;background:#e0a52e;color:#1d211a}#gate button:disabled{opacity:.6}#gate p{margin:0;min-height:1.4em;color:#ffcf5c}
+</style></head><body>
+<main id="gate"><h1>Đại chiến Tank</h1><form id="gf"><label for="pw">Nhập mật khẩu để vào chơi</label><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button>Vào chơi</button></form><p id="gs" role="status"></p></main>
+<script type="module">
+// Mã game nằm trong game.bin, mã hóa bằng khóa sinh từ mật khẩu. Sai mật khẩu thì không giải được, không có gì để chạy.
+const $ = i => document.getElementById(i), enc = new TextEncoder(), S = crypto.subtle, SALT = enc.encode('dai-chien-tank'), box = fetch('game.bin?v=__V__').then(r => { if (!r.ok) throw new Error('game.bin ' + r.status); return r.arrayBuffer(); }); box.catch(() => {});
+const kho = { doc: () => { try { return localStorage.getItem('tank.khoa'); } catch { return null; } }, ghi: v => { try { v ? localStorage.setItem('tank.khoa', v) : localStorage.removeItem('tank.khoa'); } catch { /* chế độ ẩn danh */ } } };
+const khoa = async p => new Uint8Array(await S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: SALT, iterations: 600000 }, await S.importKey('raw', enc.encode(p.normalize('NFC').trim()), 'PBKDF2', false, ['deriveBits']), 256));
+const vao = async m => { const b = new Uint8Array(await box), k = await S.importKey('raw', m, 'AES-GCM', false, ['decrypt']); let g; try { g = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)))); } catch { return false; } kho.ghi(btoa(String.fromCharCode(...m))); document.body.innerHTML = g.html; await import(URL.createObjectURL(new Blob([g.js], { type: 'text/javascript' }))); return true; };
+const noi = t => { const e = $('gs'); if (e) e.textContent = t; }, loi = e => { console.error(e); noi('Không tải được game. Hãy kiểm tra mạng rồi tải lại trang.'); };
+$('gf').onsubmit = async e => { e.preventDefault(); const b = $('gf').querySelector('button'); b.disabled = true; noi('Đang mở khóa'); try { if (!await vao(await khoa($('pw').value))) { noi('Sai mật khẩu'); b.disabled = false; $('pw').select(); } } catch (x) { loi(x); b.disabled = false; } };
+const cu = kho.doc(); if (cu) { noi('Đang vào game'); try { if (!await vao(Uint8Array.from(atob(cu), c => c.charCodeAt(0)))) { kho.ghi(''); noi('Mật khẩu đã đổi, hãy nhập lại'); } } catch (x) { loi(x); } }
+</script></body></html>
