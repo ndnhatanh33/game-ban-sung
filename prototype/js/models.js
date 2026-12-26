@@ -48,12 +48,12 @@ export class Motion {
   // Tư thế cầm súng. lx, lz: hướng đi trong hệ của người (phải, trước); xoay: tốc độ quay người
   aim(speed, dt, pitch, t, o = {}) {
     const { reload = 0, crouch = 0, kick = 0 } = o; this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0);
-    const S = this.legs(speed, dt, { cui: crouch, lx: o.lx, lz: o.lz, xoay: o.xoay }), h = this.hips.rotation, tho = Math.sin(t * (1.7 + S.run * 3)), nhun = Math.cos(Math.PI * 4 * S.ph) * S.a, k = 1 - Math.exp(-10 * dt);
+    const S = this.legs(speed, dt, { cui: crouch, nen: o.nen, tren: o.tren, roi: o.roi, truoc: o.truoc, lx: o.lx, lz: o.lz, xoay: o.xoay }), h = this.hips.rotation, tren = o.tren || 0, nen = o.nen || 0, tho = Math.sin(t * (1.7 + S.run * 3)), nhun = Math.cos(Math.PI * 4 * S.ph) * S.a, k = 1 - Math.exp(-10 * dt);
     S.ngh = (S.ngh || 0) + ((o.lx || 0) * S.a * .07 - (S.ngh || 0)) * k; S.up = (S.up || 0) + ((o.lz === undefined ? 1 : o.lz) * S.a - (S.up || 0)) * k; S.gi = (S.gi || 0) + (kick - (S.gi || 0)) * (1 - Math.exp(-30 * dt));
-    this.spine.rotation.set(-.07 + pitch * .5 - S.up * (.04 + S.run * .12) - crouch * .16 + tho * .012 + nhun * .02 + S.gi * .035, -.28 - h.y * .92 - S.xo * .55, -h.z * .8 - S.ngh + Math.sin(t * .9) * .006);
-    this.head.rotation.set(pitch * .45 + .04 + S.up * S.run * .1 + crouch * .1 - nhun * .015, .28 + S.xo * .5, S.ngh * .8 - Math.sin(t * .9) * .006);
+    this.spine.rotation.set(-.07 + pitch * .5 - S.up * (.04 + S.run * .12) - (crouch * (.3 - S.quy * .16) + nen * .3 + tren * .1 * (1 - (o.roi || 0))) + tho * .012 + nhun * .02 + S.gi * .035, -.28 - h.y * .92 - S.xo * .55, -h.z * .8 - S.ngh + Math.sin(t * .9) * .006);
+    this.head.rotation.set(pitch * .45 + .04 + S.up * S.run * .1 + crouch * (.24 - S.quy * .12) + nen * .22 + tren * .06 - nhun * .015, .28 + S.xo * .5, S.ngh * .8 - Math.sin(t * .9) * .006);
     this.R.ua.rotation.set(.35, .1, .18); this.R.fa.rotation.set(1.42 + kick * .15, .5, 0); this.L.ua.rotation.set(.88 - reload * .5, -.12, -.12); this.L.fa.rotation.set(.75 + reload * .7, -.62, 0);
-    this.nga = S.up * (.03 + S.run * .1); this.lac = S.a * (.4 + S.run); this.pha = S.ph; // súng nhún theo bước
+    this.nga = S.up * (.03 + S.run * .1) + tren * .1 - nen * .16; this.lac = S.a * (.4 + S.run); this.pha = S.ph; // súng nhún theo bước
   }
   idle(t) {
     this.legs(0, .016); this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0);
