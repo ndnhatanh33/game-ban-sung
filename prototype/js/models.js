@@ -129,12 +129,3 @@ export function makeBomb() {
     part(cyl, 0x3a3c3d, [0, -.1, 0], [0, 0, 0], [.038, .03, .038]), part(box, 0x9b1c14, [0, .02, -.036], [0, 0, 0], [.04, .06, .02]),
   ]), gunMat);
 }
-// Đồ mang thêm của Hân: tóc đuôi ngựa và ba lô, gắn vào xương đầu và lưng
-export function hanGear(b) {
-  const { eye, piv } = b.set.info, add = (bone, l) => { const m = new THREE.Mesh(flat(l), bodyMat); m.castShadow = true; bone.add(m); return m; }, hy = eye - piv.head[1], hz = -piv.head[2];
-  const hair = 0x100c0b, od = 0x3b4028, dk = 0x23261a;
-  add(b.head, [part(cyl, 0x1a1512, [0, hy + .055, hz + .118], [Math.PI / 2 - .3, 0, 0], [.02, .025, .02]), part(sph, hair, [0, hy + .045, hz + .15], [.35, 0, 0], [.03, .035, .035]), part(caps(.026, .12), hair, [0, hy - .03, hz + .163], [.12, 0, 0]), part(caps(.02, .13), hair, [.006, hy - .12, hz + .158], [-.1, 0, .06]), part(caps(.014, .1), hair, [-.012, hy - .13, hz + .165], [-.05, 0, -.1])]);
-  const y = piv.Rua[1] - piv.spine[1], z = -piv.spine[2] + .085;
-  add(b.spine, [part(slab([[z, y + .02], [z + .1, y - .01], [z + .125, y - .2], [z + .11, y - .4], [z, y - .42]], .27, .02), od), part(slab([[z + .1, y - .2], [z + .165, y - .22], [z + .165, y - .36], [z + .1, y - .38]], .19, .012), dk),
-    part(cyl, 0x4d4a33, [0, y + .05, z + .055], [0, 0, Math.PI / 2], [.058, .33, .058]), ...[-1, 1].flatMap(k => [part(box, dk, [k * .09, y - .1, z + .118], [.12, 0, 0], [.022, .34, .012]), part(cyl, dk, [k * .09, y + .05, z + .055], [0, 0, Math.PI / 2], [.06, .02, .06]), part(caps(.036, .1), dk, [k * .16, y - .3, z + .05])])]);
-}

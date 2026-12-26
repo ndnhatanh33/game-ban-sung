@@ -14,5 +14,5 @@ for (const f of fs.readdirSync(IN).filter(f => f.endsWith('.json'))) {
     for (const v of map.keys()) for (let q = 0; q < 3; q++) { lo[q] = Math.min(lo[q], pos[v * 3 + q]); hi[q] = Math.max(hi[q], pos[v * 3 + q]); }
     for (const [v, i] of map) { for (let q = 0; q < 3; q++) { P[i * 3 + q] = Math.round((pos[v * 3 + q] - lo[q]) / (hi[q] - lo[q]) * 65535); N[i * 3 + q] = Math.round(nor[v * 3 + q] * 127); } for (let q = 0; q < 2; q++) U[i * 2 + q] = Math.round(Math.min(1, Math.max(0, uv[v * 2 + q])) * 65535); let s = 0; for (let q = 0; q < 4; q++) { I[i * 4 + q] = si[v * 4 + q]; s += Wt[i * 4 + q] = Math.round(sw[v * 4 + q] * 255); } Wt[i * 4] += 255 - s; }
     out[k] = { lo, hi, pos: enc(P), nor: enc(N), uv: enc(U), si: enc(I), sw: enc(Wt), idx: enc(ni) }; console.log(f, k, dec(m.idx, Uint32Array).length / 3, '->', ni.length / 3); }
-  fs.writeFileSync(`${OUT}/${f}`, JSON.stringify(out)); for (const g of fs.readdirSync(IN)) if (g.startsWith(f.replace('.json', '_')) && g.endsWith('.jpg')) fs.copyFileSync(`${IN}/${g}`, `${OUT}/${g}`);
+  fs.writeFileSync(`${OUT}/${f}`, JSON.stringify(out)); for (const g of fs.readdirSync(IN)) if (g.startsWith(f.replace('.json', '_')) && /\.(jpg|webp)$/.test(g)) fs.copyFileSync(`${IN}/${g}`, `${OUT}/${g}`);
 }

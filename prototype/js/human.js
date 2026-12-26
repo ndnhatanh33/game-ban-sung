@@ -17,6 +17,7 @@ export async function loadHumans(list, tick = () => {}) {
     const [j, c, r, b, e] = await Promise.all([fetch(DIR + n + '.json').then(r => { if (!r.ok) throw new Error(n); return r.json(); }), tex(n + '_c.jpg', true), tex(n + '_r.jpg'), tex(n + '_n.jpg'), tex(n + '_e.jpg', true)]);
     const mk = map => rim(new THREE.MeshStandardMaterial({ map, color: 0xb4b4b4, roughnessMap: r, normalMap: b, roughness: 1, side: THREE.DoubleSide }));
     sets[n] = { info: j.info, main: geom(j.main), misc: geom(j.misc), mat: mk(c), eye: new THREE.MeshStandardMaterial({ map: e, roughness: .3, emissive: j.info.z ? 0xffffff : 0, emissiveMap: j.info.z ? e : null, emissiveIntensity: .05 }) };
+    if (j.hair) { sets[n].hair = geom(j.hair); sets[n].hmat = new THREE.MeshStandardMaterial({ map: await tex(n + '_h.webp', true), color: 0xb4b4b4, roughness: .7, alphaTest: .55, side: THREE.DoubleSide }); }
     await Promise.all(list.filter(q => q.startsWith(n + ':')).map(async q => { sets[q] = { ...sets[n], mat: mk(await tex(`${n}_c_${q.split(':')[1]}.jpg`, true)) }; })); tick();
   }));
 }
@@ -25,6 +26,12 @@ function armsOnly(s) { // chỉ giữ hai cánh tay cho góc nhìn thứ nhất
   if (s.arms) return s.arms; const g = s.main.clone(), I = g.index.array, si = g.attributes.skinIndex.array, w = g.attributes.skinWeight.array, ok = new Set(['Rua', 'Rfa', 'Lua', 'Lfa'].map(b => s.info.bones.indexOf(b))), arm = v => { let a = 0; for (let k = 0; k < 4; k++) if (ok.has(si[v * 4 + k])) a += w[v * 4 + k]; return a > 150; }, out = [];
   for (let i = 0; i < I.length; i += 3) if (arm(I[i]) && arm(I[i + 1]) && arm(I[i + 2])) out.push(I[i], I[i + 1], I[i + 2]); g.setIndex(out); return s.arms = g;
 }
+// Kính của Minh: gọng là ống mảnh, tròng là tấm trong mờ
+function glasses(i, o) {
+  const g = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: 0x4a4642, metalness: .8, roughness: .35 }), lens = new THREE.MeshStandardMaterial({ color: 0xbfd4dc, transparent: true, opacity: .1, roughness: .05, metalness: .3, side: THREE.DoubleSide, depthWrite: false });
+  i.kinh.forEach((q, k) => { const p = q.map(v => new THREE.Vector3(v[0] - o[0], v[1] - o[1], v[2] - o[2])), c = new THREE.CatmullRomCurve3(k < 2 ? p.slice(0, -1) : p, k < 2, 'catmullrom', .25); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, k < 2 ? 40 : 16, .0008, 5, k < 2), gm)); if (k < 2) { const f = new THREE.BufferGeometry().setFromPoints(p.slice(0, -1)); f.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]); f.computeVertexNormals(); g.add(new THREE.Mesh(f, lens)); } });
+  return g;
+}
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), el = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
 export class Rig extends Motion {
   constructor(name, { arms = false } = {}) {
@@ -32,7 +39,7 @@ export class Rig extends Motion {
     const list = s.info.bones.map(n => { const b = B[n] = new THREE.Bone(); b.name = n; b.rotation.order = /th|sn/.test(n) ? 'XYZ' : 'YXZ'; return b; });
     for (const n of s.info.bones) { const p = pv[n], q = PAR[n] ? pv[PAR[n]] : [0, 0, 0]; B[n].position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); (PAR[n] ? B[PAR[n]] : this.tilt).add(B[n]); }
     this.root.updateMatrixWorld(true); const sk = new THREE.Skeleton(list), add = (g, m) => { const k = new THREE.SkinnedMesh(g, m); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; this.tilt.add(k); k.bind(sk, k.matrixWorld); return k; };
-    if (arms) add(armsOnly(s), s.mat); else { add(s.main, s.mat); add(s.misc, s.eye).castShadow = false; }
+    if (arms) add(armsOnly(s), s.mat); else { add(s.main, s.mat); add(s.misc, s.eye).castShadow = false; if (s.hair) add(s.hair, s.hmat); if (s.info.kinh) B.head.add(glasses(s.info, pv.head)); }
     this.hips = B.hips; this.spine = B.spine; this.head = B.head; this.R = { ua: B.Rua, fa: B.Rfa, th: B.Rth, sn: B.Rsn }; this.L = { ua: B.Lua, fa: B.Lfa, th: B.Lth, sn: B.Lsn }; this.hy = pv.hips[1]; this.phase = Math.random() * 6;
     const w = s.info.wr; this.R.wr = new THREE.Vector3(w[0] - pv.Rfa[0], w[1] - pv.Rfa[1], w[2] - pv.Rfa[2]); this.L.wr = this.R.wr.clone(); this.L.wr.x *= -1;
   }

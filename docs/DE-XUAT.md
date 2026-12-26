@@ -18,8 +18,8 @@ Yêu cầu hình: tả thực, tối, rùng rợn; người và zombie phải gi
 - **Môi trường:** dùng ảnh chụp vật liệu và đồ vật quét 3D của Poly Haven (CC0). Đã có trong bản thử.
 - **Người và zombie:** dựng từ ảnh mẫu, phủ lên cơ thể 3D của MakeHuman (CC0), cách làm ở [tools/nhan-vat](../tools/nhan-vat/README.md). Hiện có 4 nhân vật chơi và 8 loại zombie.
   - Nhân vật nam và zombie văn phòng có đủ ảnh trước, sau, ngang.
-  - Hân và 7 zombie còn lại chỉ có ảnh phía trước, nên lưng và hai bên là phỏng đoán.
-  - Khoa và Minh là bản ghép tạm vì chưa có ảnh riêng.
+  - Bốn nhân vật chính đã dựng từ đủ ba góc ảnh: trước, lưng, ngang.
+  - 8 trong 9 loại zombie mới có ảnh phía trước, nên lưng và hai bên là phỏng đoán.
   - Chưa làm con bò dưới đất. Bỏ zombie trẻ em, không làm cảnh bắn trẻ em.
 - **Giấy phép:** repo này công khai, không đưa file model gốc của Mixamo hay Fab lên đây khi chưa rõ điều khoản cho phép.
 
@@ -61,7 +61,14 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 
 ## 4. Cốt truyện 5 màn
 
-Bốn người lỡ chuyến di tản tìm đường ra biển. Hân là hướng dẫn viên thuộc đường, Khoa sửa xe, Minh là y tá, người chơi 1 là trưởng nhóm.
+Bốn người lỡ chuyến di tản tìm đường ra biển. Mỗi người chọn một vai và tự đặt tên:
+
+| Vai | Tên mặc định | Năng lực |
+|---|---|---|
+| Xung kích | Nam | Súng trường mạnh hơn 20%, băng 50 viên |
+| Trinh sát | Hân | Chạy nhanh hơn 15%, bắn trúng đầu mạnh hơn 50% |
+| Thợ máy | Khoa | Bật máy nhanh gấp đôi, nạp đạn nhanh hơn 25%, thêm 1 bom dụ |
+| Quân y | Minh | Cứu đồng đội nhanh gấp đôi, mang 2 túi cứu thương |
 
 1. **Phố đêm** (Sài Gòn): bật máy phát điện, mở cổng, lên xe khách.
 2. **Đèo sương mù:** xe hỏng trong hầm, vừa đẩy xe vừa giữ đuốc sáng.
@@ -72,7 +79,7 @@ Bốn người lỡ chuyến di tản tìm đường ra biển. Hân là hướn
 ## 5. Thứ tự làm
 
 1. **Nối mạng trước:** hai người cùng đi, bắn, thấy cùng zombie, chat và mic trong màn 1. Rủi ro lớn nhất nằm ở đây.
-2. **Hình thật:** thay Khoa và Minh khi có ảnh riêng, làm động tác tự nhiên hơn, thêm con bò dưới đất.
+2. **Hình thật:** dựng lại 8 zombie khi có đủ ba góc ảnh, làm động tác tự nhiên hơn, thêm con bò dưới đất.
 3. **Đủ cơ chế:** thêm súng, zombie đặc biệt, ragdoll, phòng an toàn.
 4. **Màn 2 đến 5**, làm xong màn nào chơi được màn đó.
 5. **Tối ưu và phát hành** lên GitHub Pages như `online-quiz-game`.
