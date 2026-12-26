@@ -315,8 +315,9 @@ const GX = 46, GZ = 176, OX = -23, OZ = -166;
 const blocked = new Uint8Array(GX * GZ);
 export function bakeGrid() {
   blocked.fill(0);
-  for (const b of colliders) if (b.on !== false && b.h > .6 && !(b.y0 > 1.6)) for (let z = Math.floor(b.z0 - .3 - OZ); z <= b.z1 + .3 - OZ; z++) for (let x = Math.floor(b.x0 - .3 - OX); x <= b.x1 + .3 - OX; x++) {
-    if (x < 0 || z < 0 || x >= GX || z >= GZ) continue; const cx = x + .5 + OX, cz = z + .5 + OZ; if (cx > b.x0 - .3 && cx < b.x1 + .3 && cz > b.z0 - .3 && cz < b.z1 + .3) blocked[z * GX + x] = 1;
+  for (const b of colliders) if (b.on !== false && b.h > .6 && !(b.y0 > 1.6)) { // tường mỏng nằm đúng ranh hai ô vẫn phải chặn, nên nới tới tâm ô
+    const ex = Math.max(.3, .51 - (b.x1 - b.x0) / 2), ez = Math.max(.3, .51 - (b.z1 - b.z0) / 2);
+    for (let z = Math.max(0, Math.floor(b.z0 - ez - OZ)); z <= b.z1 + ez - OZ && z < GZ; z++) for (let x = Math.max(0, Math.floor(b.x0 - ex - OX)); x <= b.x1 + ex - OX && x < GX; x++) { const cx = x + .5 + OX, cz = z + .5 + OZ; if (cx > b.x0 - ex && cx < b.x1 + ex && cz > b.z0 - ez && cz < b.z1 + ez) blocked[z * GX + x] = 1; }
   }
 }
 export const cell = (x, z) => { const i = Math.floor(x - OX), j = Math.floor(z - OZ); return i < 0 || j < 0 || i >= GX || j >= GZ ? -1 : j * GX + i; };

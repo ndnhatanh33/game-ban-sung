@@ -1,5 +1,5 @@
 // Kịch bản: mở đầu, thoại dọc đường, đoạn kết. who: nam, han, khoa, minh, ba (bộ đàm), null (lời dẫn). t(k) là tên người chơi đã đặt cho vai k.
-export const TEN = { ba: 'Chú Tư, xe 47', loa: 'Loa phường', sau: 'Bà Sáu', vy: 'Bé Vy', loc: 'Thầy Lộc', bay: 'Chú Bảy phở', la: 'Người lạ', hd: 'Tiếng trên sóng' };
+export const TEN = { ba: 'Chú Tư, xe 47', loa: 'Loa phường', sau: 'Bà Sáu', vy: 'Bé Vy', loc: 'Thầy Lộc', bay: 'Chú Bảy phở', la: 'Người lạ', bahoa: 'Bà Hoà', tuan: 'Tuấn', be: 'Bé Na', bep: 'Anh đầu bếp', phuoc: 'Chú Phước', hd: 'Tiếng trên sóng' };
 // Câu ngắn trong trận, cả bốn người đều có bản lồng tiếng riêng
 export const HO = {
   guc: ['Tôi gục rồi, kéo tôi dậy với!'], cuu: ['Cố lên, tôi tới cứu đây!'], on: ['Đỡ rồi, cảm ơn nha.', 'Tay ấm ghê. Đi tiếp thôi.', 'Nợ bạn một ly cà phê.'], bang: ['Đứng yên, băng xong rồi nè. Đừng liều nữa.'], tu: ['Băng bó chút, xong rồi.'],
