@@ -36,7 +36,7 @@ export default {
       { x: 8.6, z: -108.4, an: 1, viec: 'gạt cầu dao', giay: 1, may: 1, y: 1.4, noi: [['minh', 'Điện lên rồi! Đồng hồ nhảy rồi!']] },
       { x: 0, z: -116.2, an: 1, viec: 'bật đèn hải đăng', giay: 1.4, y: 1.4, noi: [] }], can: 3,
       phim: () => [{ d: 5.2, a: [5, 1.5, -106], b: [6, 1.7, -103.6], na: [0, 12, -121], nb: [0, 21, -121], fov: 58, loi: [[.8, 'hd', 'Sáng rồi! Sáng rồi! Tàu ơi, có người, ở đây còn người!']] }], bao: 'Đèn sáng rồi! Giữ tháp cho tàu quay vào!' },
-    { id: 'giu', kieu: 'cu', giay: 70, tam: [0, -110, 15], b: 'Giữ hải đăng cho tàu vào', ram: 1,
+    { id: 'giu', kieu: 'cu', giay: 60, tam: [0, -110, 15], b: 'Giữ hải đăng cho tàu vào', ram: 1,
       noiMoc: () => [[.86, [['nam', 'Cả bờ biển nghe tiếng máy rồi! Chặn đầu đường đá lại!']]], [.68, [['minh', 'Tàu quay đầu rồi! Nó thấy mình rồi!']]], [.3, [['khoa', 'Hết biết đường đếm luôn! Bắn đi, đừng đếm!'], ['han', 'Gần tới bờ rồi! Một chút nữa thôi!']]], [.08, [['hd', 'Xuồng xuống nước rồi! Mấy người chuẩn bị đi!']]]],
       tru: { luc: .55, x: 0, z: -82, mau: 1, loi: [[.4, 'khoa', 'Nữa hả trời! Cái con hồi ở phố!'], [2.1, 'nam', 'Lần này mình có bốn khẩu súng với một cái hải đăng! Lên!']] }, bao: 'Xuồng cứu hộ tới rồi!' },
     { id: 'chon', kieu: 'chon', b: 'Ai ở lại giữ đèn', cau: 'Đèn phải có người giữ tới khi tàu quay ra. Ai ở lại?', lua: [

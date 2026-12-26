@@ -12,10 +12,14 @@ export function taoChoi(c) {
   const tim = (a, b, bo) => { let tot = null, d0 = 1e9; for (let k = 0; k < 400; k++) { const x = rnd(-c.BAN.rong, c.BAN.rong), z = rnd(c.BAN.zmin + 6, c.BAN.zmax - 3), d = c.flow.at(x, z); if (d > 60000 || W.floorAt(x, z, 3) > .3) continue; const p = c.V(x, 0, z); W.resolve(p, .6); if (Math.hypot(p.x - x, p.z - z) > .05 || (bo && Math.hypot(x - bo[0], z - bo[1]) < 12)) continue; const l = d < a ? a - d : d > b ? d - b : 0; if (l < d0) { d0 = l; tot = [x, z]; } if (!l) break; } return tot || [P.pos.x, P.pos.z]; }; // chỗ trống đi bộ tới được, cách a đến b mét đường đi
   const dat = (g, p) => { g.position.set(p[0], W.be(...p) + .03, p[1]); g.visible = true; };
   const hoiNang = xong => { const ds = [...NANG].sort(() => Math.random() - .5).slice(0, 3); c.hoi('Chọn một nâng cấp', ds.map(d => ({ k: d[0], t: d[1], ta: d[2] })), k => { NANG.find(d => d[0] === k)[3](c.nang); xong(); }); };
-  function dot() { q.dot++; q.nghi = 0; q.con = Math.round((8 + q.dot * 4) * [.8, 1, 1.25][c.dif()]); q.tT = 0; if (q.dot % 5 === 0) q.trum = 1; c.alert(`Đợt ${q.dot}`); c.snd.horde(); }
+  function dot() { q.dot++; q.nghi = 0; q.con = Math.round((7 + q.dot * 6 + (q.dot > 8 ? (q.dot - 8) * 6 : 0)) * [.8, 1, 1.25][c.dif()]); q.tT = 0; if (q.dot % 5 === 0) q.trum = 1; c.alert(`Đợt ${q.dot}`); c.snd.horde(); }
   function giaoMoi() { q.o = tim(18, 40, q.d); q.mang = false; dat(vong, q.o); dat(thung, q.o); }
-  function sinhTrum() { const [k, ten, mau, to] = TRUM[q.i], s = tim(16, 30), z = c.spawn(s[0], s[1], k === 'kl' ? { brute: true, aggro: true, mau: c.D().hp / 55 } : { kind: k, aggro: true, mau: mau * 2, to }); z.rinh = false; z.tg = P; q.z = z; c.alert(ten); c.snd.gam(1.4); c.snd.horde(); }
+  function sinhTrum() { const [k, ten, mau, to] = TRUM[q.i], s = tim(16, 30), z = c.spawn(s[0], s[1], k === 'kl' ? { brute: true, aggro: true, mau: c.D().hp / 55 * 2.2 } : { kind: k, aggro: true, mau: mau * 5, to }); z.rinh = false; z.tg = P; q.z = z; c.alert(ten); c.snd.gam(1.4); c.snd.horde(); }
+  // Con nào 4 giây không nhích được và còn ở xa thì cho hiện lại ở chỗ khác, để đợt không bị treo
+  let tK = 0; function goKet() { if (c.game.t < tK && tK - c.game.t < 5) return; tK = c.game.t + 4; for (const z of zs) { if (z.dead || z.state !== 'chase') continue; const d = kc(z.pos.x, z.pos.z), o = z.kX; if (o && z.kT === z.seed && d > 5 && !(z.los && d < 24) && Math.hypot(z.pos.x - o[0], z.pos.z - o[1]) < 1 && !team.some(s => !s.gone && s.pos.distanceTo(z.pos) < 4)) { const s = director.spot(14, 34); if (s) z.pos.set(s.x, 0, s.z); } z.kX = [z.pos.x, z.pos.z]; z.kT = z.seed; } }
+  const gat = () => !q ? 1 : q.loai === 'cu' ? 1 + Math.max(0, q.dot - 2) * .07 : 1 + (q.loai === 'trum' ? q.i : Math.min(14, q.giao)) * .09; // đòn đánh nặng dần
   return {
+    gat, goKet,
     vao(loai) {
       for (const g of W.gates) c.moCua(g.id, true); const [sx, sz] = c.BAN.san; team.forEach((s, i) => { s.pos.set(sx + [0, -1.4, 1.4, .3][i], 0, sz + [0, 1, 1.2, 2][i]); W.resolve(s.pos, .32); }); c.flow.build(team.map(s => s.pos));
       c.setStage('', { kieu: 'choi' }); q = { loai, dot: 0, nghi: 8, i: 0, giao: 0, het: 80, cho: 5, t0: 0, tT: 3 }; for (const k of team) k.medkit = Math.max(1, k.medkit);
@@ -25,13 +29,13 @@ export function taoChoi(c) {
     dep() { q = null; vong.visible = thung.visible = false; },
     daoDien(dt, live) {
       if (!q) return; if ((q.tT -= dt) > 0) return; const them = (a, b, o) => { const s = director.spot(a, b); if (s) c.spawn(s.x + rnd(-.8, .8), s.z + rnd(-.8, .8), { aggro: true, ...o }).rinh = false; return s; };
-      if (q.loai === 'cu') { q.tT = Math.max(.15, .7 - q.dot * .03); if (q.nghi > 0) return; if (q.trum && them(16, 36, { brute: true })) { q.trum = 0; c.snd.gam(1.3); } else if (q.con > 0 && live < c.D().max && them(16, 42)) q.con--; }
+      if (q.loai === 'cu') { q.tT = Math.max(.15, .7 - q.dot * .03); if (q.nghi > 0) return; if (q.trum && them(16, 36, { brute: true, mau: 1 + q.dot * .06 })) { q.trum = 0; c.snd.gam(1.3); } else if (q.con > 0 && live < c.D().max + Math.min(6, q.dot >> 1) && them(16, 42, { mau: 1 + Math.max(0, q.dot - 2) * .08 })) q.con--; }
       else { const max = q.loai === 'giao' ? 7 + Math.min(10, q.giao * 1.5) + c.dif() * 2 : 4 + q.i + c.dif() * 2; q.tT = rnd(.8, 2.2); if (live < max && (q.loai === 'giao' || q.z)) them(16, 38); }
     },
     nhip(dt) {
       if (!q) return; q.t0 += dt; vong.rotation.y += dt;
       if (q.loai === 'cu') { if (q.nghi > 0) { if ((q.nghi -= dt) <= 0) dot(); } else if (q.con <= 0 && !q.trum && song() <= 0) { q.nghi = 15; c.them(); c.snd.click(900); hoiNang(() => c.alert(`Qua đợt ${q.dot}. Đã phát thêm đạn, thuốc, bom`)); } }
-      else if (q.loai === 'giao') { q.het -= dt; if (q.het <= 0) { c.finish(false); return; } if (q.mang && !P.down && kc(...q.d) < 2.4) { q.giao++; const thuong = Math.max(18, 42 - q.giao * 2); q.het += thuong; c.them(); c.snd.click(1300); c.alert(`Đã giao ${q.giao} thùng, thêm ${thuong} giây`); giaoMoi(); } }
+      else if (q.loai === 'giao') { q.het -= dt; if (q.het <= 0) { c.finish(false); return; } if (q.mang && !P.down && kc(...q.d) < 2.4) { q.giao++; const thuong = Math.max(11, 42 - q.giao * 2); q.het += thuong; c.them(); c.snd.click(1300); c.alert(`Đã giao ${q.giao} thùng, thêm ${thuong} giây`); giaoMoi(); } }
       else { if (!q.z) { if ((q.cho -= dt) <= 0) sinhTrum(); } else if (q.z.dead || !q.z.used) { q.z = null; q.i++; q.cho = 9; if (q.i >= TRUM.length) { q.thang = 1; c.finish(true); return; } c.them(); hoiNang(() => c.alert('Con tiếp theo sắp tới')); } }
     },
     dich() { if (!q) return null; if (q.loai === 'giao') return q.mang ? q.d : q.o; if (q.loai === 'trum' && q.z) return [q.z.pos.x, q.z.pos.z]; return null; },

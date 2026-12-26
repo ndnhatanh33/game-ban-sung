@@ -174,7 +174,7 @@ function don(z, s, dmg, day = 0) { // trúng đòn
   if (s === P && neT > 0) { // né đúng lúc: con đánh hụt lảo đảo, ăn đòn gấp đôi
     neTrung(z); return;
   }
-  if (s === P) { huongT = 1.3; huongP = z.pos; } s.hurt(dmg); if (day) { s.vel.set(z.dir.x * day, 0, z.dir.z * day); s.vy = 2.6; if (s === P) shake = Math.max(shake, .5); } if (z.nl === 'chop') s.cham = 1.6;
+  if (s === P) { huongT = 1.3; huongP = z.pos; } s.hurt(dmg * choi.gat()); if (day) { s.vel.set(z.dir.x * day, 0, z.dir.z * day); s.vy = 2.6; if (s === P) shake = Math.max(shake, .5); } if (z.nl === 'chop') s.cham = 1.6;
 }
 function updateZ(z, dt) {
   const b = z.body, r = b.root, T = z.T, dang = T.dang || 0;
@@ -312,7 +312,7 @@ function phuDe(l) { const el = $('#sub'); if (!l) { im(snd); el.textContent = ''
 function story(dt) {
   sayT -= dt; if (sayT <= 0) { const l = lines.shift(); if (l) sayT = l.d; phuDe(l); }
   for (const g of W.gates) if (g.mo && g.open < 1) { g.open = Math.min(1, g.open + dt * .5); g.mesh.position.y = g.open * g.cao; }
-  if (stage.kieu === 'choi') { choi.nhip(dt); return; }
+  choi.goKet(); if (stage.kieu === 'choi') { choi.nhip(dt); return; }
   const z = P.pos.z; if (stage.kieu === 'den' || stage.kieu === 'diem') BAN.doc(ten).forEach(([m, ds, id], i) => { if (game.t > 1.5 && (id === undefined ? MAN > 1 || stage.im : stage.id === id) && (Array.isArray(m) ? kc(m[0], m[1]) < m[2] : z < m + .6) && !zs.some(q => q.state === 'chase' && xa(q, P.pos) < 9)) once('d' + i, () => noi(ds)); });
   if (BAN.tre && phut() >= BAN.tre && !stage.cuoi) once('tre', () => { rieng('tre'); alert('Đã 3 giờ sáng'); });
   if (stage.kieu === 'den' && !P.down && (stage.z !== undefined ? z < stage.z : kc(stage.toi[0], stage.toi[1]) < stage.toi[2])) xongBuoc();

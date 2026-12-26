@@ -68,7 +68,10 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 | Đồng hồ thật, vé xe 47 | Trận bắt đầu lúc 2 giờ 13, quá 3 giờ zombie dồn dập hơn; sáu tấm vé trên phố đổi lời kết | Có |
 | Mỗi đêm một kiểu trời | Mưa, giông, sương, từ trận thứ hai chọn ngẫu nhiên | Có |
 | Trợ ngắm, tự bắn, tay cầm, dời nút | Chỉnh trong Cài đặt | Có |
-| Phòng an toàn, lưu tiến trình | Cuối mỗi màn | Chưa |
+| Điểm lưu | Tự lưu ở đầu mỗi nhiệm vụ, mỗi món đồ tìm được và mỗi chặng đường; thua hoặc thoát ra thì chơi tiếp từ đó, súng mang sang màn sau | Có |
+| Chơi nhanh, không theo truyện | Cầm cự (chống từng đợt, chọn nâng cấp), Giao thuốc (chạy đua thời gian), Săn trùm (5 con khổng lồ); chơi được trên cả năm bản đồ, có lưu kỷ lục | Có |
+| Lựa chọn trong truyện | Đưa thuốc cho ghe nào, ai ở lại giữ đèn; đổi lời kết | Có |
+| Ngắm qua ống kính | Kính chấm đỏ nhìn xuyên được, súng bắn tỉa có ống ngắm phóng to | Có |
 
 ## 4. Cốt truyện 5 màn
 
@@ -81,33 +84,32 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 | Thợ máy | Khoa | Bật máy nhanh gấp đôi, nạp đạn nhanh hơn 25%, thêm 1 bom dụ |
 | Quân y | Minh | Cứu đồng đội nhanh gấp đôi, mang 2 túi, băng bó hồi đầy máu |
 
-1. **Phố đêm:** tìm chú Tư và chuyến xe cuối. Chơi được.
+1. **Phố đêm:** tìm chú Tư và chuyến xe cuối.
 2. **Đèo sương mù:** xe hỏng giữa đèo, trong băng cassette còn giọng của ba.
 3. **Khách sạn trên đồi:** Hân quay lại tìm mười hai người khách.
 4. **Chợ nổi:** đủ thuốc cho một ghe, mà có hai ghe đang chờ Minh.
 5. **Hải đăng:** thắp đèn gọi tàu, và ai sẽ ở lại giữ đèn.
 
+Cả năm màn đã chơi được từ đầu tới cuối trong bản chơi thử, mỗi màn có cảnh dẫn, năm món đồ kể chuyện và một trận cầm cự riêng.
+
 ## 5. Thứ tự làm
 
 1. **Nối mạng trước:** hai người cùng đi, bắn, thấy cùng zombie, chat và mic trong màn 1. Rủi ro lớn nhất nằm ở đây.
-2. **Lồng tiếng Việt:** đã xong cho màn 1, xem [tools/giong](../tools/giong/README.md).
-3. **Đủ cơ chế:** ragdoll, phòng an toàn.
-4. **Màn 2 đến 5**, làm xong màn nào chơi được màn đó.
-5. **Tối ưu và phát hành** lên GitHub Pages như `online-quiz-game`.
+2. **Màn 2 đến 5, lồng tiếng Việt, điểm lưu, chơi nhanh:** đã xong bản đầu, xem [tools/giong](../tools/giong/README.md).
+3. **Chơi thử trên điện thoại thật**, chỉnh độ khó và nút bấm theo góp ý.
+4. **Tối ưu và phát hành** lên GitHub Pages như `online-quiz-game`.
 
 ## 6. Bản chơi thử đã kiểm tra gì
 
-- Trình duyệt tự động chơi màn 1: mức Dễ và Vừa thắng, Khó thua (máy chơi thử đứng bắn, không né). Bản cũ chạy nhiều lượt hơn, kết quả giống vậy.
-- Sấm, dụ bằng xe máy và loa phường, nổ xe, hạ lén, né đẹp, hiệu lệnh, nhặt vé, đồng hồ.
-- Ánh sáng phố được tính sẵn vào `prototype/assets/anh-sang.webp`; đổi đồ vật hoặc đèn trong `world.js` thì chạy lại `tools/anh-sang.js`.
-- Lồng tiếng: 195 câu đều có tiếng và giải mã được; máy nhận dạng nghe đúng từng chữ khoảng ba phần tư số câu, phần còn lại lệch vài chữ. Nhịp đọc nhanh hơn bản trước khoảng một phần ba. Chưa có người nghe duyệt giọng và sắc thái.
-- Mức hình Mượt: khoảng 185 nghìn tam giác mỗi khung hình. Ở cùng độ nét, vẽ một khung nặng hơn bản trước khoảng 27% (đo bằng máy không có card đồ hoạ); game tự hạ độ nét khi máy đuối.
-- Dáng đi, chạy, bước ngang, lê chân: xem từng khung hình nhìn ngang, bàn chân bám đất.
-- Cả 6 súng bắn và nạp đạn, đèn pin, băng bó, thuốc, nhặt súng, bot cứu người, và 9 năng lực, giác quan của zombie.
-- Chuột, bàn phím, chat, thua, chơi lại, về màn hình chính.
-- Bố cục và các nút cảm ứng trên điện thoại giả lập, dọc và ngang.
+- Trình duyệt tự động chơi hết năm màn, máy chơi thử đứng bắn, không né: mức Dễ thắng cả năm màn; mức Vừa thắng cả năm màn, riêng màn 5 thắng 2 trên 3 lượt; mức Khó mới thắng màn 3.
+- Chơi nhanh: Cầm cự trên bốn bản đồ, Giao thuốc và Săn trùm trên ba bản đồ chạy trọn. Độ khó đã tăng sau khi máy chơi thử thắng quá dễ.
+- Điểm lưu: lưu rồi nạp lại ở mọi bước của cả năm màn, đúng vị trí, máu và đạn.
+- Lồng tiếng: 382 câu đều có tiếng và giải mã được. Trong 187 câu của màn 2 đến 5, máy nhận dạng nghe đúng từng chữ 168 câu, còn lại lệch vài chữ.
+- Kính ngắm cả 6 súng; súng, đèn pin, băng bó, bot cứu người, năng lực zombie; sấm, dụ, hạ lén, né; chuột, phím, chat, thua, chơi lại.
+- Các nút cảm ứng không chồng nhau trên điện thoại giả lập, dọc và ngang.
+- Ánh sáng từng màn tính sẵn vào `prototype/assets/anh-sang*.webp`; đổi đồ vật hoặc đèn thì chạy lại `tools/anh-sang.js`.
 
-**Chưa kiểm tra:** tốc độ khung hình trên máy có card đồ hoạ thật, cảm giác bắn bằng tay người, âm thanh, thao tác cảm ứng trên điện thoại thật.
+**Chưa kiểm tra:** tốc độ khung hình trên máy có card đồ hoạ thật, cảm giác bắn bằng tay người, âm thanh, thao tác cảm ứng trên điện thoại thật; chưa có người nghe duyệt giọng.
 
 ## Nguồn
 
