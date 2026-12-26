@@ -152,22 +152,38 @@ def gong_kinh(o, u0, vs):  # các đường gọng, toạ độ ảnh trước +
     (a0, a1), (b0, b1) = k['tron']; y = k['cau']; R.append([(a1, -y, D(a1)), (c, -y + 3, D(c) + 1), (b0, -y, D(b0))])
     for s, x in ((-1, a0), (1, b1)): R.append([(x, -y, D(x)), (x + s * 17, -y, D(x + s * 17) - 2), (c + s * 101, -y - 1, u0 - o['ear'] + 30), (c + s * 103, -y - 4, u0 - o['ear'] - 4), (c + s * 101, -y - 26, u0 - o['ear'] - 14)])
     return [np.array(q, float) for q in R]
-def dau_mem(o, name, V, X, sg, head, ear, lk, eyes, isb, u0):
+# đỉnh lưới trên đường giữa mặt: chân tóc, trán, trán dưới, giữa mày, gốc mũi, sống mũi, đầu mũi, nhân trung, môi trên, khe miệng, môi dưới, rãnh cằm, cằm, đáy cằm
+MOC_NGHIENG = [983, 244, 237, 227, 126, 5062, 5054, 342, 466, 474, 495, 724, 5211, 747]
+
+
+def dau_mem(o, name, V, X, sg, head, ear, lk, eyes, isb, u0, vs):
     """Khối đầu: giữ giải phẫu tự nhiên của MakeHuman, chỉ nắn mềm (RBF có làm trơn) theo tỉ lệ đo được. X (khớp từng điểm ảnh) chỉ dùng để phủ ảnh."""
     from scipy.interpolate import RBFInterpolator
     R_, t, k, _ = sg; G = np.c_[V[:, :2] @ R_.T + t, V[:, 2] * k]; hd = isb & (head > .8); cx = o['cx']; ch, ey = o['chin'][1], o['eye'][0][1]; ye = -X[:, 1]; rng = np.random.default_rng(2)
     so = hd & ~ear & ((ye < ey - 62) | (X[:, 2] < u0 - o['ear'] - 14)); co = isb & (head > .25) & (head <= .8); ha = hd & ~ear & (np.abs(X[:, 0] - cx) > 62) & (ye > ey + 20) & (X[:, 2] < u0 - o['ear'] + 75) & ~so
     def lay(m, n): i = np.where(m)[0]; return rng.choice(i, min(n, len(i)), replace=False)
+    iv = lambda v: np.interp(v, vs(np.arange(0, 900.)), np.arange(0, 900.)); X = X.copy()
+    if o.get('nghieng'):  # đường viền mặt đo ở ảnh ngang: dời cả bề mặt trước theo độ lệch ở đường giữa
+        from scipy.interpolate import PchipInterpolator
+        mn = np.array(MOC_NGHIENG); ng = np.array(o['nghieng'], float); Tm = np.c_[iv(ng[:, 1]), u0 - ng[:, 0]]; gz = PchipInterpolator(-G[mn, 1], Tm[:, 1] - G[mn, 2]); yy = np.clip(-G[:, 1], -G[mn[0], 1], -G[mn[-1], 1]); ngang = np.abs(X[:, 0] - cx); wg = np.clip((105 - ngang) / 50, 0, 1); wg = wg * wg * (3 - 2 * wg)
+        mt = hd & ~ear & (ye > iv(ng[0, 1])) & (X[:, 2] > u0 - o['ear'] + 40); X[mt, 2] = (X[:, 2] * (1 - wg) + (G[:, 2] + gz(yy)) * wg)[mt]; so &= ~(mt & (wg > .02))
     P, T, S = [], [], []; them = lambda i, w: (P.append(G[i]), T.append(X[i]), S.append(np.full(len(i), w)))
     them(lay(so, 260), .02); them(lay(co, 90), .05); them(lay(ha, 60), .25); them(lay(ear & isb, 24), .1)
     f_ = [i for i in lk if min(np.hypot(X[i, 0] - e[0], -X[i, 1] - e[1]) for e in o['eye']) > o['eyew'] * .9]; them(np.array(f_), .06)
     giua = hd & (np.abs(X[:, 0] - cx) < 5) & (X[:, 2] > u0 - o['ear'] + 90) & (ye > ey - 62) & (np.abs(ye - o['mouth'][0][1]) > 14); them(lay(giua, 16), .12)
     for ids, p in zip(eyes, o['eye']):  # con ngươi nằm đúng độ sâu đo ở ảnh ngang (o['mat'])
-        n_ = ids[G[ids, 2] >= np.percentile(G[ids, 2], 97)]; q = G[n_].mean(0); d_ = np.array([p[0], -p[1], u0 - o.get('mat', 768)]); print(name, 'mắt trước đây trồi', round(float(X[n_, 2].mean() - d_[2]), 1), 'px')
+        n_ = ids[G[ids, 2] >= np.percentile(G[ids, 2], 97)]; q = G[n_].mean(0); d_ = np.array([p[0], -p[1], G[n_, 2].mean() + float(gz(-q[1]))])
         for off in ((0, 0), (-24, 0), (24, 0)): P.append((q + [off[0], 0, -abs(off[0]) * .45])[None]); T.append((d_ + [off[0], 0, -abs(off[0]) * .45])[None]); S.append(np.array([.01]))
     P, T, S = np.concatenate(P) / 100, np.concatenate(T) / 100, np.concatenate(S); f = RBFInterpolator(P, T - P, kernel='linear', smoothing=S * float(o.get('mem', 6)), degree=1); al = isb & (head > .02); ee = np.concatenate(eyes); Y = X.copy(); w = smooth(np.clip((head - .1) / .5, 0, 1) * isb, 2); g = np.where(al)[0]
-    N_ = G[g] + f(G[g] / 100) * 100; Y[g] = X[g] * (1 - w[g, None]) + N_ * w[g, None]; Y[ee] = G[ee] + f(G[ee] / 100) * 100; d = np.linalg.norm((Y - X)[hd], axis=1); print(name, 'mặt mềm: lệch so với bản ép TB', round(float(d.mean()), 1), 'lớn nhất', round(float(d.max()), 1), 'px')
-    if os.environ.get('SET'): import pickle; pickle.dump(dict(goc=G, cuoi=Y, f=F[BF], head=head, u0=u0, o=o), open(f'{OUT}/{name}.pkl', 'wb'))
+    N_ = G + f(G / 100) * 100
+    if o.get('nghieng'):  # phần lệch còn lại: bù trơn theo chiều cao, tắt dần sang hai bên
+        for _ in range(2):
+            du = np.c_[Tm[:, 1] - N_[mn, 2], -Tm[:, 0] - N_[mn, 1]]; pc = PchipInterpolator(-G[mn, 1], du); yy = -G[:, 1]; out = np.clip(1 - np.maximum(-G[mn[0], 1] - yy, yy + G[mn[-1], 1]) / 40, 0, 1); b = pc(np.clip(yy, -G[mn[0], 1], -G[mn[-1], 1])) * (np.exp(-(ngang / 48) ** 2) * out * (N_[:, 2] > u0 - o['ear'] + 30))[:, None]
+            for ids in eyes: b[ids] = b[ids[np.argmax(N_[ids, 2])]]  # nhãn cầu đi cùng mí, không méo
+            N_[:, 2] += b[:, 0]
+        print(name, 'mắt sâu', [round(float(u0 - N_[e, 2].max())) for e in eyes], 'đo ở ảnh', o['mat'], 'viền ngang lệch', np.round(np.abs(N_[mn, 2] - Tm[:, 1]).mean(), 2), 'lớn nhất', np.round(np.abs(N_[mn, 2] - Tm[:, 1]).max(), 2), 'px')
+    N_ = N_[g]; Y[g] = X[g] * (1 - w[g, None]) + N_ * w[g, None]; Y[ee] = G[ee] + f(G[ee] / 100) * 100; d = np.linalg.norm((Y - X)[hd], axis=1); print(name, 'mặt mềm: lệch so với bản ép TB', round(float(d.mean()), 1), 'lớn nhất', round(float(d.max()), 1), 'px')
+    if os.environ.get('SET'): import pickle; pickle.dump(dict(goc=G, cuoi=Y, f=F[BF], head=head, u0=u0, o=o, X=X, eyes=eyes, vs=vs(np.arange(0,900.))), open(f'{OUT}/{name}.pkl', 'wb'))
     return Y
 def lam_toc(o, name, X, u0, vs, aF, aB):
     """Tóc: khối đuôi tóc phồng theo ảnh ngang, cộng các tấm trong suốt cho lọn tóc rìa. Bảng ảnh gồm 4 ô: rìa ngang, ngang, lưng, rìa trước."""
@@ -188,11 +204,11 @@ def lam_toc(o, name, X, u0, vs, aF, aB):
     im_ = np.dstack([np.hstack(cl), np.hstack(A_).astype(np.uint8)]); Image.fromarray(cv2.cvtColor(im_.astype(np.uint8), cv2.COLOR_BGRA2RGBA)).save(f'{OUT}/{name}_h.webp', quality=86, exact=True)
     vv = np.arange(0, 700.); iv = lambda v: np.interp(v, vs(vv), vv); uv = lambda p, u, v: np.stack([(p * PW + np.clip(u, 2, PW - 2)) / (4 * PW), 1 - np.clip(v - R0, 2, PH - 2) / PH], 1); P_, U_, I_ = [], [], []; add = lambda p, u, i: (I_.append(np.asarray(i) + sum(map(len, P_))), P_.append(p), U_.append(u))
     def tam(pan, pos):  # lưới phẳng 8 x 8
-        a, b = np.meshgrid(np.linspace(2, PW - 2, 9), np.linspace(R0 + 2, R0 + PH - 2, 9)); a, b = a.ravel(), b.ravel(); q = [[j * 9 + i, j * 9 + i + 1, j * 9 + i + 10, j * 9 + i + 9] for j in range(8) for i in range(8)]; q = np.array(q); add(pos(a, b), uv(pan, a, b), np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+        dq = np.array(o['duoi']); a, b = np.meshgrid(np.linspace(max(2, dq[:, 0].min() - C0 - 6), min(PW - 24, dq[:, 0].max() - C0 + 6), 9), np.linspace(max(R0 + 2, dq[:, 1].min() - 6), min(R0 + PH - 24, dq[:, 1].max() + 6), 9)); a, b = a.ravel(), b.ravel(); q = [[j * 9 + i, j * 9 + i + 1, j * 9 + i + 10, j * 9 + i + 9] for j in range(8) for i in range(8)]; q = np.array(q); add(pos(a, b), uv(pan, a, b), np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
     for k in (0,): tam(0, lambda a, b: np.stack([np.full(len(a), cx + k * 1.), -(iv(b) + abs(k) * .16), u0 - (a + C0) + np.sign(a + C0 - o['ear']) * abs(k) * .16], 1))
     if 0: tam(3, lambda a, b: np.stack([a + cx - PW // 2, -b, np.full(len(a), u0 - o['ear'] + 14.)], 1))
     if o.get('duoi'):
-        m = cv2.morphologyEx(((al > .45) & (du > 0)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((13, 13), np.uint8)); n, lb, st, _ = cv2.connectedComponentsWithStats(m); m = (lb == 1 + np.argmax(st[1:, 4])).astype(np.uint8); ST = 5 if m.sum() < 9000 else 8
+        m = cv2.morphologyEx(((al > .45) & (du > 0)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((13, 13), np.uint8)); n, lb, st, _ = cv2.connectedComponentsWithStats(m); m = (lb == 1 + np.argmax(st[1:, 4])).astype(np.uint8); ST = 4 if m.sum() < 9000 else 6; m = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))  # khối nhỏ hơn viền để sợi tóc rìa lộ ra
         s_ = m[::ST, ::ST]; ix = -np.ones(s_.shape, int); ins = s_ > 0; ix[ins] = np.arange(ins.sum()); ys, xs = np.where(ins); n = len(ys); rw, cl_ = [], []
         for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)): q = ix[ys + dy, xs + dx]; k = q >= 0; rw.append(np.where(k)[0]); cl_.append(q[k])
         rw, cl_ = np.concatenate(rw), np.concatenate(cl_); f = spsolve((sp.diags(np.full(n, 4.)) - sp.coo_matrix((np.ones(len(rw)), (rw, cl_)), shape=(n, n))).tocsc(), np.full(n, 4.)); h = np.sqrt(np.maximum(f, 0)) * ST
@@ -343,7 +359,7 @@ def build(name):
     for ids, p in zip(eyes, o['eye']): ce = X[ids].mean(0); near = idx[np.linalg.norm(Xs[idx] - Xs[ids].mean(0), axis=1) < o['eyew'] * .75]; r = (X[ids, 0].max() - X[ids, 0].min()) / 2; k = o['eyew'] / 2 / r * .98; X[ids] = (X[ids] - ce) * k + [p[0], -p[1], ce[2] + (X[near, 2] - Xs[near, 2]).mean()]
     I = X[:, :2] * [1, -1]   # toạ độ ảnh của từng đỉnh, giữ lại để phủ ảnh
     Y = X.copy()
-    if side_img and not o.get('z'): Y = dau_mem(o, name, V, X, segs[1][1], head, ear, lk, eyes, isb, u0); Yd = Y.copy()
+    if side_img and not o.get('z'): Y = dau_mem(o, name, V, X, segs[1][1], head, ear, lk, eyes, isb, u0, vs); Yd = Y.copy()
     if side_img and not o.get('z'):  # toạ độ phủ ảnh trước của mặt: theo khối mềm, chỉnh trơn để mắt mũi miệng trúng đúng nét trong ảnh
         from scipy.interpolate import RBFInterpolator
         hx = np.where(isb & (head > .02))[0]; vien = np.random.default_rng(4).choice(np.where(hd & ~ear & (np.abs(X[:, 0] - cx) > 78) | hd & (-X[:, 1] < o['eye'][0][1] - 75))[0], 160, replace=False); pi = np.r_[lk, vien]; pt_ = np.r_[lv, X[vien, :2]]; _, u1 = np.unique(np.round(Y[pi, :2], 1), axis=0, return_index=True); pi, pt_ = pi[u1], pt_[u1]
@@ -401,7 +417,8 @@ def build(name):
         us = (u0 - zs_).astype(np.float32); vt_ = vs(mp[..., 1]).astype(np.float32); ox_ = (nm[..., 0] * np.sign(mp[..., 0] - cx)) > 0; wS = np.clip((np.abs(nm[..., 0]) - .08) / .2, 0, 1) * np.clip(sdt * 1.5 - .4, 0, 1) * np.clip((us - o['sx']) / (45 if o.get('nen') and not o.get('z') else 16), 0, 1); wS = np.maximum(wS, np.clip((np.abs(nm[..., 0]) - .62) / .2, 0, 1) * ox_ * np.clip(lgt * 2 - 1, 0, 1) * np.clip((vt_ - o['leg'][1][0] * 1.152) / 60, 0, 1)); wS = cv2.GaussianBlur(wS * reg, (0, 0), 2)[..., None]; rS = lambda a: cv2.remap(a, us, vt_, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); col = col * (1 - wS) + rS(pre(sS)) * wS
         wT = cv2.GaussianBlur(tmp_[..., 2] * reg, (0, 0), 1.5)[..., None]; rT = lambda a: cv2.remap(a, tmp_[..., 0], tmp_[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); col = col * (1 - wT) + rT(pre(sS)) * wT
         if R > 1100:  # dải thái dương ảnh trước bị kéo giãn: hoà màu trơn giữa ảnh trước và ảnh ngang
-            h_ = reg & (wS[..., 0] < .97) & ria; h_ = cv2.dilate(h_.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & reg; ys, xs = np.where(h_); n = len(ys); print(name, 'hoà thái dương', n)
+            yc_ = o['chin'][1] - (mp[..., 0] - cx) ** 2 * .009; ham = (hdm > .45) & (mp[..., 1] > yc_ - 9) & (mp[..., 1] < o['chin'][1] + 26) & (np.abs(mp[..., 0] - cx) < 62) & (mp[..., 1] > o['mouth'][0][1] + 26)  # gầm cằm: ảnh trước lẫn bóng cổ
+            h_ = reg & (wS[..., 0] < .97) & (ria | ham); h_ = cv2.dilate(h_.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & reg; ys, xs = np.where(h_); n = len(ys); print(name, 'hoà thái dương', n)
             if n:
                 ix = -np.ones((R, R), int); ix[ys, xs] = np.arange(n); B_ = np.zeros((n, 3)); dg = np.zeros(n); rw, cl = [], []; lo_c = cv2.GaussianBlur(col.astype(np.float32), (0, 0), 2)
                 for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): y2, x2 = ys + dy, xs + dx; k = reg[y2, x2]; dg += k; i2 = ix[y2, x2]; u = k & (i2 >= 0); rw.append(np.where(u)[0]); cl.append(i2[u]); w = k & (i2 < 0); B_[w] += lo_c[y2[w], x2[w]]
