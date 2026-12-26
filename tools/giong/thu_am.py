@@ -5,11 +5,12 @@ import sys, json, os, hashlib, base64, subprocess, numpy as np
 from scipy.signal import butter, sosfilt
 # vai: [giọng, tốc độ, nâng/hạ cao độ (nửa cung, đổi cả màu giọng), hiệu ứng]
 VAI = {'nam': (8, 1.24, -.4, ''), 'han': (3, 1.26, 0, ''), 'khoa': (6, 1.28, -.6, ''), 'minh': (7, 1.22, 0, ''), 'ba': (9, 1.14, -1.2, 'dam'), '': (4, 1.1, -1, ''), 'loa': (0, .9, 0, 'loa'),
-       'sau': (2, .98, -2.6, 'ky'), 'vy': (1, 1.12, 3.2, 'ky'), 'loc': (5, 1.05, -1.2, 'ky'), 'bay': (6, 1.1, 1.4, 'ky'), 'la': (4, 1.0, .5, 'ky'), 'hd': (3, 1.02, 2.6, 'dam')}
+       'sau': (2, .98, -2.6, 'ky'), 'vy': (1, 1.12, 3.2, 'ky'), 'loc': (5, 1.05, -1.2, 'ky'), 'bay': (6, 1.1, 1.4, 'ky'), 'la': (4, 1.0, .5, 'ky'), 'hd': (3, 1.02, 2.6, 'dam'),
+       'bahoa': (2, 1.08, -1.5, ''), 'tuan': (6, 1.18, .6, ''), 'be': (1, 1.12, 3.2, ''), 'bep': (5, 1.14, 0, ''), 'phuoc': (9, 1.08, -.5, ''), 'lan': (1, 1.2, .4, 'dam'), 'tam': (5, 1.16, -1.3, 'dam'), 'co': (2, 1.08, .6, '')}
 # sắc thái: [hệ số tốc độ, thẻ mở đầu, nâng cao độ, độ lớn dB, chọn bản: +1 cao và nhấn mạnh, -1 trầm và đều]
 SAC = {'thuong': (1, '', 0, 0, 0), 'la': (1.12, '', 1.4, 2.5, 1), 'dau': (1.08, '<breath> ', 1.1, 1.5, 1), 'gap': (1.05, '', .6, 1, 1), 'thi': (1.0, '', -.3, -2.5, -1), 'tham': (.95, '', -.4, -4, -1), 'am': (.96, '', 0, -1, 0), 'buon': (.92, '<breath> ', -.5, -2, -1), 'nghen': (.88, '<breath> ', -.3, -1.5, -1), 'tram': (.96, '', -.2, -1, -1), 'dam': (.96, '', 0, 0, 0), 'ke': (.96, '', 0, 0, -1)}
 DON = {'la': 1.14, 'gap': 1.14, 'dau': 1.08, 'thi': 1.06, 'ke': 1.12, 'thuong': 1.1}  # dồn nhịp lúc đóng gói, giữ nguyên cao độ
-DOC = [('2 giờ 13 phút', 'hai giờ mười ba phút'), ('3 giờ', 'ba giờ'), ('47', 'bốn mươi bảy')]
+DOC = [('3 giờ 40 phút', 'ba giờ bốn mươi phút'), ('4 giờ 5 phút', 'bốn giờ năm phút'), ('4 giờ 45 phút', 'bốn giờ bốn mươi lăm phút'), ('5 giờ 20 phút', 'năm giờ hai mươi phút'), ('204', 'hai không bốn'), ('2 giờ 13 phút', 'hai giờ mười ba phút'), ('3 giờ', 'ba giờ'), ('47', 'bốn mươi bảy')]
 ten = lambda w, c: hashlib.md5(f'{w}|{c}'.encode()).hexdigest()[:12]
 bang = lambda x, r, a, b, n=3: sosfilt(butter(n, [a, b], 'band', fs=r, output='sos'), x)
 def vang(x, r, tre, tat, to):  # vang bằng nhiễu tắt dần

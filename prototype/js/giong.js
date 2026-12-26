@@ -1,8 +1,8 @@
-// Lồng tiếng: hai gói mp3 (mở đầu, còn lại) tải nền sau khi vào màn hình chính. Khoá là "người|câu".
+// Lồng tiếng: gói mp3 (câu chung, rồi câu của từng màn) tải nền sau khi vào màn hình chính. Khoá là "người|câu".
 const D = 'assets/giong/', goi = {}, da = {}; let doDai = {}, dang = null;
 fetch(D + 'dai.json').then(r => r.json()).then(j => { doDai = j; }).catch(() => {});
 export const dai = (who, text) => doDai[`${who || ''}|${text}`] || 0;
-export async function taiGiong() { for (const f of ['mo', 'man']) try { Object.assign(goi, await (await fetch(D + f + '.json')).json()); } catch (e) { console.warn('Không tải được lời thoại', f, e); } }
+export async function taiGiong(man = 1) { for (const f of ['chung', ...(man === 1 ? ['mo', 'man'] : ['m' + man])]) try { Object.assign(goi, await (await fetch(D + f + '.json')).json()); } catch (e) { console.warn('Không tải được lời thoại', f, e); } }
 export function im(s) { if (dang) { try { dang.stop(); } catch { /* đã hết */ } dang = null; } s.nhuong(false); }
 export async function phat(s, who, text) {
   im(s); const k = `${who || ''}|${text}`; if (!s.c || !goi[k]) return; const lan = phat.lan = (phat.lan || 0) + 1;

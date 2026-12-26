@@ -61,13 +61,23 @@ export class Sound {
     try { this.c = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
     const c = this.c; this.out = c.createGain(); this.out.gain.value = this.am; const k = c.createDynamicsCompressor(); this.out.connect(k); k.connect(c.destination); this.gv = c.createGain(); this.gv.gain.value = this.loi; this.gv.connect(c.destination);
     const n = this.nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const r = c.createBufferSource(); r.buffer = n; r.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .3; const g = c.createGain(); g.gain.value = .05; r.connect(f).connect(g).connect(this.out); r.start();
+    const r = c.createBufferSource(); r.buffer = n; r.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .3; const g = this.mua = c.createGain(); g.gain.value = .05; r.connect(f).connect(g).connect(this.out); r.start();
     for (const [q, v] of [[55, .05], [58.3, .04], [82, .018]]) { const o = c.createOscillator(), h = c.createGain(); o.type = 'sawtooth'; o.frequency.value = q; const lp = c.createBiquadFilter(); lp.frequency.value = 190; h.gain.value = v; o.connect(lp).connect(h).connect(this.out); o.start(); }
   }
   am = .5; loi = 1; p = 0; // âm lượng chung, độ lệch tai trái phải của tiếng sắp phát
   mute(m) { if (!this.c) return; this.out.gain.value = m ? 0 : this.am; this.gv.gain.value = m ? 0 : this.loi; m ? this.c.suspend() : this.c.resume(); }
   nhuong(x) { if (this.c && this.c.state === 'running') this.out.gain.setTargetAtTime(this.am * (x ? .5 : 1), this.c.currentTime, x ? .08 : .35); } // nhỏ tiếng nền khi có người nói
   ra() { if (!this.p || !this.c.createStereoPanner) return this.out; const n = this.c.createStereoPanner(); n.pan.value = this.p; n.connect(this.out); return n; }
+  // Tiếng nền theo màn: mưa to nhỏ (k), sóng biển, nước vỗ mạn ghe, dế và gió rừng
+  nenAm(k, loai) {
+    const c = this.c; if (!c || c.state !== 'running') return; const N = this.nen ||= {}; if (k !== N.k) { this.mua?.gain.setTargetAtTime(.004 + .046 * k, c.currentTime, .3); N.k = k; }
+    if (loai && !N.f) { const s = c.createBufferSource(), f = N.f = c.createBiquadFilter(), g = N.g = c.createGain(); s.buffer = this.nb; s.loop = true; f.type = 'lowpass'; f.frequency.value = { bien: 650, song: 420, rung: 300 }[loai] || 160; g.gain.value = .02; s.connect(f).connect(g).connect(this.out); s.start(); N.t = 0; }
+    if (!loai || c.currentTime < N.t) return; const t = c.currentTime, r = Math.random();
+    if (loai === 'bien') { N.g.gain.setTargetAtTime(.2 + r * .1, t, 1.1); N.g.gain.setTargetAtTime(.035, t + 2.4, 1.3); N.t = t + 6 + r * 3; }
+    else if (loai === 'song') { N.g.gain.setTargetAtTime(.05 + r * .04, t, .5); this.noise(.05 + r * .05, .28, 500 + r * 500, 'bandpass', 240); N.t = t + 1.2 + r * 2.4; }
+    else if (loai === 'rung') { N.g.gain.setTargetAtTime(.04 + r * .09, t, 1.6); if (r < .6) for (let i = 0; i < 3; i++) setTimeout(() => this.tone(.012, .05, 4300, 4200), i * 85); N.t = t + 1.5 + r * 3; }
+    else { N.g.gain.setTargetAtTime(.05 + r * .04, t, 2); if (r < .12) this.tone(.035, .9, 210 + r * 600, 150, 'triangle'); N.t = t + 3 + r * 4; }
+  }
   sam(v, d) { this.noise(v, d, 260, 'lowpass', 60); this.noise(v * .7, d * .6, 130, 'lowpass', 45); this.tone(v * .3, d * .5, 52, 28); }
   loa(v) { const f = 420 + Math.random() * 500; this.tone(v * .5, .3, f, f * (.8 + Math.random() * .4), 'sawtooth'); this.noise(v * .5, .3, 1500, 'bandpass', 900); }
   noise(vol, dur, freq, type = 'lowpass', to) { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; f.type = type; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f).connect(g).connect(this.ra()); s.start(t, Math.random()); s.stop(t + dur); }
