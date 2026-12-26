@@ -1,0 +1,39 @@
+// Nền chung: thông số xe, cài đặt, lưu trữ, hàm toán nhỏ.
+export const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1 && innerWidth < 1100;
+const tam = {}; // trình duyệt chặn lưu trữ thì giữ tạm trong phiên
+export const doc = k => { try { const v = localStorage.getItem('tank.' + k); return v ? JSON.parse(v) : tam[k]; } catch { return tam[k]; } };
+export const ghi = (k, v) => { tam[k] = v; try { localStorage.setItem('tank.' + k, JSON.stringify(v)); } catch { /* bị chặn */ } };
+export const cd = { ten: '', nhay: 1, tro: 1, am: .6, loi: 1, hinh: touch ? 'vua' : 'dep', trai: false, daoY: false, ...doc('caidat') };
+export const luuCd = () => ghi('caidat', cd);
+export const kep = (v, a, b) => v < a ? a : v > b ? b : v, tron = (a, b, t) => a + (b - a) * t, PI = Math.PI;
+export const goc = a => { a %= 2 * PI; return a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a; };
+export const toi = (v, d, m) => v < d ? Math.min(d, v + m) : Math.max(d, v - m); // tiến dần tới đích
+export const toiGoc = (v, d, m) => { const e = goc(d - v); return Math.abs(e) <= m ? d : goc(v + Math.sign(e) * m); };
+export const muot = (a, b, x) => { x = kep((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+export const ngau = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const bam = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+export const nhieu = (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v); return tron(tron(bam(a, b), bam(a + 1, b), p), tron(bam(a, b + 1), bam(a + 1, b + 1), p), q); };
+export const fbm = (x, y, n = 4) => { let s = 0, a = .5; for (let i = 0; i < n; i++) { s += a * nhieu(x, y); x = x * 2.03 + 17.3; y = y * 2.03 + 9.1; a *= .5; } return s; };
+
+/* Xe hiện đại. that: số liệu công bố (tấn, km/h, cỡ pháo, nước, tổ lái). Máu, giáp, xuyên, nạp là chỉ số cân bằng cho game, không phải số liệu quân sự.
+   giap: [trước, hông, sau]; aps: hệ phòng vệ chủ động bắn chặn được đạn nổ lõm; loi: lội nước tốt; lui: chạy lùi nhanh */
+const KMH = .78 / 3.6; // bản đồ nhỏ nên tốc độ thu lại 0,78 lần
+export const XE = {
+  t90m: { ten: 'T-90M Proryv', loai: 'Tăng chủ lực', ta: 'Thấp, giáp phản ứng nổ dày phía trước, pháo 125 mm nạp tự động. Lùi rất chậm.', that: [46.5, 60, '125 mm', 'Nga', 3], hp: 1500, ga: 4.6, xoay: .72, thap: .72, than: [620, 105, 50], thapG: [680, 135, 55], xuyen: 635, st: 330, nap: 6.8, tan: .0036, chum: 1.9, nhin: 180, ha: -.09, ngua: .24, L: 6.86, W: 3.7, lui: .28 },
+  leo2: { ten: 'Leopard 2A7V', loai: 'Tăng chủ lực', ta: 'Pháo L55A1 bắn chụm và xuyên khỏe nhất nhóm. Đấu tầm xa rất tốt.', that: [66.5, 63, '120 mm L55A1', 'Đức', 4], hp: 1600, ga: 4.4, xoay: .7, thap: .8, than: [630, 95, 50], thapG: [715, 125, 58], xuyen: 700, st: 320, nap: 6.3, tan: .0029, chum: 1.7, nhin: 190, ha: -.15, ngua: .33, L: 7.7, W: 3.77 },
+  abrams: { ten: 'M1A2 SEPv3 Abrams', loai: 'Tăng chủ lực', ta: 'Giáp tháp rất dày, động cơ tua-bin bốc nhanh. Lì đòn ở tuyến đầu.', that: [66.8, 67, '120 mm M256', 'Mỹ', 4], hp: 1680, ga: 5, xoay: .7, thap: .82, than: [620, 95, 48], thapG: [740, 125, 52], xuyen: 665, st: 325, nap: 6.4, tan: .0033, chum: 1.8, nhin: 185, ha: -.17, ngua: .33, L: 7.93, W: 3.66 },
+  k2: { ten: 'K2 Black Panther', loai: 'Tăng chủ lực', ta: 'Nạp đạn tự động, nhanh nhẹn, cân bằng. Hợp cho trận đầu tiên.', that: [55, 70, '120 mm L55', 'Hàn Quốc', 3], hp: 1450, ga: 5.6, xoay: .8, thap: .85, than: [585, 92, 50], thapG: [655, 125, 55], xuyen: 665, st: 305, nap: 5.4, tan: .0031, chum: 1.6, nhin: 190, ha: -.17, ngua: .4, L: 7.5, W: 3.6, aps: 1 },
+  type10: { ten: 'Type 10', loai: 'Tăng chủ lực', ta: 'Nhẹ nhất nhóm chủ lực, chạy lùi nhanh như chạy tới. Bắn rồi rút rất hay.', that: [44, 70, '120 mm', 'Nhật Bản', 3], hp: 1350, ga: 6.2, xoay: .86, thap: .86, than: [550, 85, 45], thapG: [615, 115, 50], xuyen: 650, st: 300, nap: 5, tan: .0031, chum: 1.6, nhin: 190, ha: -.15, ngua: .3, L: 7.2, W: 3.24, lui: .95 },
+  merkava: { ten: 'Merkava Mk 4M', loai: 'Tăng chủ lực', ta: 'Động cơ đặt trước che cho tổ lái, có Trophy bắn chặn đạn nổ lõm. Máu dày nhất.', that: [65, 64, '120 mm MG253', 'Israel', 4], hp: 1780, ga: 4.3, xoay: .66, thap: .74, than: [590, 120, 75], thapG: [700, 160, 72], xuyen: 645, st: 320, nap: 6.7, tan: .0034, chum: 1.9, nhin: 185, ha: -.12, ngua: .33, L: 7.6, W: 3.72, aps: 1 },
+  t14: { ten: 'T-14 Armata', loai: 'Tăng chủ lực', ta: 'Tháp pháo không người, thân trước rất dày. Giấu thân thì tháp lại là chỗ yếu.', that: [55, 80, '125 mm 2A82', 'Nga', 3], hp: 1580, ga: 5.2, xoay: .74, thap: .74, than: [720, 115, 55], thapG: [540, 100, 48], xuyen: 695, st: 345, nap: 6.5, tan: .0033, chum: 1.8, nhin: 190, ha: -.12, ngua: .28, L: 8.2, W: 3.6, aps: 1 },
+  type15: { ten: 'Type 15', loai: 'Tăng hạng nhẹ', ta: 'Pháo 105 mm bắn nhanh, leo dốc khỏe, nhìn xa. Vòng sườn và chỉ điểm cho đội.', that: [36, 70, '105 mm', 'Trung Quốc', 3], hp: 1150, ga: 7.2, xoay: .98, thap: .95, than: [320, 60, 40], thapG: [370, 85, 42], xuyen: 560, st: 230, nap: 4.4, tan: .0034, chum: 1.4, nhin: 215, ha: -.12, ngua: .32, L: 7, W: 3.3 },
+  sprut: { ten: 'Sprut-SDM1', loai: 'Pháo diệt tăng', ta: 'Pháo của xe 46 tấn trên thân 18 tấn, lội sông không chậm lại. Giáp như giấy, đừng để ai thấy.', that: [18, 70, '125 mm', 'Nga', 3], hp: 880, ga: 7.8, xoay: 1, thap: .8, than: [85, 32, 22], thapG: [105, 40, 25], xuyen: 655, st: 345, nap: 6.6, tan: .0035, chum: 1.7, nhin: 205, ha: -.09, ngua: .26, L: 7.07, W: 3.15, loi: 1 },
+  thietlong: { ten: 'Thiết Long', loai: 'Trùm', ta: 'Pháo đài hai nòng, hư cấu.', that: [140, 40, '2 × 140 mm', '', 6], hp: 6200, ga: 2, xoay: .36, thap: .4, than: [760, 190, 85], thapG: [800, 200, 90], xuyen: 720, st: 400, nap: 8, bang: [2, .9], tan: .0045, chum: 2.2, nhin: 230, ha: -.1, ngua: .28, L: 9.6, W: 4.9, trum: 1, aps: 1 },
+};
+for (const x of Object.values(XE)) { x.v = x.that[1] * KMH; x.nang = x.that[0]; x.dan = 560; x.lui ??= .45; }
+export const kmh = v => Math.abs(v) / KMH;
+export const LOAI = Object.keys(XE).filter(k => !XE[k].trum);
+export const NANG = { sung: ['Súng', 'Sức xuyên và sát thương +5%'], giap: ['Giáp', 'Máu +6%'], may: ['Máy', 'Tốc độ và lực kéo +6%'], nap: ['Nạp đạn', 'Nạp nhanh hơn 5%'] };
+export const giaNang = c => [400, 900, 1800][c];
+export const thongSo = (loai, n = {}) => { const x = { ...XE[loai] }; if (!x.trum) x.hp = Math.round(x.hp * 1.2 / 10) * 10; const g = n.sung || 0, a = n.giap || 0, m = n.may || 0, p = n.nap || 0; x.xuyen *= 1 + .05 * g; x.st *= 1 + .05 * g; x.hp = Math.round(x.hp * (1 + .06 * a)); x.v *= 1 + .06 * m; x.ga *= 1 + .08 * m; x.nap *= 1 - .05 * p; return x; };
+export const SON = { nato: ['Rằn ri NATO', '#5c6b45', '#2f3329', '#6d5138'], cat: ['Vàng cát', '#a89268'], nga: ['Xanh rêu', '#56603f'], xam: ['Xám đô thị', '#747a7c', '#565c60', '#8b8f8e'], rung: ['Rằn ri nhiệt đới', '#66733f', '#3c4a2a', '#8d8354'], samac: ['Rằn ri sa mạc', '#ab9468', '#83694a', '#c0ae86'] };
