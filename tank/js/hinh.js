@@ -4,6 +4,8 @@ export const THAP = cd.hinh === 'muot', CAO = cd.hinh === 'dep' || cd.hinh === '
 const ld = new THREE.TextureLoader(), T = 'assets/t/', kho = {};
 export const anh = (n, mau = true, lap = true) => kho[n] ||= new Promise((ok, no) => ld.load(T + n + '.webp', t => { if (mau) t.colorSpace = THREE.SRGBColorSpace; if (lap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = CAO ? 8 : 4; ok(t); }, undefined, () => no(new Error('Không tải được ' + n))));
 export const HINH = {};
+/* ánh lửa hắt lên mặt đất và cỏ: 4 nguồn, mỗi nguồn x, z, bán kính, độ sáng */
+export const LUA_DAT = { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 1, 0)) }, GL_LUA = 'uniform vec4 luaDat[4]; vec3 anhLua(vec2 p){ float s=0.; for(int i=0;i<4;i++){ vec4 k=luaDat[i]; vec2 e=(p-k.xy)/k.z; float g=max(0.,1.-dot(e,e)); s+=g*g*g*k.w; } return vec3(1.,.36,.09)*s; }\n';
 export async function taiAnh(tien) { const M = ['co', 'dat', 'bun', 'da', 'ngoi', 'tuong', 'thep', 'la'], N = ['co_n', 'dat_n', 'da_n', 'ngoi_n', 'tuong_n', 'thep_n']; let x = 0; await Promise.all([...M.map(n => [n, true]), ...N.map(n => [n, false])].map(async ([n, m]) => { HINH[n] = await anh(n, m, n !== 'la'); tien(++x / 15); }).concat(anh(CAO ? 'no' : 'no_nho', false, false).then(t => { t.anisotropy = 1; HINH.no = t; tien(++x / 15); }))); }
 /* ghép nhiều hình cùng vật liệu; mỗi đỉnh có màu */
 export function gop(ds) { let n = 0, m = 0; for (const g of ds) { n += g.attributes.position.count; m += g.index ? g.index.count : g.attributes.position.count; }
