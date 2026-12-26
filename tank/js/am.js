@@ -30,6 +30,8 @@ export const S = {
   khoa() { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .12; g.connect(GF); const t = am.c.currentTime; tu(g, t, .05, .7, 1250, 1250, 'square'); tu(g, t + .08, .07, .7, 1680, 1680, 'square'); },
   thua() { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .22; g.connect(GF); g.connect(RV); const t = am.c.currentTime; [[262, 0], [233, .3], [196, .6], [147, .95]].forEach(([f, d]) => tu(g, t + d, 1.1, .5, f, f * .985, 'triangle')); },
 };
+/* tiếng nền kéo dài: mưa, cánh quạt trực thăng */
+const nenA = {}; export function nenTieng(k, to) { if (!am.c) return; let n = nenA[k]; if (!n) { if (to <= 0) return; const c = am.c, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = nhieuB; s.loop = true; f.type = k === 'mua' ? 'highpass' : 'lowpass'; f.frequency.value = k === 'mua' ? 1800 : 260; g.gain.value = 0; s.connect(f); if (k === 'truc') { const o = c.createOscillator(), h = c.createGain(), b = c.createGain(); o.type = 'sawtooth'; o.frequency.value = 13; h.gain.value = .5; b.gain.value = .5; o.connect(h).connect(b.gain); f.connect(b).connect(g); o.start(); } else f.connect(g); g.connect(GF); s.start(); n = nenA[k] = g; } n.gain.setTargetAtTime(Math.max(0, to), am.c.currentTime, .25); }
 /* giọng tổ lái */
 let dang = null, uu = 0; const nghi = {};
 export async function taiGiong() { try { am.goi = await (await fetch('assets/giong/lai.json')).json(); } catch (e) { console.warn('Không tải được giọng nói', e); } }
@@ -75,5 +77,9 @@ export const CAU = {
   lien2: [['truong', 'Hai xe rồi! Đánh tiếp! Đánh tiếp!']],
   lien3: [['truong', 'Ba xe liền! Không ai cản nổi mình!']],
   napXong: [['phao', 'Nạp xong! Bắn đi!'], ['phao', 'Đạn lên nòng! Bắn!']],
+  ky: [['truong', 'Bật giáp phản ứng! Cứ bắn đi!'], ['phao', 'Ngắm kỹ rồi! Phát này ăn chắc!'], ['lai', 'Sửa xe tại trận! Nhanh tay lên!'], ['phao', 'Nạp nhanh! Nạp nhanh! Bắn liên tục!'], ['lai', 'Đạp hết ga! Chạy! Chạy!'], ['truong', 'Bật lá chắn! Nấp sau tôi!'], ['phao', 'Nạp đạn mạnh! Bắn nát nó đi!'], ['truong', 'Thả máy bay trinh sát! Thấy hết rồi!'], ['truong', 'Phủ lưới ngụy trang! Đừng bắn vội!']],
+  guc: [['dai', 'Xe đồng đội hỏng rồi! Chạy tới cứu ngay!']], cuuToi: [['truong', 'Xe hỏng rồi! Cứu chúng tôi với!']], cuuXong: [['lai', 'Sửa được rồi! Chạy tiếp thôi!']],
+  coThuong: [['dai', 'Hỗ trợ sẵn sàng! Gọi ngay đi!']], truc: [['dai', 'Trực thăng tới đây! Cúi đầu xuống!']], bom: [['dai', 'Máy bay ném bom tới! Tránh ra xa!']], min: [['lai', 'Rải mìn rồi! Dụ nó vào đi!']],
+  nvMot: [['dai', 'Bảo vệ đoàn xe! Đi sát vào!']], nvHai: [['dai', 'Bắn sập nó cho tôi! Bắn đi!']], nvBa: [['dai', 'Giữ chặt chỗ này! Không được lùi!']], nvXong: [['dai', 'Xong nhiệm vụ! Tiến lên tiếp!']], matTai: [['dai', 'Mất một xe tải rồi! Giữ mấy xe còn lại!']], phaoSang: [['phao', 'Pháo sáng kìa! Thấy địch rồi!']],
   cuoi: [['dai', 'Chỉ còn một thằng! Kết liễu nó đi!']],
 };

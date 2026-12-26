@@ -2,14 +2,20 @@
 
 Game bắn tank 3D chạy trên trình duyệt (điện thoại ngang màn hình và máy tính), chơi một mình với bot hoặc cùng bạn bè.
 
-- 9 xe tăng hiện đại, 7 bản đồ, 3 kiểu chơi (Trận đội, Hỗn chiến, Thủ căn cứ), mỗi phe 1 đến 10 xe, cùng phe hoặc khác phe.
+- 9 xe tăng hiện đại, 7 bản đồ, 4 kiểu chơi (Trận đội, Hỗn chiến, Thủ căn cứ, Nhiệm vụ), mỗi phe 1 đến 10 xe, cùng phe hoặc khác phe.
 - Sáu loại đạn: xuyên giáp, nổ lõm, nổ mạnh, đạn cháy, tên lửa tự dẫn, xung điện (loại cuối là hư cấu). Bấm nút Đạn hoặc phím 1 đến 6; bốn loại sau có số viên, nhặt thùng tiếp tế để đầy lại.
 - Tháp pháo xoay theo tay, tới đúng chỗ ngắm rồi mới bắn. Đạn nổ ngay khi chạm nhà, xe, cây, cột, tường chứ không xuyên qua; nhà thủng rồi sập, xe hơi và phuy xăng nổ dây chuyền.
 - Khóa mục tiêu, gọi pháo kích (nạp dần khi gây sát thương), thùng tiếp tế thả dù, bắn vào hông và đuôi xe đau hơn.
-- Phím trên máy tính: WASD lái, chuột ngắm và bắn, E khóa mục tiêu, X pháo kích, C tự chạy thẳng.
+- Phím trên máy tính: WASD lái, chuột ngắm và bắn, E khóa mục tiêu, X pháo kích, B kỹ năng xe, N gọi hỗ trợ, C tự chạy thẳng.
+- Mỗi xe một kỹ năng riêng (bảng `KY` trong `js/them.js`). Hạ liền 2, 4, 6 xe trong một mạng thì được mìn, trực thăng, ném bom.
+- Người chơi bị hạ nằm chờ 30 giây (Hỗn chiến 9 giây), đồng đội đứng trong vòng 9 m khoảng 3,5 giây là sửa xong tại chỗ.
+- Nhiệm vụ: bốn chặng nối nhau, hộ tống đoàn xe, phá cầu phao (bản đồ có sông) hoặc kho đạn, giữ cứ điểm, hạ trùm. Cả đội có 4 xe dự phòng.
+- Thời tiết: trời đẹp, mưa (đường trơn), sương mù, ban đêm có pháo sáng; đổi tầm nhìn của cả hai phe.
+- Cấp bậc, nhiệm vụ ngày, huy hiệu và sơn mở theo cấp: `js/hoso.js`, lưu trong trình duyệt của từng máy.
+- Voice: nối thẳng được thì đi WebRTC, không được thì nén ADPCM 12 kHz rồi đi vòng qua kênh MQTT đã mã hóa (`js/tieng.js`), trễ hơn và tiếng kém hơn nối thẳng.
 - Chạy thử: `python3 -m http.server` trong thư mục này rồi mở `http://localhost:8000`.
 - Chơi chung: trên trang GitHub Pages, ai mở game cũng hiện trong mục Chơi cùng bạn, một người mở phòng, người kia bấm Vào. Vẫn vào được bằng mã 6 ký tự hoặc link. Nối thẳng bằng WebRTC, tìm nhau qua MQTT công cộng (gói tin mã hoá bằng mã phòng, trên trang GitHub Pages trộn thêm khóa từ mật khẩu). Cần mở từ một trang web thật (https), khung xem thử có thể chặn.
-- Điều khiển trên điện thoại: chạm rồi nhả tại chỗ mới là bấm nút, kéo từ nút là ngắm. Mũi tên trên vòng cần lái và dưới đất chỉ đầu xe. Khi giao chiến xe tự chọn chạy tới hoặc lùi, bên nào ít phải quay thân hơn. Kiểu lái đổi trong Cài đặt.
+- Điều khiển trên điện thoại: chạm rồi nhả tại chỗ mới là bấm nút, kéo từ nút là ngắm. Đẩy cần lên là chạy tới, kéo xuống là lùi, sang ngang là quay tại chỗ, lệch tay ít xe vẫn đi thẳng. Không có địch trong tầm thì máy quay nhìn theo đầu xe, có địch thì nòng giữ nguyên hướng. Muốn lái theo hướng nhìn thì đổi trong Cài đặt.
 - Bắn trúng đồng đội vẫn mất máu, người bắn bị trừ điểm sát thương, hạ nhầm thì phe địch được điểm.
 - Mất mạng giữa trận: quá 4 giây thì bot lái tạm, có mạng lại thì trả xe. Chủ phòng rớt, tắt màn hình hoặc sang app khác thì máy còn lại giữ trận. Hai máy cùng thành chủ phòng khi đứt mạng thì gặp lại chọn một, ưu tiên trận chạy lâu hơn (`soatMang`, `phanXu` trong `main.js`).
 
