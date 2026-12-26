@@ -79,6 +79,22 @@ export class Motion {
     this.R.ua.rotation.set(up + s + at, .1, .12 + w * .05); this.L.ua.rotation.set(up * .85 - s + at * .8, -.1, -.12);
     this.R.fa.rotation.set(.45 + w * .15 + run * .2, .2, 0); this.L.fa.rotation.set(.65 - w * .15, -.2, 0);
   }
+  // Dáng thấp: k = 1 chạy bốn chi, k = 2 bò sát đất
+  thap(k, speed, dt, t, seed, attack, stagger) {
+    this.phase += dt * (3 + speed * (k === 2 ? 1.7 : 1.9)) * Math.min(1, speed * 2 + .1); const p = this.phase, a = Math.min(1, speed / 3), s = Math.sin(p), c = Math.cos(p), at = attack > 0 ? Math.sin(attack * Math.PI) : 0, w = Math.sin(t * 1.4 + seed);
+    if (k === 2) {
+      this.tilt.rotation.set(-1.44, 0, s * .1 * a); this.tilt.position.set(0, .2, .95); this.hips.position.y = this.hy; this.spine.rotation.set(.26 + stagger * .3, 0, s * .16 * a); this.head.rotation.set(.95, w * .2, w * .12);
+      this.R.ua.rotation.set(2.35 + s * .55 * a + at * .5, 0, .35); this.L.ua.rotation.set(2.35 - s * .55 * a, 0, -.35); this.R.fa.rotation.set(.75 - s * .5 * a, 0, 0); this.L.fa.rotation.set(.75 + s * .5 * a, 0, 0);
+      this.R.th.rotation.set(-.05 - s * .25 * a, 0, .12); this.L.th.rotation.set(-.05 + s * .25 * a, 0, -.12); this.R.sn.rotation.x = -.2 - Math.max(0, s) * .5 * a; this.L.sn.rotation.x = -.2 - Math.max(0, -s) * .5 * a;
+    } else {
+      this.tilt.rotation.set(-.95, 0, 0); this.tilt.position.set(0, .3 + Math.abs(s) * .05 * a, .42); this.hips.position.y = this.hy - .32; this.spine.rotation.set(-.12 + c * .12 * a + stagger * .5, 0, s * .08); this.head.rotation.set(.95, w * .15, w * .2);
+      this.R.ua.rotation.set(1.25 + s * .7 * a + at * 1.2, 0, .12); this.L.ua.rotation.set(1.25 + Math.sin(p + .7) * .7 * a + at * 1.2, 0, -.12); this.R.fa.rotation.set(.35, 0, 0); this.L.fa.rotation.set(.35, 0, 0);
+      this.R.th.rotation.set(1.7 - s * .55 * a, 0, .1); this.L.th.rotation.set(1.7 - Math.sin(p + .7) * .55 * a, 0, -.1); this.R.sn.rotation.x = -1.5 + s * .4 * a; this.L.sn.rotation.x = -1.5 + Math.sin(p + .7) * .4 * a;
+    }
+  }
+  hu(t) { // ngửa cổ hú
+    this.legs(0, 0); const w = Math.sin(t * 9) * .02; this.spine.rotation.set(.28 + w, 0, 0); this.head.rotation.set(.62, 0, w); this.R.ua.rotation.set(-.35, 0, .75); this.L.ua.rotation.set(-.35, 0, -.75); this.R.fa.rotation.set(.9, 0, 0); this.L.fa.rotation.set(.9, 0, 0);
+  }
   limp(k, seed) { // chết: khớp buông dần
     const r = n => (hash(seed, n, 1) - .5) * 2, q = (g, x, y, z) => { g.rotation.x += (x - g.rotation.x) * k; g.rotation.y += (y - g.rotation.y) * k; g.rotation.z += (z - g.rotation.z) * k; };
     q(this.spine, r(1) * .25, r(2) * .4, r(3) * .25); q(this.head, r(4) * .6, r(5) * .8, r(6) * .4);
@@ -117,6 +133,33 @@ export function makeRifle() { // súng trường ngắn kiểu quân dụng: th�
   ]);
   const m = new THREE.Mesh(rifleGeo, gunMat); m.castShadow = true; m.userData.muzzle = new THREE.Vector3(0, .008, -.54); return m;
 }
+// Các súng còn lại dùng chung chỗ đặt tay với súng trường để hai tay luôn cầm khớp
+const ST = 0x34373a, DK = 0x1b1d1f, PL = 0x24262a, WE = 0x55585a, GO = 0x5a3a22, GO2 = 0x6e4a2c, OD = 0x3f4434;
+const ong = (r, l, z, y, c, x = 0) => part(cyl, c, [x, y, z], [Math.PI / 2, 0, 0], [r, l, r]), vong = part(slab([[-.018, -.06], [.066, -.056], [.066, -.05], [-.012, -.053]], .01, .001), DK), co = part(slab([[.014, -.034], [.022, -.034], [.018, -.054], [.012, -.052]], .006, .001), WE);
+const ray = (z0, n, y) => [...Array(n)].map((_, i) => part(slab([[z0 + i * .03, y], [z0 + .014 + i * .03, y], [z0 + .014 + i * .03, y + .009], [z0 + i * .03, y + .009]], .02, .0015), DK));
+const tay = c => part(slab([[.06, -.034], [.098, -.034], [.135, -.135], [.092, -.142]], .03, .007), c);
+const HINH = {
+  smg: () => [part(slab([[-.2, .034], [.12, .034], [.12, -.032], [-.2, -.028]], .044, .006), PL), ...ray(-.19, 9, .034), ong(.011, .09, -.24, .008, DK), ong(.018, .1, -.27, .008, ST), tay(PL), vong, co,
+    part(slab([[-.062, -.03], [-.026, -.03], [-.02, -.215], [-.056, -.218]], .024, .004), WE), part(slab([[-.19, -.026], [-.14, -.026], [-.146, -.1], [-.176, -.1]], .03, .006), DK),
+    ong(.006, .17, .2, .02, WE, .014), ong(.006, .17, .2, .02, WE, -.014), part(slab([[.28, .04], [.294, .04], [.3, -.09], [.284, -.09]], .036, .004), DK), part(slab([[-.03, .042], [.02, .042], [.02, .082], [.012, .082], [.012, .05], [-.022, .05], [-.022, .082], [-.03, .082]], .03, .002), DK)],
+  shotgun: () => [part(slab([[-.1, .034], [.13, .03], [.13, -.036], [-.1, -.036]], .044, .007), DK), ong(.013, .46, -.32, .02, ST), ong(.012, .38, -.28, -.012, DK), ong(.016, .02, -.47, -.012, WE), ong(.016, .02, -.54, .02, WE),
+    part(slab([[-.31, .008], [-.11, .008], [-.11, -.034], [-.31, -.034]], .046, .012), GO), ...[...Array(7)].map((_, i) => part(slab([[-.295 + i * .026, .006], [-.287 + i * .026, .006], [-.287 + i * .026, -.032], [-.295 + i * .026, -.032]], .049, .001), 0x38230f)),
+    part(slab([[.1, .024], [.18, .008], [.34, .006], [.345, -.1], [.315, -.108], [.2, -.05], [.13, -.12], [.092, -.13], [.07, -.034]], .036, .009), GO2), part(slab([[.343, .008], [.354, .006], [.359, -.1], [.348, -.104]], .038, .002), 0x0d0e0f), vong, co,
+    ...[0, 1, 2, 3].map(i => part(cyl, i % 2 ? 0xa33020 : 0x8f2a1c, [-.027, .004, -.06 + i * .03], [0, 0, 0], [.009, .046, .009])), part(sph, 0xd8b04a, [0, .05, -.54], [0, 0, 0], [.004, .004, .004]), part(slab([[-.02, .03], [.05, .03], [.05, .005], [-.02, .005]], .0465, .001), WE)],
+  dmr: () => [part(slab([[-.12, .034], [.15, .034], [.15, -.03], [-.12, -.03]], .042, .005), ST), ...ray(-.1, 8, .034), part(slab([[-.36, .026], [-.12, .03], [-.12, -.03], [-.36, -.018]], .046, .01), OD), ong(.009, .3, -.5, .008, ST), ong(.015, .09, -.67, .008, DK),
+    part(slab([[-.07, -.028], [-.012, -.028], [-.02, -.11], [-.078, -.106]], .026, .004), DK), tay(OD), vong, co, part(slab([[.15, .03], [.34, .022], [.352, -.1], [.32, -.106], [.24, -.045], [.15, -.022]], .036, .008), OD), part(slab([[.17, .046], [.29, .046], [.29, .03], [.17, .03]], .03, .005), PL), part(slab([[.35, .024], [.362, .022], [.372, -.1], [.36, -.104]], .038, .002), 0x0d0e0f),
+    ong(.016, .2, -.01, .086, DK), ong(.024, .06, -.13, .086, DK), ong(.021, .05, .1, .086, DK), ong(.0205, .001, -.161, .086, 0x24405a), ong(.0175, .001, .126, .086, 0x101a22), part(cyl, DK, [0, .11, -.02], [0, 0, 0], [.009, .018, .009]), part(box, DK, [0, .055, -.06], [0, 0, 0], [.016, .03, .02]), part(box, DK, [0, .055, .05], [0, 0, 0], [.016, .03, .02]),
+    ong(.004, .2, -.42, -.03, WE, .016), ong(.004, .2, -.42, -.03, WE, -.016), part(cyl, WE, [.03, .02, .06], [0, 0, Math.PI / 2 - .3], [.005, .04, .005]), part(sph, DK, [.052, .013, .06], [0, 0, 0], [.009, .009, .009])],
+  lmg: () => [part(slab([[-.16, .04], [.16, .04], [.16, -.04], [-.16, -.04]], .06, .006), OD), part(slab([[-.13, .056], [.08, .056], [.1, .04], [-.14, .04]], .056, .004), DK), ong(.012, .4, -.42, .012, ST), ong(.018, .07, -.62, .012, DK), ong(.009, .26, -.33, -.022, DK), part(slab([[-.33, .0], [-.16, .006], [-.16, -.044], [-.33, -.038]], .056, .01), PL),
+    part(slab([[-.1, -.036], [.02, -.036], [.02, -.15], [-.1, -.15]], .1, .008), OD), part(slab([[-.1, -.06], [.02, -.06], [.02, -.066], [-.1, -.066]], .103, .001), DK), ...[...Array(7)].map((_, i) => part(cyl, 0xc69a3d, [-.034 - i * .0035, .034 - i * .011, -.04], [Math.PI / 2, 0, 0], [.0055, .05, .0055])), tay(PL), vong, co,
+    part(slab([[.16, .03], [.34, .026], [.35, -.09], [.32, -.1], [.27, -.036], [.16, -.026]], .04, .008), PL), ong(.006, .26, -.46, -.032, WE, .02), ong(.006, .26, -.46, -.032, WE, -.02), part(slab([[-.2, .052], [-.1, .052], [-.1, .088], [-.112, .088], [-.112, .064], [-.188, .064], [-.188, .088], [-.2, .088]], .012, .002), DK), part(slab([[-.6, .024], [-.59, .024], [-.59, .078], [-.6, .078]], .006, .001), DK), part(slab([[.05, .056], [.062, .056], [.062, .078], [.05, .078]], .022, .001), DK)],
+};
+const NONG = { smg: [.008, -.33], shotgun: [.02, -.56], dmr: [.008, -.72], lmg: [.012, -.66] }, kho = {};
+export function makeGun(k) {
+  if (k === 'rifle') return makeRifle(); if (k === 'pistol') return makePistol();
+  const m = new THREE.Mesh(kho[k] ||= flat(HINH[k]()), gunMat); m.castShadow = true; m.userData.muzzle = new THREE.Vector3(0, ...NONG[k]); return m;
+}
+export function makeThuoc() { return new THREE.Mesh(mergeGeometries([part(cyl, 0xc8702a, [0, .05, 0], [0, 0, 0], [.035, .09, .035]), part(cyl, 0xe8e6dc, [0, .108, 0], [0, 0, 0], [.037, .026, .037]), part(cyl, 0xe8e6dc, [0, .052, 0], [0, 0, 0], [.0356, .045, .0356])]), gunMat); }
 export function makePistol() {
   const { g, m } = real.service_pistol[0], c = g.clone(); c.computeBoundingBox(); const b = c.boundingBox, z = b.getSize(new THREE.Vector3()), o = b.getCenter(new THREE.Vector3());
   c.translate(-o.x, -b.max.y, -o.z); if (z.x > z.z) c.rotateY(PISTOL_YAW); c.scale(1.05, 1.05, 1.05); c.translate(0, .04, -.03);

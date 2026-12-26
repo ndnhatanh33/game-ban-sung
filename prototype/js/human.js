@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import { Motion } from './models.js';
 const DIR = 'assets/nv/', TL = new THREE.TextureLoader(), sets = {};
-const tex = (u, srgb) => new Promise((ok, no) => TL.load(DIR + u, t => { t.flipY = true; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, () => no(new Error(u))));
+// điện thoại: thu ảnh của zombie còn một nửa cạnh để đỡ tốn bộ nhớ đồ hoạ
+const gon = matchMedia('(pointer:coarse)').matches, chinh = /^(nam|han|khoa|minh)_/;
+const nho = (t, u) => { if (!gon || chinh.test(u) || t.image.width < 1000) return; const c = document.createElement('canvas'); c.width = t.image.width >> 1; c.height = t.image.height >> 1; c.getContext('2d').drawImage(t.image, 0, 0, c.width, c.height); t.image = c; };
+const tex = (u, srgb) => new Promise((ok, no) => TL.load(DIR + u, t => { nho(t, u); t.flipY = true; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, () => no(new Error(u))));
 const bytes = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
 const rim = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += (diffuseColor.rgb*.5+vec3(.012,.018,.02))*pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.)*.35;\n#include <opaque_fragment>'); }; return m; };
 function geom(d) {
@@ -10,6 +13,7 @@ function geom(d) {
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(d.nor)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bytes(d.uv)), 2, true));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(bytes(d.si)), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bytes(d.sw)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(d.idx)), 1)); return g;
 }
+const HK = new Set(['nu:bac', 'bo:bun']); // biến thể có ảnh tóc riêng
 // list: ['vp', 'vp:a'] nghĩa là nhân vật vp và bản đổi màu a của nó
 export async function loadHumans(list, tick = () => {}) {
   const base = [...new Set(list.map(n => n.split(':')[0]))];
@@ -18,13 +22,19 @@ export async function loadHumans(list, tick = () => {}) {
     const mk = map => rim(new THREE.MeshStandardMaterial({ map, color: 0xb4b4b4, roughnessMap: r, normalMap: b, roughness: 1, side: THREE.DoubleSide }));
     sets[n] = { info: j.info, main: geom(j.main), misc: geom(j.misc), mat: mk(c), eye: new THREE.MeshStandardMaterial({ map: e, roughness: .3, emissive: j.info.z ? 0xffffff : 0, emissiveMap: j.info.z ? e : null, emissiveIntensity: .05 }) };
     if (j.hair) { sets[n].hair = geom(j.hair); sets[n].hmat = new THREE.MeshStandardMaterial({ map: await tex(n + '_h.webp', true), color: 0xb4b4b4, roughness: .7, alphaTest: .1, transparent: true, side: THREE.DoubleSide }); }
-    await Promise.all(list.filter(q => q.startsWith(n + ':')).map(async q => { sets[q] = { ...sets[n], mat: mk(await tex(`${n}_c_${q.split(':')[1]}.jpg`, true)) }; })); tick();
+    await Promise.all(list.filter(q => q.startsWith(n + ':')).map(async q => { const k = q.split(':')[1]; sets[q] = { ...sets[n], mat: mk(await tex(`${n}_c_${k}.jpg`, true)), la: k === 'la' }; if (HK.has(q)) { sets[q].hmat = sets[n].hmat.clone(); sets[q].hmat.map = await tex(`${n}_h_${k}.webp`, true); } })); tick();
   }));
 }
 const PAR = { spine: 'hips', head: 'spine', Rua: 'spine', Lua: 'spine', Rfa: 'Rua', Lfa: 'Lua', Rth: 'hips', Lth: 'hips', Rsn: 'Rth', Lsn: 'Lth' };
 function armsOnly(s) { // chỉ giữ hai cánh tay cho góc nhìn thứ nhất
   if (s.arms) return s.arms; const g = s.main.clone(), I = g.index.array, si = g.attributes.skinIndex.array, w = g.attributes.skinWeight.array, ok = new Set(['Rua', 'Rfa', 'Lua', 'Lfa'].map(b => s.info.bones.indexOf(b))), arm = v => { let a = 0; for (let k = 0; k < 4; k++) if (ok.has(si[v * 4 + k])) a += w[v * 4 + k]; return a > 150; }, out = [];
   for (let i = 0; i < I.length; i += 3) if (arm(I[i]) && arm(I[i + 1]) && arm(I[i + 2])) out.push(I[i], I[i + 1], I[i + 2]); g.setIndex(out); return s.arms = g;
+}
+// Nón lá cho ông áo chàm
+let nonGeo, nonMat;
+function nonLa() {
+  if (!nonGeo) { nonGeo = new THREE.ConeGeometry(.235, .165, 28, 1, true); const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#a8946a'; g.fillRect(0, 0, 256, 64); for (let i = 0; i < 128; i++) { g.fillStyle = `rgba(${i % 2 ? '60,45,25' : '225,208,165'},${.08 + Math.random() * .22})`; g.fillRect(i * 2, 0, 1 + Math.random(), 64); } g.fillStyle = 'rgba(70,52,30,.55)'; for (let i = 1; i < 8; i++) g.fillRect(0, i * 8, 256, 1); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; nonMat = new THREE.MeshStandardMaterial({ map: t, color: 0x9a9a9a, roughness: .85, side: THREE.DoubleSide }); }
+  const m = new THREE.Mesh(nonGeo, nonMat); m.castShadow = true; return m;
 }
 // Kính của Minh: gọng là ống mảnh, tròng là tấm trong mờ
 function glasses(i, o) {
@@ -39,7 +49,7 @@ export class Rig extends Motion {
     const list = s.info.bones.map(n => { const b = B[n] = new THREE.Bone(); b.name = n; b.rotation.order = /th|sn/.test(n) ? 'XYZ' : 'YXZ'; return b; });
     for (const n of s.info.bones) { const p = pv[n], q = PAR[n] ? pv[PAR[n]] : [0, 0, 0]; B[n].position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); (PAR[n] ? B[PAR[n]] : this.tilt).add(B[n]); }
     this.root.updateMatrixWorld(true); const sk = new THREE.Skeleton(list), add = (g, m) => { const k = new THREE.SkinnedMesh(g, m); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; this.tilt.add(k); k.bind(sk, k.matrixWorld); return k; };
-    if (arms) add(armsOnly(s), s.mat); else { add(s.main, s.mat); add(s.misc, s.eye).castShadow = false; if (s.hair) add(s.hair, s.hmat); if (s.info.kinh) B.head.add(glasses(s.info, pv.head)); }
+    if (arms) add(armsOnly(s), s.mat); else { add(s.main, s.mat); add(s.misc, s.eye).castShadow = false; if (s.hair) add(s.hair, s.hmat); if (s.info.kinh) B.head.add(glasses(s.info, pv.head)); if (s.la) { const m = nonLa(); m.position.set(0, s.info.eye + .112 - pv.head[1], .012 - pv.head[2]); m.rotation.x = .1; B.head.add(m); } }
     this.hips = B.hips; this.spine = B.spine; this.head = B.head; this.R = { ua: B.Rua, fa: B.Rfa, th: B.Rth, sn: B.Rsn }; this.L = { ua: B.Lua, fa: B.Lfa, th: B.Lth, sn: B.Lsn }; this.hy = pv.hips[1]; this.phase = Math.random() * 6;
     const w = s.info.wr; this.R.wr = new THREE.Vector3(w[0] - pv.Rfa[0], w[1] - pv.Rfa[1], w[2] - pv.Rfa[2]); this.L.wr = this.R.wr.clone(); this.L.wr.x *= -1;
   }

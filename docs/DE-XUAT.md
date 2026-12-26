@@ -16,11 +16,10 @@ Tên game, cốt truyện và nhân vật là đề xuất, đổi được. Tê
 Yêu cầu hình: tả thực, tối, rùng rợn; người và zombie phải giống thật.
 
 - **Môi trường:** dùng ảnh chụp vật liệu và đồ vật quét 3D của Poly Haven (CC0). Đã có trong bản thử.
-- **Người và zombie:** dựng từ ảnh mẫu, phủ lên cơ thể 3D của MakeHuman (CC0), cách làm ở [tools/nhan-vat](../tools/nhan-vat/README.md). Hiện có 4 nhân vật chơi và 8 loại zombie.
-  - Nhân vật nam và zombie văn phòng có đủ ảnh trước, sau, ngang.
-  - Bốn nhân vật chính đã dựng từ đủ ba góc ảnh: trước, lưng, ngang.
-  - 8 trong 9 loại zombie mới có ảnh phía trước, nên lưng và hai bên là phỏng đoán.
-  - Chưa làm con bò dưới đất. Bỏ zombie trẻ em, không làm cảnh bắn trẻ em.
+- **Người và zombie:** dựng từ ảnh mẫu, phủ lên cơ thể 3D của MakeHuman (CC0), cách làm ở [tools/nhan-vat](../tools/nhan-vat/README.md). Hiện có 4 nhân vật chơi, 9 zombie dựng từ ảnh và 7 biến thể.
+  - Bốn nhân vật chính và 9 zombie gốc đều dựng từ đủ ba góc ảnh: trước, lưng, ngang.
+  - Biến thể dùng lại cơ thể con gốc, đổi quần áo, da, tóc, mũ, nên vẫn còn nét giống.
+  - Không làm zombie trẻ em, không làm cảnh bắn trẻ em.
 - **Giấy phép:** repo này công khai, không đưa file model gốc của Mixamo hay Fab lên đây khi chưa rõ điều khoản cho phép.
 
 ## 2. Phần mạng: cái gì lấy từ `online-quiz-game`
@@ -56,39 +55,45 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 | Đẩy zombie, bom dụ zombie | Phím F và G | Có |
 | Mất đầu, văng xác theo hướng đạn | Bản thật dùng ragdoll của Rapier | Bản đơn giản |
 | Giật súng, tâm nở, ngắm, nạp đạn | | Có |
-| Zombie đặc biệt | 4 đến 5 loại, thiết kế riêng | 1 loại khổng lồ |
+| Zombie có tính cách riêng | Máu, tốc độ, giác quan, năng lực khác nhau, xem Sổ tay zombie trong game | 15 loại và 1 khổng lồ |
+| Zombie nghe tiếng động, thấy đèn pin, vòng hai bên | Tiếng súng to thì gọi zombie ở xa hơn | Có |
+| Nhiều súng | 5 súng dài và súng lục, nhặt dọc phố | Có |
+| Đèn pin, túi cứu thương, thuốc giảm đau | Băng bó được cho đồng đội, bot cũng băng lại cho mình | Có |
+| Cảnh dẫn truyện | Mở đầu, khổng lồ xuất hiện, mở cổng, kết màn | Có, chưa lồng tiếng |
+| Chế độ dịu mắt | Giảm chớp lửa súng, rung và nhiễu hạt | Có, bật sẵn |
 | Phòng an toàn, lưu tiến trình | Cuối mỗi màn | Chưa |
 
 ## 4. Cốt truyện 5 màn
 
-Bốn người lỡ chuyến di tản tìm đường ra biển. Mỗi người chọn một vai và tự đặt tên:
+Đêm thứ ba. Chú Tư, ba của Nam, giữ chiếc xe khách số 47 nổ máy ở bến liên tỉnh, đợi con tới 3 giờ sáng. Bốn người băng qua phố theo giọng chú trên bộ đàm. Khi họ tới nơi, xe còn sáng đèn mà không có người lái. Mỗi người chọn một vai và tự đặt tên:
 
 | Vai | Tên mặc định | Năng lực |
 |---|---|---|
-| Xung kích | Nam | Súng trường mạnh hơn 20%, băng 50 viên |
+| Xung kích | Nam | Súng dài mạnh hơn 20%, băng đạn thêm 25% |
 | Trinh sát | Hân | Chạy nhanh hơn 15%, bắn trúng đầu mạnh hơn 50% |
 | Thợ máy | Khoa | Bật máy nhanh gấp đôi, nạp đạn nhanh hơn 25%, thêm 1 bom dụ |
-| Quân y | Minh | Cứu đồng đội nhanh gấp đôi, mang 2 túi cứu thương |
+| Quân y | Minh | Cứu đồng đội nhanh gấp đôi, mang 2 túi, băng bó hồi đầy máu |
 
-1. **Phố đêm** (Sài Gòn): bật máy phát điện, mở cổng, lên xe khách.
-2. **Đèo sương mù:** xe hỏng trong hầm, vừa đẩy xe vừa giữ đuốc sáng.
-3. **Khách sạn trên đồi:** tìm đội cứu hộ ở tầng 7. Đội biết được tàu chỉ quay lại nếu hải đăng sáng.
-4. **Chợ nổi:** gom xăng giữa các ghe trong đêm lũ.
-5. **Hải đăng:** thắp đèn, cầm cự tới bình minh. Ai lên được tàu quyết định đoạn kết.
+1. **Phố đêm:** tìm chú Tư và chuyến xe cuối. Chơi được.
+2. **Đèo sương mù:** xe hỏng giữa đèo, trong băng cassette còn giọng của ba.
+3. **Khách sạn trên đồi:** Hân quay lại tìm mười hai người khách.
+4. **Chợ nổi:** đủ thuốc cho một ghe, mà có hai ghe đang chờ Minh.
+5. **Hải đăng:** thắp đèn gọi tàu, và ai sẽ ở lại giữ đèn.
 
 ## 5. Thứ tự làm
 
 1. **Nối mạng trước:** hai người cùng đi, bắn, thấy cùng zombie, chat và mic trong màn 1. Rủi ro lớn nhất nằm ở đây.
-2. **Hình thật:** dựng lại 8 zombie khi có đủ ba góc ảnh, làm động tác tự nhiên hơn, thêm con bò dưới đất.
-3. **Đủ cơ chế:** thêm súng, zombie đặc biệt, ragdoll, phòng an toàn.
+2. **Lồng tiếng Việt** cho cảnh dẫn và lời thoại.
+3. **Đủ cơ chế:** ragdoll, phòng an toàn, động tác tự nhiên hơn.
 4. **Màn 2 đến 5**, làm xong màn nào chơi được màn đó.
 5. **Tối ưu và phát hành** lên GitHub Pages như `online-quiz-game`.
 
 ## 6. Bản chơi thử đã kiểm tra gì
 
-- Trình duyệt tự động chơi trọn màn 1, tới được xe khách.
+- Trình duyệt tự động chơi màn 1: mức Dễ thắng cả 2 lượt, Vừa thắng cả 3 lượt, Khó thua cả 2 lượt (máy chơi thử đứng bắn, không né).
+- Cả 6 súng bắn và nạp đạn, đèn pin, băng bó, thuốc, nhặt súng, bot cứu người, và 9 năng lực, giác quan của zombie.
 - Chuột, bàn phím, chat, thua, chơi lại, về màn hình chính.
-- Bố cục trên điện thoại dọc và ngang.
+- Bố cục và các nút cảm ứng trên điện thoại giả lập, dọc và ngang.
 
 **Chưa kiểm tra:** tốc độ khung hình trên máy có card đồ hoạ thật, cảm giác bắn bằng tay người, âm thanh, thao tác cảm ứng trên điện thoại thật.
 

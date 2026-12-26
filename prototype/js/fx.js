@@ -24,7 +24,7 @@ export class FX {
     const sn = 240; this.sp = new THREE.InstancedMesh(new THREE.RingGeometry(.75, 1, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x8fa09c, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending }), sn);
     this.sp.frustumCulled = false; this.sd = [...Array(sn)].map(() => ({ x: 0, z: 0, t: Math.random() })); scene.add(this.sp);
     /* vệt đạn */
-    this.tr = [...Array(16)].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(.018, .018, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd9a0).multiplyScalar(2.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; m.frustumCulled = false; scene.add(m); return { m, l: 0 }; }); this.ti = 0;
+    this.tr = [...Array(16)].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(.018, .018, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd9a0).multiplyScalar(1.1), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; m.frustumCulled = false; scene.add(m); return { m, l: 0 }; }); this.ti = 0;
     /* vết máu */
     const bc = document.createElement('canvas'); bc.width = bc.height = 128; const q = bc.getContext('2d'); q.fillStyle = '#fff';
     for (let i = 0; i < 46; i++) { const a = Math.random() * 6.3, r = Math.pow(Math.random(), 1.6) * 56, s = Math.max(1.5, 17 - r * .28) * (.4 + Math.random() * .8); q.beginPath(); q.arc(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, s, 0, 7); q.fill(); }
@@ -37,9 +37,9 @@ export class FX {
   }
   one(x, y, z, vx, vy, vz, r, g, b, a, s, l, grav = 9, grow = 0) { const p = this.p[this.i], i = this.i; this.i = (i + 1) % this.N; Object.assign(p, { vx, vy, vz, a, s, l, L: l, grav, grow }); this.pos.set([x, y, z], i * 3); this.col.set([r, g, b, a], i * 4); }
   blood(p, d, n = 10) { for (let i = 0; i < n; i++) { const k = .3 + Math.random() * .7; this.one(p.x, p.y, p.z, d.x * 3 * k + (Math.random() - .5) * 2.6, Math.random() * 2.4, d.z * 3 * k + (Math.random() - .5) * 2.6, .24 * k, .012, .01, .95, .03 + Math.random() * .07, .5 + Math.random() * .3); } this.one(p.x, p.y, p.z, d.x, .3, d.z, .2, .01, .01, .45, .3, .3, 0, 1.4); }
-  spark(p, n) { for (let i = 0; i < 5; i++) this.one(p.x, p.y, p.z, n[0] * 3 + (Math.random() - .5) * 4, n[1] * 3 + Math.random() * 2, n[2] * 3 + (Math.random() - .5) * 4, 2.4, 1.3, .5, 1, .025, .25); this.one(p.x, p.y, p.z, n[0], .4 + n[1], n[2], .2, .2, .18, .4, .16, .6, -.3, .8); }
+  spark(p, n) { for (let i = 0; i < 5; i++) this.one(p.x, p.y, p.z, n[0] * 3 + (Math.random() - .5) * 4, n[1] * 3 + Math.random() * 2, n[2] * 3 + (Math.random() - .5) * 4, 1.4, .8, .35, .9, .022, .25); this.one(p.x, p.y, p.z, n[0], .4 + n[1], n[2], .2, .2, .18, .4, .16, .6, -.3, .8); }
   smoke(p, d) { this.one(p.x, p.y, p.z, d.x, .5, d.z, .24, .24, .22, .16, .09, .5, -.6, .9); }
-  boom(p) { for (let i = 0; i < 70; i++) { const a = Math.random() * 6.3, e = Math.random(), s = 2 + Math.random() * 9; this.one(p.x, p.y + .2, p.z, Math.cos(a) * s * (1 - e * .5), e * 8, Math.sin(a) * s * (1 - e * .5), 3, 1.3 * Math.random() + .4, .15, .9, .16 + Math.random() * .5, .3 + Math.random() * .4, 6, .6); } for (let i = 0; i < 26; i++) this.one(p.x + Math.random() * 2 - 1, p.y + .4, p.z + Math.random() * 2 - 1, Math.random() * 4 - 2, 1 + Math.random() * 2, Math.random() * 4 - 2, .07, .07, .065, .55, .9, 1.6, -.4, 1.5); }
+  boom(p) { for (let i = 0; i < 70; i++) { const a = Math.random() * 6.3, e = Math.random(), s = 2 + Math.random() * 9; this.one(p.x, p.y + .2, p.z, Math.cos(a) * s * (1 - e * .5), e * 8, Math.sin(a) * s * (1 - e * .5), 1.5, .75 * Math.random() + .25, .1, .75, .16 + Math.random() * .5, .3 + Math.random() * .4, 6, .6); } for (let i = 0; i < 26; i++) this.one(p.x + Math.random() * 2 - 1, p.y + .4, p.z + Math.random() * 2 - 1, Math.random() * 4 - 2, 1 + Math.random() * 2, Math.random() * 4 - 2, .07, .07, .065, .55, .9, 1.6, -.4, 1.5); }
   tracer(a, b) { const t = this.tr[this.ti++ % 16], l = a.distanceTo(b); t.m.position.copy(a).lerp(b, .5); t.m.lookAt(b); t.m.scale.set(1, 1, l); t.m.visible = true; t.l = .055; }
   casing(p, r) { const c = this.cs[this.ci++ % this.cn]; c.p.copy(p); c.v.copy(r).multiplyScalar(1.6 + Math.random()).add(V(0, 1.6 + Math.random(), 0)); c.l = 6; }
   decal(p, n = [0, 1, 0], s = 1) { const o = this.o; o.position.set(p.x + n[0] * .012, p.y + n[1] * .02, p.z + n[2] * .012); o.lookAt(o.position.x + n[0], o.position.y + n[1], o.position.z + n[2]); o.rotateZ(Math.random() * 6); o.scale.setScalar(s * (.7 + Math.random() * .6)); o.updateMatrix(); this.dec.setMatrixAt(this.di++ % this.dn, o.matrix); this.dec.instanceMatrix.needsUpdate = true; }
@@ -49,7 +49,7 @@ export class FX {
     this.rain.material.uniforms.t.value = t % 1000; this.rain.material.uniforms.c.value.copy(cam.position);
     const o = this.o; o.rotation.set(0, 0, 0);
     this.sd.forEach((s, i) => { s.t += dt * 2.6; if (s.t > 1) { s.t = Math.random() * .3; const r = Math.sqrt(Math.random()) * 13, q = Math.random() * 6.3; s.x = cam.position.x + Math.cos(q) * r; s.z = cam.position.z + Math.sin(q) * r; } o.position.set(s.x, Math.abs(s.x) > 7 ? .1 : .015, s.z); o.scale.setScalar(.02 + s.t * .1); o.updateMatrix(); this.sp.setMatrixAt(i, o.matrix); }); this.sp.instanceMatrix.needsUpdate = true;
-    for (const q of this.tr) if (q.l > 0) { q.l -= dt; q.m.material.opacity = Math.max(0, q.l / .055) * .7; if (q.l <= 0) q.m.visible = false; }
+    for (const q of this.tr) if (q.l > 0) { q.l -= dt; q.m.material.opacity = Math.max(0, q.l / .055) * .4; if (q.l <= 0) q.m.visible = false; }
     this.cs.forEach((c, i) => { if (c.l > 0) { c.l -= dt; c.v.y -= 9.8 * dt; c.p.addScaledVector(c.v, dt); if (c.p.y < .02) { c.p.y = .02; c.v.y *= -.35; c.v.x *= .5; c.v.z *= .5; } else { c.r.x += dt * 20; c.r.z += dt * 13; } } o.position.copy(c.p); o.rotation.set(c.r.x, 0, c.r.z); o.scale.setScalar(c.l > 0 ? 1 : 0); o.updateMatrix(); this.cas.setMatrixAt(i, o.matrix); }); this.cas.instanceMatrix.needsUpdate = true;
   }
 }
@@ -66,7 +66,7 @@ export class Sound {
   mute(m) { if (this.c) this.out.gain.value = m ? 0 : .5; }
   noise(vol, dur, freq, type = 'lowpass', to) { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; f.type = type; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random()); s.stop(t + dur); }
   tone(vol, dur, f0, f1, type = 'sine') { if (!this.c || vol < .004) return; const c = this.c, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(this.out); o.start(); o.stop(t + dur); }
-  shot(v = 1, pistol) { this.noise(.8 * v, pistol ? .16 : .22, pistol ? 3800 : 5200, 'lowpass', 350); this.tone(.6 * v, .11, pistol ? 210 : 155, 45); this.noise(.12 * v, .6, 900, 'lowpass', 150); }
+  shot(v = 1, k = 'rifle') { const [f, d, t, b, du] = { rifle: [5200, .22, 155, .8, .6], smg: [6000, .13, 200, .5, .3], shotgun: [3000, .36, 92, 1.05, .9], dmr: [4300, .34, 112, 1, 1.1], lmg: [4000, .25, 128, .85, .6], pistol: [3800, .16, 210, .75, .5] }[k]; this.noise(b * v, d, f, 'lowpass', 320); this.tone(b * .75 * v, .11 + (b > .9 ? .08 : 0), t, 42); this.noise(.13 * b * v, du, 900, 'lowpass', 150); }
   hit(head) { this.noise(.22, .07, head ? 2600 : 900); if (head) this.tone(.12, .09, 900, 300, 'triangle'); }
   growl(v) { const f = 70 + Math.random() * 60; this.tone(.22 * v, .5 + Math.random() * .5, f * 1.7, f, 'sawtooth'); this.noise(.13 * v, .5, 700, 'bandpass', 260); }
   hurt() { this.tone(.25, .2, 190, 90, 'square'); this.noise(.3, .12, 600); }
@@ -74,6 +74,18 @@ export class Sound {
   step() { this.noise(.06, .08, 480); }
   beep() { this.tone(.2, .07, 1500, 1500, 'square'); }
   boom() { this.noise(1.2, 1.3, 1500, 'lowpass', 50); this.tone(1, .7, 90, 25); }
+  hu(v) { this.tone(.3 * v, 1.7, 420, 980, 'sawtooth'); this.tone(.22 * v, 1.9, 633, 1180, 'triangle'); this.noise(.16 * v, 1.6, 2400, 'bandpass', 1300); }
+  gam(v) { this.tone(.34 * v, .9, 120, 52, 'sawtooth'); this.noise(.24 * v, .9, 520, 'bandpass', 150); }
+  radio() { this.noise(.1, .16, 2600, 'bandpass'); this.tone(.05, .09, 1250, 1250); }
+  rip() { this.noise(.16, .22, 2600, 'bandpass', 900); }
+  // Đoạn nhạc piano chậm cho cảnh dẫn, trả về hàm tắt
+  nhac(buon) {
+    if (!this.c) return () => {}; const c = this.c, g = c.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(.34, c.currentTime + 2.5); g.connect(this.out);
+    const nd = buon ? [[45, 57, 64, 72, 71, 64], [41, 57, 65, 69, 67, 65], [48, 55, 64, 67, 69, 64], [43, 59, 62, 67, 66, 62]] : [[45, 57, 64, 69, 64, 60], [45, 57, 62, 69, 65, 62], [41, 57, 60, 65, 64, 60], [40, 56, 59, 64, 62, 59]]; let i = 0;
+    const not = (m, t, v, d) => { const f = 440 * 2 ** ((m - 69) / 12); for (const [k, a] of [[1, 1], [2.003, .32], [3.01, .1]]) { const o = c.createOscillator(), h = c.createGain(); o.frequency.value = f * k; h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(v * a, t + .012); h.gain.exponentialRampToValueAtTime(.0008, t + d / k ** .5); o.connect(h).connect(g); o.start(t); o.stop(t + d); } };
+    const o = () => { const n = nd[i++ % 4], t = c.currentTime + .05; not(n[0], t, .3, 4.6); n.slice(1).forEach((m, k) => not(m, t + k * .7, .16 - k * .012, 3)); }; o(); const h = setInterval(o, 4200);
+    return () => { clearInterval(h); g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + 1.6); setTimeout(() => g.disconnect(), 2200); };
+  }
   horde() { for (const f of [98, 103.8, 146.8]) this.tone(.22, 2.6, f, f * .94, 'sawtooth'); }
   engine() { this.tone(.35, 2.2, 30, 78, 'sawtooth'); }
 }

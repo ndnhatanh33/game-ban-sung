@@ -146,7 +146,7 @@ export function buildWorld(scene) {
     while (z > -162) {
       const gap = gaps[s].find(g => z <= g + 3 && z > g - 3);
       if (gap !== undefined) { alleys.push({ x: s * 19, z: z - 1.6 }); B('wall', 0x3a3a33, s * 21.2, 3, z - 1.6, .4, 6, 3.4); solid(s * 21.2, z - 1.6, .4, 3.4, 6);
-        lamps.push({ x: s * 13, y: 3.4, z: z - 1.6, c: 0x9fd6b0, i: 5, r: 9, fl: 1 }); B('props', 0x343a35, s * 15, .5, z - 2.7, 1, 1, .7); solid(s * 15, z - 2.7, 1, .7, 1); z -= 3.2; gaps[s] = gaps[s].filter(g => g !== gap); continue; }
+        lamps.push({ x: s * 13, y: 3.4, z: z - 1.6, c: 0x9fd6b0, i: 5, r: 9 }); B('props', 0x343a35, s * 15, .5, z - 2.7, 1, 1, .7); solid(s * 15, z - 2.7, 1, .7, 1); z -= 3.2; gaps[s] = gaps[s].filter(g => g !== gap); continue; }
       const next = gaps[s].find(g => g < z), w = Math.min(rr(4.4, 5.8), next !== undefined && z - next - 1.5 < 7 ? Math.max(3.4, z - next) : 9), h = rr(9.5, 14), i = Math.floor(R() * 9), cz = z - w / 2;
       B('wall', pick([0x5d5a4c, 0x54605c, 0x6a5749, 0x57564f]), s * 15, h / 2, cz, 10, h, w - .02); solid(s * 15.2, cz, 10.4, w, h);
       const pl = new THREE.PlaneGeometry(w - .04, h); pl.rotateY(-s * Math.PI / 2); pl.translate(s * 9.98, h / 2, cz); fg[i].push(pl);
@@ -162,7 +162,7 @@ export function buildWorld(scene) {
         const m = new THREE.MeshStandardMaterial({ map: T, emissive: 0xffffff, emissiveMap: T, emissiveIntensity: on ? .8 : 0, color: 0x8a8a80, roughness: .5 });
         const mesh = new THREE.Mesh(vert ? new THREE.BoxGeometry(.8, 3.1, .16) : new THREE.BoxGeometry(.16, .95, w * .8), m);
         mesh.position.set(s * (vert ? 9.2 : 9.75), vert ? fh * 1.95 : fh * 1.28, vert ? cz + w * .36 : cz); scene.add(mesh);
-        if (on) lamps.push({ x: s * 8, y: vert ? 5 : 3.6, z: cz, c: new THREE.Color(bg).lerp(new THREE.Color(fgc), .45).offsetHSL(0, .25, 0).getHex(), i: 15, r: 11, mesh, fl: R() < .7 ? 1 : 0 });
+        if (on) lamps.push({ x: s * 8, y: vert ? 5 : 3.6, z: cz, c: new THREE.Color(bg).lerp(new THREE.Color(fgc), .45).offsetHSL(0, .25, 0).getHex(), i: 15, r: 11, mesh: (R(), mesh) });
       }
       z -= w;
     }
@@ -179,7 +179,7 @@ export function buildWorld(scene) {
     if ((k + (s > 0 ? 1 : 0)) % 2 === 0) {
       B('metal', 0x3c3f3d, x - s * .9, 7.9, zz, 1.9, .06, .06); const lx = x - s * 1.8;
       const live = k % 4 === 2 || (s > 0 && k === 1); if (!live) continue; const bulb = new THREE.Mesh(new THREE.BoxGeometry(.5, .07, .2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb869).multiplyScalar(2.4) })); bulb.position.set(lx, 7.82, zz); scene.add(bulb);
-      lamps.push({ x: lx, y: 7.3, z: zz, c: 0xffa04d, i: 95, r: 21, mesh: bulb, fl: 1, main: 1 });
+      lamps.push({ x: lx, y: 7.3, z: zz, c: 0xffa04d, i: 95, r: 21, mesh: bulb, main: 1 });
       const cg = new THREE.ConeGeometry(3.6, 7.7, 20, 1, true); cg.translate(lx, 3.95, zz); coneG.push(cg);
     }
   }
@@ -225,6 +225,8 @@ prop('portable_generator', gx + .5, 0, gz, -Math.PI / 2, 2.1); prop('power_box_0
   for (const x of [-1, 1]) for (const z of [-3, 3]) l.push(part(p.cyl, 0x111111, [x * 1.15, .5, z], [0, 0, Math.PI / 2], [.5, .35, .5]));
   place(l, 'props', -2.6, bz, 0); solid(-2.6, bz, 2.7, 9.6, 3.5);
   const hl = new THREE.Mesh(mergeGeometries([-1, 1].map(s => { const g = new THREE.BoxGeometry(.4, .22, .05); g.translate(-2.6 + s * .85, .95, bz + 4.79); return g; })), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0c8).multiplyScalar(3) })); scene.add(hl);
+  { const [c, g] = canvas(64, 64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,240,205,.9)'); q.addColorStop(.25, 'rgba(255,226,170,.32)'); q.addColorStop(1, 'rgba(255,215,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); // quầng đèn xe nhìn thấy từ xa, xuyên sương
+    for (const k of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), fog: false, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(-2.6 + k * .85, .95, bz + 4.95); sp.scale.setScalar(1.5); scene.add(sp); } }
   lamps.push({ x: -2.6, y: 1.6, z: bz + 7, c: 0xffefc4, i: 130, r: 24, main: 1 });
 
   /* đồ tiếp tế */

@@ -17,11 +17,13 @@
 <main id="menu">
   <div class="left">
     <h1>Chuyến xe cuối</h1>
-    <p class="lead">Sài Gòn, 2 giờ sáng. Chiếc xe khách cuối cùng rời bến sau vài phút nữa.</p>
+    <p class="lead">Đêm thứ ba. Ở bến liên tỉnh, chú Tư vẫn để máy nổ, đợi con trai mình tới 3 giờ sáng.</p>
     <button id="play" disabled>Đang dựng thành phố…</button>
     <div class="opts">
       <div class="seg" role="group" aria-label="Góc nhìn"><button data-cam="1" aria-pressed="true">Góc nhìn 1</button><button data-cam="3" aria-pressed="false">Góc nhìn 3</button></div>
       <div class="seg" role="group" aria-label="Độ khó"><button data-dif="0" aria-pressed="false">Dễ</button><button data-dif="1" aria-pressed="true">Vừa</button><button data-dif="2" aria-pressed="false">Khó</button></div>
+      <div class="seg"><button id="diu" aria-pressed="true">Dịu mắt: Bật</button></div>
+      <div class="seg"><button id="motay">Sổ tay zombie</button></div>
     </div>
     <ol id="chapters"></ol>
   </div>
@@ -39,14 +41,15 @@
   <div id="mark"></div>
   <div id="tip"></div>
   <div id="prog"><i></i></div>
-  <div id="sub"></div>
   <div id="alert"></div>
   <div id="team"></div>
   <div id="chat"><div id="log"></div><input id="say" maxlength="140" placeholder="Nhắn cho đội, Enter để gửi" aria-label="Chat với đội" hidden></div>
-  <div id="gun"><div class="slots"></div><div class="ammo"><b></b><span></span></div></div>
-  <div id="touch" hidden><div id="stick"><i></i></div><button data-t="fire">Bắn</button><button data-t="reload">Nạp</button><button data-t="jump">Nhảy</button><button data-t="shove">Đẩy</button><button data-t="use">Dùng</button><button data-t="cam">1/3</button><button data-t="swap">Súng</button><button data-t="heal">Hồi máu</button></div>
+  <div id="gun"><div class="slots"></div><div class="sung"></div><div class="ammo"><b></b><span></span></div></div>
+  <div id="touch" hidden><div id="stick"><i></i></div><button data-t="fire">Bắn</button><button data-t="reload">Nạp</button><button data-t="jump">Nhảy</button><button data-t="shove">Đẩy</button><button data-t="use">Dùng</button><button data-t="cam">1/3</button><button data-t="swap">Súng</button><button data-t="heal">Băng</button><button data-t="thuoc">Thuốc</button><button data-t="bom">Bom</button><button data-t="den">Đèn</button><button data-t="ngam">Ngắm</button><button data-t="cui">Cúi</button><button data-t="dung" aria-label="Tạm dừng">II</button></div>
 </div>
 
+<div id="sub"></div><div id="den"></div><div class="vien tren"></div><div class="vien duoi"></div><button id="boqua">Bỏ qua</button>
+<div id="sotay" hidden><div><header><h2>Sổ tay zombie</h2><button id="dong">Đóng</button></header><div id="ds"></div></div></div>
 <div id="over" hidden><div><h2></h2><p></p><table></table><button id="again">Chơi lại</button><button id="tomenu">Về màn hình chính</button></div></div>
 <div id="pause" hidden><div><h2>Tạm dừng</h2><p>Bấm để quay lại trận.</p><button id="resume">Chơi tiếp</button><button id="quit">Về màn hình chính</button></div></div>
 <script type="module" src="js/main.js"></script>
