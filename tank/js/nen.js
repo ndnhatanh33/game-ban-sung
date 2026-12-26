@@ -37,3 +37,15 @@ export const NANG = { sung: ['Súng', 'Sức xuyên và sát thương +5%'], gia
 export const giaNang = c => [400, 900, 1800][c];
 export const thongSo = (loai, n = {}) => { const x = { ...XE[loai] }; if (!x.trum) x.hp = Math.round(x.hp * 1.2 / 10) * 10; const g = n.sung || 0, a = n.giap || 0, m = n.may || 0, p = n.nap || 0; x.xuyen *= 1 + .05 * g; x.st *= 1 + .05 * g; x.hp = Math.round(x.hp * (1 + .06 * a)); x.v *= 1 + .06 * m; x.ga *= 1 + .08 * m; x.nap *= 1 - .05 * p; return x; };
 export const SON = { nato: ['Rằn ri NATO', '#5c6b45', '#2f3329', '#6d5138'], cat: ['Vàng cát', '#a89268'], nga: ['Xanh rêu', '#56603f'], xam: ['Xám đô thị', '#747a7c', '#565c60', '#8b8f8e'], rung: ['Rằn ri nhiệt đới', '#66733f', '#3c4a2a', '#8d8354'], samac: ['Rằn ri sa mạc', '#ab9468', '#83694a', '#c0ae86'] };
+
+/* Các loại đạn. toc: hệ số tốc độ bay; xu: hệ số xuyên; st: sát thương khi xuyên; st0: khi không xuyên; nha: phá công trình; R, stR: nổ lan; so: số viên mỗi mạng (0 là không giới hạn).
+   Đạn xung điện là hư cấu cho vui; các loại còn lại dựa trên loại đạn có thật nhưng chỉ số là cân bằng game. */
+export const DAN = {
+  ap: { ten: 'Xuyên giáp', ta: 'Khoan giáp dày, bay nhanh', toc: 1, xu: 1, st: 1, st0: 0, nha: .75, R: 0, stR: 0, so: 0, mau: '#ffd9a0' },
+  he: { ten: 'Nổ lõm', ta: 'Đau hơn, hợp bắn hông và giáp mỏng', toc: .7, xu: .85, st: 1.22, st0: .4, nha: 1.5, R: 5.5, stR: .3, so: 0, mau: '#ffb060' },
+  no: { ten: 'Nổ mạnh', ta: 'Nổ lan rộng, đứt xích, sập nhà', toc: .62, xu: .3, st: 1.2, st0: .5, nha: 3.2, R: 9, stR: .45, so: 6, mau: '#ff8a4a' },
+  chay: { ten: 'Đạn cháy', ta: 'Trúng là bốc cháy, mất máu dần', toc: .65, xu: .55, st: .7, st0: .22, nha: 1.2, R: 6, stR: .12, so: 4, mau: '#ff6a30' },
+  ten: { ten: 'Tên lửa', ta: 'Khóa địch rồi bắn, tự đuổi, đánh nóc', toc: .24, xu: 1, st: 1.45, st0: .5, nha: 2, R: 5, stR: .25, so: 2, mau: '#ffe9b0' },
+  xung: { ten: 'Xung điện', ta: 'Làm tê liệt 4 giây, ít sát thương', toc: .75, xu: 0, st: .2, st0: .2, nha: .4, R: 5, stR: .08, so: 2, mau: '#7fd0ff' },
+};
+export const LOAI_DAN = Object.keys(DAN), khoDan = () => Object.fromEntries(LOAI_DAN.map(k => [k, DAN[k].so || Infinity])), tocDan = l => l === 'ten' ? 1 : DAN[l].toc;
