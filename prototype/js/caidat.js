@@ -1,6 +1,7 @@
 // Cài đặt người chơi: độ nhạy, trợ ngắm, tự bắn, rung, cỡ và vị trí nút, giọng đọc. Lưu trong máy.
+import { doc as docKho, ghi as ghiKho } from './kho.js';
 const $ = s => document.querySelector(s), touch = matchMedia('(pointer:coarse)').matches;
-const doc = k => { try { return JSON.parse(localStorage.getItem('cxc.' + k)); } catch { return null; } }, ghi = (k, v) => { try { localStorage.setItem('cxc.' + k, JSON.stringify(v)); } catch { /* không lưu được thì thôi */ } };
+const doc = k => { try { return JSON.parse(docKho(k)); } catch { return null; } }, ghi = (k, v) => ghiKho(k, JSON.stringify(v));
 export const cd = { nhay: 1, ngam: 1, tro: 1, tuBan: false, rung: true, nut: 1, am: .5, loi: 1, diu: true, sang: 1, hinh: touch ? 'muot' : 'dep', trai: false, ...doc('caidat') };
 if (!(cd.v >= 2)) { cd.v = 2; cd.tuBan = touch; } // từ bản nút mới, điện thoại tự bắn sẵn; ai không thích thì tắt trong Cài đặt
 const nut = doc('nut2') || {}, huongMan = () => innerWidth < innerHeight ? 'doc' : 'ngang';

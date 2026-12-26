@@ -11,6 +11,7 @@ import { GUNS } from './sung.js';
 import { LOAI, BAY, DANG, NHAC, chonLoai } from './bay.js';
 import * as TR from './truyen.js';
 import { cd, khoiTao, apNut, rung } from './caidat.js';
+import { doc as docKho, ghi as ghiKho } from './kho.js';
 import { taiGiong, dai, phat, im } from './giong.js';
 import { THAP, VUA } from './hinh.js';
 import * as W from './world.js';
@@ -25,7 +26,7 @@ const turn = (a, b, k, dt) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI
 const touch = matchMedia('(pointer:coarse)').matches;
 await Promise.race([Promise.all([700, 800].map(w => document.fonts.load(w + ' 40px "Saira Condensed"', 'PHỞ ĐÊM'))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 
-const store = { get(k) { try { return localStorage.getItem('cxc.' + k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem('cxc.' + k) : localStorage.setItem('cxc.' + k, v); } catch { /* trình duyệt chặn lưu thì thôi */ } }, doc(k) { try { return JSON.parse(this.get(k)); } catch { return null; } } };
+const store = { get: docKho, set: ghiKho, doc(k) { try { return JSON.parse(this.get(k)); } catch { return null; } } };
 const MAN = clamp(Math.round(+store.get('man')) || 1, 1, 5), BAN = (await import(`./map/m${MAN}.js`)).default; // màn đang mở, đổi màn thì nạp lại trang cho nhẹ bộ nhớ
 let CHE = ['cu', 'giao', 'trum'].includes(store.get('che')) ? store.get('che') : 'truyen';
 const HUM = ['nam', 'han', 'khoa', 'minh', ...BAY, 'kl'];
@@ -657,4 +658,4 @@ function frame(dt) {
 let deu = 1 / 60, no = 0; // nhịp khung hình đều: san bớt dao động của đồng hồ, không trôi giờ
 function loop(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!window.__hold) { deu += (dt - deu) * (Math.abs(dt - deu) > .02 ? .6 : .15); no += dt - deu; const bu = clamp(no * .1, -deu * .3, deu * .3); no -= bu; if (Math.abs(no) > .1) no = 0; frame(clamp(deu + bu, .001, .1)); if (++frames > 40 && !document.hidden) { slow = damp(slow, Math.min(dt, .08), 1.4, dt); if (slow > .0215 && pr > PRN + .02) { pr = tranPR = Math.max(PRN, pr * .86); slow = .018; frames = 0; resize(); } else if (slow < .0172 && pr < tranPR - .01 && frames > 300) { pr = Math.min(tranPR, pr * 1.12); frames = 0; resize(); } } } requestAnimationFrame(loop); }
 resize(); { const k = store.get('vai'); if (ROLE[k]) choose(k); } cards(); teamHud(); menuScene(); lamNong(); taiGiong(MAN); slow = .016; $('#play').disabled = false; veMenu(); requestAnimationFrame(loop);
-window.__game = { phim, thay, dich: () => dich_(), kill, toMenu, luu, napLuu, get stageI() { return stage?.i; }, xongBuoc, vaoBuoc, moCua, hoi, traLoi, BAN, choi, nang, luaChon, store, set che(v) { CHE = v; }, conMoc: () => conMoc(), than, ngoi, frame, choose, names, get bombs() { return bombs; }, P, bots, zs, keys, game, W, start, spawn, finish, director, setStage, get stage() { return stage; }, film, boQua, flash, renderer_: renderer, THAP, scene, GUNS, LOAI, gunState: () => ({ reload, healT, thuocT, bombs }), noise, wake, roi, vat, sam, lenh, cd, act, hieu, ne, story, noTung, banVat, veNhat, updateP, tm, pad, cam, get ne_() { return { neT, neC, neDep, haLen }; }, get tuNo() { return tuNo; }, SANG, set dem(v) { dem = v; }, get dem() { return dem; }, gioChu, get daXem() { return daXem; }, set daXem(v) { daXem = v; }, set third(v) { third = v; }, set fire(v) { fireDown = v; }, set aim(v) { aimDown = v; }, renderer, gun, throwBomb, setPR(v) { pr = v; resize(); } };
+window.__game = { phim, ketMan, thay, dich: () => dich_(), kill, toMenu, luu, napLuu, get stageI() { return stage?.i; }, xongBuoc, vaoBuoc, moCua, hoi, traLoi, BAN, choi, nang, luaChon, store, set che(v) { CHE = v; }, conMoc: () => conMoc(), than, ngoi, frame, choose, names, get bombs() { return bombs; }, P, bots, zs, keys, game, W, start, spawn, finish, director, setStage, get stage() { return stage; }, film, boQua, flash, renderer_: renderer, THAP, scene, GUNS, LOAI, gunState: () => ({ reload, healT, thuocT, bombs }), noise, wake, roi, vat, sam, lenh, cd, act, hieu, ne, story, noTung, banVat, veNhat, updateP, tm, pad, cam, get ne_() { return { neT, neC, neDep, haLen }; }, get tuNo() { return tuNo; }, SANG, set dem(v) { dem = v; }, get dem() { return dem; }, gioChu, get daXem() { return daXem; }, set daXem(v) { daXem = v; }, set third(v) { third = v; }, set fire(v) { fireDown = v; }, set aim(v) { aimDown = v; }, renderer, gun, throwBomb, setPR(v) { pr = v; resize(); } };
