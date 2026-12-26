@@ -38,3 +38,4 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 @media (max-height:460px){#gara{grid-template-columns:minmax(200px,236px) 1fr minmax(200px,240px);gap:6px 10px}#gara .dau h1{font-size:18px}.the{padding:9px 11px}#so h2{font-size:18px}#so .ta{font-size:13px;margin-bottom:5px}.chi{gap:3px 8px;font-size:13px}.xe button{min-width:100px;padding:6px 10px}.bando canvas{height:46px}#hop .the{padding:11px 14px}.hang{padding:6px 0}#phude{font-size:15px;bottom:18%;left:47%;max-width:40%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 #mahien{font-size:28px;letter-spacing:.08em;color:var(--vang);user-select:text;-webkit-user-select:text;white-space:nowrap}#maphong{width:130px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.ai.phong small{flex:1}.onl{padding:8px 0;color:var(--giay)}#cachma summary{cursor:pointer;padding:9px 0;color:var(--mo)}

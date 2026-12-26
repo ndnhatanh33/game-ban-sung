@@ -7,7 +7,7 @@ Game bắn tank 3D chạy trên trình duyệt (điện thoại ngang màn hình
 - Khóa mục tiêu, gọi pháo kích (nạp dần khi gây sát thương), thùng tiếp tế thả dù, bắn vào hông và đuôi xe đau hơn.
 - Phím trên máy tính: WASD lái, chuột ngắm và bắn, E khóa mục tiêu, X pháo kích, C tự chạy thẳng.
 - Chạy thử: `python3 -m http.server` trong thư mục này rồi mở `http://localhost:8000`.
-- Chơi chung: vào phòng bằng mã 6 ký tự hoặc link. Nối thẳng bằng WebRTC, tìm nhau qua MQTT công cộng (gói tin mã hoá bằng mã phòng, trên trang GitHub Pages trộn thêm khóa từ mật khẩu). Cần mở từ một trang web thật (https), khung xem thử có thể chặn.
+- Chơi chung: trên trang GitHub Pages, ai mở game cũng hiện trong mục Chơi cùng bạn, một người mở phòng, người kia bấm Vào. Vẫn vào được bằng mã 6 ký tự hoặc link. Nối thẳng bằng WebRTC, tìm nhau qua MQTT công cộng (gói tin mã hoá bằng mã phòng, trên trang GitHub Pages trộn thêm khóa từ mật khẩu). Cần mở từ một trang web thật (https), khung xem thử có thể chặn.
 
 Tấn, tốc độ, cỡ pháo lấy từ số công bố. Máu, giáp, sức xuyên và nạp đạn là chỉ số cân bằng của game.
 
