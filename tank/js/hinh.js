@@ -4,7 +4,7 @@ export const THAP = cd.hinh === 'muot', CAO = cd.hinh === 'dep' || cd.hinh === '
 const ld = new THREE.TextureLoader(), T = 'assets/t/', kho = {};
 export const anh = (n, mau = true, lap = true) => kho[n] ||= new Promise((ok, no) => ld.load(T + n + '.webp', t => { if (mau) t.colorSpace = THREE.SRGBColorSpace; if (lap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = CAO ? 8 : 4; ok(t); }, undefined, () => no(new Error('Không tải được ' + n))));
 export const HINH = {};
-export async function taiAnh(tien) { const M = ['co', 'dat', 'bun', 'da', 'ngoi', 'tuong', 'thep', 'la'], N = ['co_n', 'dat_n', 'da_n', 'ngoi_n', 'tuong_n', 'thep_n']; let x = 0; await Promise.all([...M.map(n => [n, true]), ...N.map(n => [n, false])].map(async ([n, m]) => { HINH[n] = await anh(n, m, n !== 'la'); tien(++x / 14); })); }
+export async function taiAnh(tien) { const M = ['co', 'dat', 'bun', 'da', 'ngoi', 'tuong', 'thep', 'la'], N = ['co_n', 'dat_n', 'da_n', 'ngoi_n', 'tuong_n', 'thep_n']; let x = 0; await Promise.all([...M.map(n => [n, true]), ...N.map(n => [n, false])].map(async ([n, m]) => { HINH[n] = await anh(n, m, n !== 'la'); tien(++x / 15); }).concat(anh(CAO ? 'no' : 'no_nho', false, false).then(t => { t.anisotropy = 1; HINH.no = t; tien(++x / 15); }))); }
 /* ghép nhiều hình cùng vật liệu; mỗi đỉnh có màu */
 export function gop(ds) { let n = 0, m = 0; for (const g of ds) { n += g.attributes.position.count; m += g.index ? g.index.count : g.attributes.position.count; }
   const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), C = new Float32Array(n * 3).fill(1), I = new Uint32Array(m); let a = 0, b = 0;

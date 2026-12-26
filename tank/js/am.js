@@ -3,7 +3,7 @@ import { cd, kep } from './nen.js';
 export const am = { c: null, x: 0, z: 0, ry: 0, goi: {}, da: {} };
 let G, GF, GV, RV, nhieuB, may, gio, nhacT = 0;
 export function moAm() { if (am.c) { if (am.c.state === 'suspended') am.c.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const c = am.c = new AC(); G = c.createGain(); const nen = c.createDynamicsCompressor(); nen.threshold.value = -14; nen.ratio.value = 6; G.connect(nen).connect(c.destination); GF = c.createGain(); GF.connect(G); GV = c.createGain(); GV.connect(G); nhieuB = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = nhieuB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  RV = c.createConvolver(); const n = c.sampleRate * 1.7 | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const x = b.getChannelData(k); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 5.5) * .4; } RV.buffer = b; RV.connect(GF); chinhAm();
+  RV = c.createConvolver(); const n = c.sampleRate * 2.6 | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const x = b.getChannelData(k); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 5.5) * .4; } RV.buffer = b; RV.connect(GF); chinhAm();
   /* máy nổ của xe mình */ may = { o: c.createOscillator(), o2: c.createOscillator(), n: c.createBufferSource(), f: c.createBiquadFilter(), g: c.createGain(), xg: c.createGain(), xf: c.createBiquadFilter() }; may.o.type = 'sawtooth'; may.o2.type = 'square'; may.n.buffer = nhieuB; may.n.loop = true; may.f.type = 'lowpass'; may.f.frequency.value = 220; may.g.gain.value = 0; const h = c.createGain(); h.gain.value = .3; may.o.connect(may.f); may.o2.connect(h).connect(may.f); may.f.connect(may.g).connect(GF); may.xf.type = 'bandpass'; may.xf.frequency.value = 900; may.xf.Q.value = .8; may.xg.gain.value = 0; may.n.connect(may.xf).connect(may.xg).connect(GF); may.o.start(); may.o2.start(); may.n.start();
   gio = c.createBufferSource(); gio.buffer = nhieuB; gio.loop = true; const gf = c.createBiquadFilter(); gf.type = 'lowpass'; gf.frequency.value = 380; const gg = c.createGain(); gg.gain.value = .02; gio.connect(gf).connect(gg).connect(GF); gio.start(); }
 export const chinhAm = () => { if (!am.c) return; GF.gain.value = cd.am; GV.gain.value = cd.loi * 1.25; };
@@ -11,10 +11,12 @@ export function mayNo(chay, v, ga, xoay) { if (!may) return; const t = am.c.curr
 const cho = (x, z, to = 1) => { const dx = x - am.x, dz = z - am.z, d = Math.hypot(dx, dz), p = am.c.createStereoPanner ? am.c.createStereoPanner() : am.c.createGain(), g = am.c.createGain(); if (p.pan && d > 2) p.pan.value = kep(Math.sin(Math.atan2(dx, dz) - am.ry) * -.75 * Math.min(1, d / 25), -.8, .8); g.gain.value = to / (1 + (d / 34) ** 1.35); g.connect(p).connect(GF); const r = am.c.createGain(); r.gain.value = Math.min(.5, .1 + d / 260); g.connect(r).connect(RV); return [g, d, am.c.currentTime + Math.min(.7, d / 420)]; };
 const xi = (r, t, d, to, f0, f1, loai = 'lowpass', q = .7) => { const c = am.c, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = nhieuB; n.loop = true; f.type = loai; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + .003); g.gain.exponentialRampToValueAtTime(.0008, t + d); n.connect(f).connect(g).connect(r); n.start(t, Math.random()); n.stop(t + d + .02); };
 const tu = (r, t, d, to, f0, f1, k = 'sine') => { const c = am.c, o = c.createOscillator(), g = c.createGain(); o.type = k; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(15, f1), t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(r); o.start(t); o.stop(t + d + .02); };
+const mep = (r, k) => { const w = am.c.createWaveShaper(), g = am.c.createGain(); if (!mep[k]) { const a = mep[k] = new Float32Array(513); for (let i = 0; i < 513; i++) a[i] = Math.tanh((i / 256 - 1) * k) / Math.tanh(k); } w.curve = mep[k]; g.gain.value = .85; w.connect(g).connect(r); return w; };
 export const S = {
-  ban(x, z, to, minh) { if (!am.c) return; const [r, d, t] = cho(x, z, minh ? 1.15 : 1.3), k = to / 300; xi(r, t, .09, 1.1, 7000, 1800, 'lowpass'); xi(r, t, .55 + k * .25, 1.2, d > 90 ? 700 : 2600, 70); tu(r, t, .5 + k * .2, 1.4, 118 - k * 18, 30); xi(r, t + .05, 1.5, .28, 420, 60); },
-  no(x, z, to = 1) { if (!am.c) return; const [r, , t] = cho(x, z, 1.1 * to); xi(r, t, .7 * to, 1, 1700, 60); tu(r, t, .5 * to, 1, 92, 26); xi(r, t + .1, .8, .18, 3200, 600, 'bandpass'); },
-  noXe(x, z) { if (!am.c) return; const [r, , t] = cho(x, z, 1.7); xi(r, t, 1.8, 1.3, 2300, 45); tu(r, t, 1.1, 1.5, 84, 20); xi(r, t + .25, 1.5, .5, 900, 60); for (let i = 0; i < 5; i++) xi(r, t + .4 + i * .13, .1, .14, 3400, 1300, 'bandpass', 5); },
+  /* tiếng nổ nhiều lớp: tiếng đanh, thân nổ bị nén méo, cú dằn trầm, rồi tiếng dội xa dần */
+  ban(x, z, to, minh) { if (!am.c) return; const [r, d, t] = cho(x, z, minh ? 1.2 : 1.35), k = to / 300, m = mep(r, 3.2); xi(r, t, .035, 1.4, 9000, 3000, 'highpass'); xi(m, t, .3 + k * .12, .9, d > 90 ? 800 : 3400, 120); tu(m, t, .42, .8, 150 - k * 22, 34); tu(r, t, .75 + k * .25, 1.5, 78, 24); xi(r, t + .03, 1.1, .5, 700, 60); for (const [e, g] of [[.24, .22], [.47, .14], [.8, .09]]) xi(r, t + e, .9, g, 520, 70); if (minh) { tu(r, t + .16, .16, .3, 210, 90, 'triangle'); xi(r, t + .55, .05, .35, 3800, 1700, 'bandpass', 5); } },
+  no(x, z, to = 1) { if (!am.c) return; const [r, , t] = cho(x, z, 1.25 * to), m = mep(r, 3.6); xi(r, t, .04, 1, 7000, 2200, 'highpass'); xi(m, t, .5 * to, .9, 2600, 80); tu(m, t, .4 * to, .7, 120, 30); tu(r, t, .9 * to, 1.3, 70, 21); xi(r, t + .06, 1.5 * to, .45, 900, 55); for (let i = 0; i < 9 * to; i++) xi(r, t + .35 + Math.random() * 1.1, .05, .1 + Math.random() * .1, 2600, 700, 'bandpass', 4); },
+  noXe(x, z) { if (!am.c) return; const [r, , t] = cho(x, z, 1.8), m = mep(r, 4.5); xi(r, t, .05, 1.2, 8000, 2000, 'highpass'); xi(m, t, 1.2, 1, 2900, 50); tu(m, t, .8, .8, 110, 24); tu(r, t, 1.9, 1.6, 62, 17); xi(m, t + .17, .9, .7, 1900, 60); tu(r, t + .17, 1.2, 1, 84, 22); xi(r, t + .4, 2.9, .5, 620, 45); xi(r, t + .5, 2.8, .16, 2400, 700, 'bandpass', .6); for (let i = 0; i < 18; i++) xi(r, t + .5 + Math.random() * 2.2, .05 + Math.random() * .06, .12 + Math.random() * .14, 3600, 900, 'bandpass', 4); },
   xuyen(x, z) { if (!am.c) return; const [r, , t] = cho(x, z, 1.2); xi(r, t, .06, 1, 5200, 2100, 'bandpass', 1); tu(r, t, .22, .7, 240, 60, 'triangle'); xi(r, t + .02, .5, .6, 1300, 90); },
   nay(x, z) { if (!am.c) return; const [r, , t] = cho(x, z, 1.1); xi(r, t, .05, .8, 6800, 3600, 'bandpass', 2); for (const [f, k] of [[1750, .3], [2630, .22], [3890, .12]]) tu(r, t, .55, k, f, f * .93); tu(r, t + .04, .5, .12, 3300, 850); },
   vo(x, z, to = 1, go) { if (!am.c) return; const [r, , t] = cho(x, z, .9 * to); xi(r, t, .3 * to + .1, .8, go ? 2300 : 1200, 160); for (let i = 0; i < 4 + to * 4; i++) xi(r, t + Math.random() * .35 * to, .07, .35, go ? 2600 : 1500, 500, 'bandpass', 3); },
@@ -23,42 +25,53 @@ export const S = {
   bam(f = 900) { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .1; g.connect(GF); tu(g, am.c.currentTime, .06, .6, f, f * .8, 'triangle'); },
   trungMinh() { if (!am.c) return; const [r, , t] = cho(am.x, am.z, 1.2); tu(r, t, .35, 1.1, 74, 34); xi(r, t, .16, .9, 2100, 400, 'bandpass', 1); },
   phao() { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .22; g.connect(GF); g.connect(RV); const t = am.c.currentTime; [[196, 0], [262, .16], [330, .32], [392, .5]].forEach(([f, d]) => { tu(g, t + d, .8, .5, f, f, 'triangle'); tu(g, t + d, .8, .16, f * 2, f * 2); }); },
+  rit(x, z) { if (!am.c) return; const [r, , t] = cho(x, z, 1.1); tu(r, t, 1.1, .22, 2300, 620); xi(r, t, 1.1, .3, 3600, 900, 'bandpass', 3); },
+  thuong(n = 1) { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .2; g.connect(GF); const t = am.c.currentTime; for (let i = 0; i < Math.min(5, n + 1); i++) tu(g, t + i * .09, .35, .5, 392 * 1.189 ** (i * 2), 392 * 1.189 ** (i * 2), 'triangle'); },
+  khoa() { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .12; g.connect(GF); const t = am.c.currentTime; tu(g, t, .05, .7, 1250, 1250, 'square'); tu(g, t + .08, .07, .7, 1680, 1680, 'square'); },
   thua() { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .22; g.connect(GF); g.connect(RV); const t = am.c.currentTime; [[262, 0], [233, .3], [196, .6], [147, .95]].forEach(([f, d]) => tu(g, t + d, 1.1, .5, f, f * .985, 'triangle')); },
 };
 /* giọng tổ lái */
 let dang = null, uu = 0; const nghi = {};
 export async function taiGiong() { try { am.goi = await (await fetch('assets/giong/lai.json')).json(); } catch (e) { console.warn('Không tải được giọng nói', e); } }
 /* k: tên nhóm câu; bac: câu gấp hơn được cắt câu thường */
-export async function noi(k, bac = 1, dan = 6) { const l = CAU[k]; if (!l || !am.c) return null; const t = performance.now() / 1000; if (nghi[k] && t - nghi[k] < dan) return null; if (dang && bac <= uu) return null; nghi[k] = t; const i = Math.floor(Math.random() * l.length), key = k + i, b64 = am.goi[key]; noi.chu?.(l[i][1], l[i][0]); if (!b64 || !cd.loi) return l[i][1]; if (dang) { try { dang.stop(); } catch { /* đã hết */ } } uu = bac; try { const b = am.da[key] ||= await am.c.decodeAudioData(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer), n = am.c.createBufferSource(); n.buffer = b; n.connect(GV); n.start(); dang = n; n.onended = () => { if (dang === n) { dang = null; uu = 0; } }; } catch { delete am.da[key]; } return l[i][1]; }
+export async function noi(k, bac = 1, dan = 6, so) { const l = CAU[k]; if (!l || !am.c) return null; const t = performance.now() / 1000; if (nghi[k] && t - nghi[k] < dan) return null; if (dang && bac <= uu) return null; nghi[k] = t; const i = so ?? Math.floor(Math.random() * l.length), key = k + i, b64 = am.goi[key]; noi.chu?.(l[i][1], l[i][0]); if (!b64 || !cd.loi) return l[i][1]; if (dang) { try { dang.stop(); } catch { /* đã hết */ } } uu = bac; try { const b = am.da[key] ||= await am.c.decodeAudioData(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer), n = am.c.createBufferSource(); n.buffer = b; n.connect(GV); n.start(); dang = n; n.onended = () => { if (dang === n) { dang = null; uu = 0; } }; } catch { delete am.da[key]; } return l[i][1]; }
 /* [vai, câu]; vai: truong = trưởng xe, phao = pháo thủ, lai = lái xe, dai = chỉ huy qua bộ đàm */
 export const CAU = {
-  vao: [['dai', 'Tất cả các xe, xuất kích!'], ['dai', 'Vào vị trí. Giữ đội hình, yểm trợ cho nhau!'], ['truong', 'Nổ máy! Anh em, lên đường!']],
-  xuyen: [['phao', 'Xuyên giáp!'], ['phao', 'Trúng rồi! Trúng rồi!'], ['phao', 'Xuyên thủng rồi!'], ['truong', 'Đẹp lắm! Nạp tiếp đi!']],
-  nay: [['phao', 'Nảy đạn rồi!'], ['phao', 'Không xuyên được, giáp nó dày quá!'], ['truong', 'Bắn vào sườn nó! Đừng bắn chính diện!']],
-  chan: [['phao', 'Nó chặn được đạn! Đổi sang đạn xuyên đi!']],
-  diet: [['truong', 'Hạ được nó rồi!'], ['phao', 'Cháy rồi! Nó cháy rồi!'], ['truong', 'Tốt lắm! Tìm mục tiêu tiếp theo!']],
-  trung: [['truong', 'Mình trúng đạn!'], ['lai', 'Nó bắn thủng rồi! Lùi lại không?'], ['truong', 'Trúng rồi! Tổ lái còn đủ không?']],
-  minhNay: [['lai', 'Nảy đạn! Giáp mình chịu được!'], ['truong', 'Không sao! Giữ vững!']],
-  dut: [['lai', 'Đứt xích rồi! Xe không chạy được!'], ['lai', 'Kẹt xích! Sửa nhanh lên!']],
-  chay: [['truong', 'Cháy! Dập lửa ngay!'], ['lai', 'Khoang máy cháy rồi!']],
-  yeu: [['truong', 'Xe sắp không chịu nổi nữa! Tìm chỗ nấp!']],
-  suaXong: [['lai', 'Sửa xong rồi, chạy được!']],
-  chet: [['truong', 'Bỏ xe! Bỏ xe!'], ['dai', 'Mất một xe rồi!']],
-  thay: [['truong', 'Phát hiện địch!'], ['phao', 'Thấy mục tiêu rồi!']],
-  biThay: [['truong', 'Địch thấy mình rồi! Đổi vị trí!']],
-  mat1: [['dai', 'Xe đồng đội bị hạ!']],
-  theo: [['dai', 'Rõ! Chúng tôi theo sau anh!']],
-  giu: [['dai', 'Rõ! Rút về giữ căn cứ!']],
-  tap: [['dai', 'Rõ! Tập trung hỏa lực vào mục tiêu đó!']],
-  chiem: [['dai', 'Đang chiếm căn cứ địch! Giữ chặt ở đó!']],
-  biChiem: [['dai', 'Căn cứ đang bị chiếm! Quay về ngay!']],
-  khoi: [['truong', 'Thả khói!']],
-  dot: [['dai', 'Đợt tấn công mới! Chuẩn bị chiến đấu!'], ['dai', 'Chúng lại tới nữa! Vào vị trí!']],
-  trum: [['dai', 'Cẩn thận! Thiết Long tới rồi! Đánh vào sườn nó!']],
-  nghi: [['dai', 'Đẩy lùi được rồi! Tranh thủ sửa xe đi!']],
-  thang: [['dai', 'Chiến thắng! Làm tốt lắm, anh em!'], ['dai', 'Trận này là của chúng ta!']],
-  thua: [['dai', 'Rút lui! Tất cả rút lui!']],
-  nut: [['lai', 'Ủi thêm phát nữa là đổ!']],
-  sap: [['lai', 'Đổ rồi! Đi qua được rồi!']],
-  loi: [['lai', 'Đang lội sông, xe chạy chậm lắm!']],
+  vao: [['dai', 'Tất cả các xe, xung phong!'], ['dai', 'Tiến lên! Tiến lên! Bám sát nhau!'], ['truong', 'Nổ máy! Tiến lên anh em ơi!']],
+  xuyen: [['phao', 'Xuyên rồi! Xuyên rồi!'], ['phao', 'Trúng! Trúng rồi!'], ['phao', 'Thủng giáp nó rồi!'], ['truong', 'Đẹp lắm! Nạp nhanh! Bắn tiếp!']],
+  nay: [['phao', 'Nảy đạn! Nảy đạn rồi!'], ['phao', 'Giáp nó dày quá! Không ăn thua!'], ['truong', 'Đánh vào sườn! Vào sườn nó!']],
+  chan: [['phao', 'Nó chặn đạn rồi! Đổi đạn mau!']],
+  diet: [['truong', 'Hạ nó rồi! Tiếp tục!'], ['phao', 'Cháy rồi! Nó cháy rồi!'], ['truong', 'Nổ tung rồi! Tìm thằng tiếp theo!']],
+  trung: [['truong', 'Trúng đạn! Trúng đạn rồi!'], ['lai', 'Thủng giáp rồi! Lùi lại! Lùi lại!'], ['truong', 'Nó bắn mình! Bắn trả ngay!']],
+  minhNay: [['lai', 'Nảy ra rồi! Giáp còn chịu được!'], ['truong', 'Không sao! Giữ vững! Bắn tiếp!']],
+  dut: [['lai', 'Đứt xích! Đứt xích rồi!'], ['lai', 'Kẹt xích rồi! Sửa nhanh! Nhanh lên!']],
+  chay: [['truong', 'Cháy! Cháy rồi! Dập lửa ngay!'], ['lai', 'Cháy khoang máy! Dập lửa mau!']],
+  yeu: [['truong', 'Xe sắp nổ rồi! Tìm chỗ nấp! Mau!']],
+  suaXong: [['lai', 'Sửa xong rồi! Chạy đi! Chạy đi!']],
+  chet: [['truong', 'Bỏ xe! Bỏ xe! Nhảy ra ngay!'], ['dai', 'Mất một xe rồi! Mất một xe!']],
+  thay: [['truong', 'Địch kìa! Bắn! Bắn!'], ['phao', 'Thấy nó rồi! Ngay trước mặt!']],
+  biThay: [['truong', 'Lộ rồi! Chạy ngay! Đổi vị trí!']],
+  mat1: [['dai', 'Đồng đội trúng đạn! Yểm trợ mau!']],
+  theo: [['dai', 'Rõ! Theo sát anh đây!']],
+  giu: [['dai', 'Rõ! Tất cả về giữ căn cứ!']],
+  tap: [['dai', 'Rõ! Dồn hết hỏa lực vào nó!']],
+  chiem: [['dai', 'Đang chiếm căn cứ! Giữ chặt! Giữ chặt!']],
+  biChiem: [['dai', 'Mất căn cứ bây giờ! Quay về ngay!']],
+  khoi: [['truong', 'Thả khói! Thả khói mau!']],
+  dot: [['dai', 'Chúng nó tới rồi! Chuẩn bị bắn!'], ['dai', 'Lại tới nữa! Vào vị trí! Nhanh!']],
+  trum: [['dai', 'Thiết Long tới! Tất cả bắn vào sườn nó!']],
+  nghi: [['dai', 'Đẩy lùi được rồi! Sửa xe nhanh lên!']],
+  thang: [['dai', 'Thắng rồi! Thắng rồi anh em ơi!'], ['dai', 'Trận này của chúng ta! Hoan hô!']],
+  thua: [['dai', 'Rút lui! Tất cả rút lui ngay!']],
+  nut: [['lai', 'Ủi nữa! Ủi nữa đi! Sắp đổ rồi!']],
+  sap: [['lai', 'Sập rồi! Xông qua! Xông qua!']],
+  loi: [['lai', 'Nước sâu quá! Đạp hết ga đi!']],
+  phaoKich: [['dai', 'Pháo binh bắn! Nằm xuống! Nằm xuống!'], ['truong', 'Gọi pháo binh! Dội xuống đó cho tôi!']],
+  coPhao: [['dai', 'Pháo binh sẵn sàng! Cho tọa độ đi!']],
+  thung: [['dai', 'Hàng tiếp tế thả dù! Ra lấy mau!']],
+  nhat: [['lai', 'Lấy được đồ rồi! Đi tiếp!']],
+  lien2: [['truong', 'Hai xe rồi! Đánh tiếp! Đánh tiếp!']],
+  lien3: [['truong', 'Ba xe liền! Không ai cản nổi mình!']],
+  napXong: [['phao', 'Nạp xong! Bắn đi!'], ['phao', 'Đạn lên nòng! Bắn!']],
+  cuoi: [['dai', 'Chỉ còn một thằng! Kết liễu nó đi!']],
 };
