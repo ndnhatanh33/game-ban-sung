@@ -7,6 +7,7 @@ Game bắn tank 3D chạy trên trình duyệt (điện thoại ngang màn hình
 - Tháp pháo xoay theo tay, tới đúng chỗ ngắm rồi mới bắn. Đạn nổ ngay khi chạm nhà, xe, cây, cột, tường chứ không xuyên qua; nhà thủng rồi sập, xe hơi và phuy xăng nổ dây chuyền.
 - Khóa mục tiêu, gọi pháo kích (nạp dần khi gây sát thương), thùng tiếp tế thả dù, bắn vào hông và đuôi xe đau hơn.
 - Phím trên máy tính: WASD lái, chuột ngắm và bắn, E khóa mục tiêu, X pháo kích, B kỹ năng xe, N gọi hỗ trợ, C tự chạy thẳng.
+- Báo trước khi bắn (`js/danh.js`): thẻ trên xe địch cho biết có xuyên không và mất bao nhiêu máu, chữ dưới tâm ngắm và màu nút bắn cho biết bắn được chưa. Xanh là ăn chắc, vàng là hên xui, đỏ là phí đạn, xám là đang nạp hoặc nòng chưa tới. Tính theo cùng công thức với luật sát thương trong `tran.js`, sửa một bên thì sửa cả bên kia.
 - Mỗi xe một kỹ năng riêng (bảng `KY` trong `js/them.js`). Hạ liền 2, 4, 6 xe trong một mạng thì được mìn, trực thăng, ném bom.
 - Người chơi bị hạ nằm chờ 30 giây (Hỗn chiến 9 giây), đồng đội đứng trong vòng 9 m khoảng 3,5 giây là sửa xong tại chỗ.
 - Nhiệm vụ: bốn chặng nối nhau, hộ tống đoàn xe, phá cầu phao (bản đồ có sông) hoặc kho đạn, giữ cứ điểm, hạ trùm. Cả đội có 4 xe dự phòng.
