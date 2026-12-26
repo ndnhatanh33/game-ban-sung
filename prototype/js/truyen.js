@@ -5,23 +5,23 @@ export const HO = {
   guc: ['Tôi gục rồi, kéo tôi dậy với!'], cuu: ['Cố lên, tôi tới cứu đây!'], on: ['Đỡ rồi, cảm ơn nha.', 'Tay ấm ghê. Đi tiếp thôi.', 'Nợ bạn một ly cà phê.'], bang: ['Đứng yên, băng xong rồi nè. Đừng liều nữa.'], tu: ['Băng bó chút, xong rồi.'],
   don: ['Rõ, bắn con đó!', 'Thấy rồi!', 'Để tôi!'], giu: ['Ok, giữ chỗ này.'], di: ['Đi tiếp, tôi theo sau.'], theo: ['Đợi với, tôi theo đây.'], bom: ['Đẹp! Cả đám một quả!'], nap: ['Thay đạn, che tôi!', 'Hết băng rồi, chờ chút!'], dot: ['Chúng kéo tới kìa!', 'Đông quá! Đứng sát lại!'], to: ['Con to gục rồi!'], chat: ['Ok, theo bạn nè.', 'Rồi rồi, nghe!', 'Để mình canh phía sau cho.'],
 };
-export const RIENG = { samno: ['minh', 'Sấm đó! Bắn lúc này chúng không nghe đâu.'], loa: ['loa', 'A lô, a lô. Đề nghị bà con ở yên trong nhà, khoá cửa cẩn thận.'], loa2: ['khoa', 'Ba hôm rồi mà nó vẫn đọc y câu đó.'], mu: ['khoa', 'Vỡ mũ rồi, bắn đầu được đó!'], tre: ['ba', 'Ba giờ rồi. Ba đợi thêm chút nữa. Nhanh lên con.'], len: ['han', 'Gọn. Không con nào nghe thấy.'], ve: ['nam', 'Vé xe của ba tôi. Họ định lên chuyến đó… Nhặt theo đi, ba sẽ muốn biết tên từng người.'] };
+export const RIENG = { samno: ['minh', 'Sấm kìa! Bắn đi, chúng không nghe đâu!'], loa: ['loa', 'A lô, a lô. Đề nghị bà con ở yên trong nhà, khoá cửa cẩn thận.'], loa2: ['khoa', 'Chúng kéo tới cái loa rồi! Đi mau!'], mu: ['khoa', 'Vỡ mũ rồi, bắn đầu được đó!'], tre: ['ba', 'Ba giờ rồi! Ba ráng đợi thêm! Nhanh lên con!'], len: ['han', 'Gọn! Không con nào nghe thấy.'], ve: ['nam', 'Vé xe của ba tôi. Họ định lên chuyến đó… Nhặt theo đi, ba sẽ muốn biết tên từng người.'] };
 export const MO_DAU = t => [
-  { d: 8, a: [-2, 9.5, -4], b: [-1, 7, -24], na: [0, 2, -50], nb: [0, 2.5, -80], fov: 46, loi: [[.8, null, 'Sài Gòn, 2 giờ 13 phút sáng.'], [4.2, null, 'Đêm thứ ba kể từ khi thành phố ngừng trả lời.']] },
-  { d: 9, a: [3.4, .55, -15], b: [1.8, .7, -19], na: [-1.5, 1.4, -34], nb: [-1.2, 1.5, -40], fov: 38, bay: 1, loi: [[.6, 'ba', 'Xe 47 gọi. Tôi còn ở bến liên tỉnh, máy vẫn nổ.'], [4.6, 'ba', 'Ai còn nghe được thì tới đây. Tôi đợi tới 3 giờ.']] },
-  { d: 7.5, a: [-3.6, 1.7, -84], b: [-1.6, 2.1, -88], na: [.5, 4.6, -98], nb: [0, 5, -98], fov: 44, loi: [[.6, 'ba', 'Con trai, ba biết con đang nghe.'], [3.8, 'ba', 'Ba chạy tuyến này ba mươi năm, chưa bỏ lại khách nào. Càng không bỏ con.']] },
-  { d: 9, a: [-1.7, 1.52, -.4], b: [1.5, 1.56, -.9], na: [.05, 1.42, 4], nb: [-.1, 1.44, 4], fov: 40, doi: 1, den: 13, loi: [[.5, 'nam', 'Ba tôi chưa bao giờ trễ chuyến.'], [3.2, 'han', 'Vậy tối nay mình cũng không được trễ.'], [6, 'khoa', 'Hết con phố này là tới. Đi sát nhau vào.']] },
+  { d: 8, a: [-2, 9.5, -4], b: [-1, 7, -24], na: [0, 2, -50], nb: [0, 2.5, -80], fov: 46, loi: [[.8, null, 'Sài Gòn, 2 giờ 13 phút sáng.'], [4.2, null, 'Đêm thứ ba. Cả thành phố không còn ai trả lời.']] },
+  { d: 9, a: [3.4, .55, -15], b: [1.8, .7, -19], na: [-1.5, 1.4, -34], nb: [-1.2, 1.5, -40], fov: 38, bay: 1, loi: [[.6, 'ba', 'Xe 47 gọi! Có ai nghe không? Tôi còn ở bến liên tỉnh, máy vẫn nổ!'], [4.6, 'ba', 'Ai còn sống thì chạy tới đây! 3 giờ là tôi phải đi!']] },
+  { d: 7.5, a: [-3.6, 1.7, -84], b: [-1.6, 2.1, -88], na: [.5, 4.6, -98], nb: [0, 5, -98], fov: 44, loi: [[.6, 'ba', 'Con trai! Ba biết con đang nghe!'], [3.8, 'ba', 'Ba mươi năm chạy xe, ba chưa bỏ lại khách nào. Càng không bỏ con!']] },
+  { d: 9, a: [-1.7, 1.52, -.4], b: [1.5, 1.56, -.9], na: [.05, 1.42, 4], nb: [-.1, 1.44, 4], fov: 40, doi: 1, den: 13, loi: [[.5, 'nam', 'Ba tôi chưa bao giờ trễ chuyến. Đi mau!'], [3.2, 'han', 'Còn chưa đầy một tiếng. Chạy thôi!'], [6, 'khoa', 'Hết phố này là tới. Bám sát nhau, đừng ai tụt lại!']] },
 ];
 // Thoại theo quãng đường: z nhỏ hơn mốc thì nói
 export const DOC_DUONG = t => [
-  [2, [['minh', 'Mưa lớn át tiếng chân. Đi nhẹ thôi, chúng nghe rõ lắm.'], ['khoa', 'Tắt đèn pin thì chúng khó thấy mình hơn. Mà mình cũng khó thấy chúng.']]],
-  [-17, [['han', 'Quán phở này tối thứ sáu nào tôi cũng dẫn khách tới. Cô chủ hay cho thêm trứng.'], ['minh', 'Cô ấy thoát được không?'], ['han', 'Nồi nước lèo còn ấm. Tôi không dám nhìn vào trong.']]],
-  [-34, [['ba', 'Con nè, hồi nhỏ con hay ngủ gục ở ghế đầu. Ba vẫn để cái gối ở đó.'], ['nam', 'Ba đừng nói nhiều, tốn pin.'], ['ba', 'Ừ. Ba chỉ muốn nghe con cằn nhằn thôi.']]],
-  [-52, [['minh', 'Đêm đầu tiên tôi rời bệnh viện, trong phòng vẫn còn mười một người thở máy.'], ['khoa', 'Từ hôm đó anh kéo tụi tôi dậy bao nhiêu lần rồi? Đếm từ đó đi.']]],
-  [-67, [['han', 'Đoàn khách cuối của tôi còn kẹt trên khách sạn ở đèo. Mười hai người. Tôi hứa sẽ quay lại.'], ['nam', 'Xe ba tôi bốn mươi lăm chỗ. Đủ hết.']]],
+  [2, [['minh', 'Suỵt! Đi nhẹ thôi, chúng nghe rõ lắm!'], ['khoa', 'Tắt đèn pin đi thì chúng khó thấy mình. Coi chừng hai bên hẻm!']]],
+  [-17, [['han', 'Khoan. Quán phở này… tối nào tôi cũng dẫn khách tới.'], ['minh', 'Cô chủ thoát được không?'], ['han', 'Nồi nước lèo còn nóng. Đừng nhìn vào trong. Đi, đi đi!']]],
+  [-34, [['ba', 'Con ơi, tới đâu rồi? Ngoài này chúng đông lắm!'], ['nam', 'Ba khoá cửa xe lại! Đừng bật đèn!'], ['ba', 'Ba không tắt đèn đâu. Tắt rồi con biết đường nào mà tới.']]],
+  [-52, [['minh', 'Tôi bỏ lại mười một người trong bệnh viện. Mười một người còn thở!'], ['khoa', 'Còn tụi tôi thì sao? Anh kéo tụi tôi dậy bao nhiêu lần rồi! Đi tiếp!']]],
+  [-67, [['han', 'Trên đèo còn mười hai người đợi tôi. Tôi hứa sẽ quay lại rồi!'], ['nam', 'Xe ba tôi bốn mươi lăm chỗ. Đón hết! Nhanh lên!']]],
 ];
-export const MAY_PHAT = t => [['khoa', 'Máy phát đây rồi. Nổ lên là cổng chạy, mà cả phố cũng nghe thấy.'], ['ba', 'Ba nghe tiếng tụi con rồi. Gần lắm rồi đó.']];
-export const CAM_CU = t => [[1, [['khoa', 'Chạy rồi! Cổng lên từ từ thôi, giữ vững!']]], [.72, [['ba', 'Có mấy đứa bu ngoài đầu xe. Ba xuống dọn đường một chút.'], ['nam', 'Ba! Ở yên trong xe đi!']]], [.2, [['nam', 'Ba? Ba trả lời con đi.'], ['han', 'Sắp mở rồi. Mình tới liền mà.']]]];
+export const MAY_PHAT = t => [['khoa', 'Máy phát đây rồi! Nổ lên là cả phố nghe thấy. Chuẩn bị đi!'], ['ba', 'Ba nghe tiếng súng tụi con rồi! Gần lắm rồi, ráng lên!']];
+export const CAM_CU = t => [[1, [['khoa', 'Chạy rồi! Cổng đang lên! Giữ vững, giữ vững!']]], [.72, [['ba', 'Chúng bu kín đầu xe rồi! Ba phải xuống dọn đường!'], ['nam', 'Đừng! Ba! Ở yên trong xe đi!']]], [.2, [['nam', 'Ba! Ba ơi! Trả lời con đi!'], ['han', 'Cổng sắp mở rồi! Ráng lên, tới liền đây!']]]];
 // Vé xe 47: người giữ vé, câu chuyện, chỗ rơi [x, z]
 export const VE = [ // [tên vé, dòng ghi trên vé, x, z, người đọc]
   ['Ghế 3, bà Sáu', 'Mua thêm vé cho con mèo, bác tài cười mà không lấy tiền.', 9.7, -10, 'sau'],

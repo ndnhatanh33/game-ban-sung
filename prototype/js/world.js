@@ -17,7 +17,7 @@ export const lamps = [];          // nguồn sáng, main.js chọn cái gần nh
 export const alleys = [];         // điểm zombie chui ra
 export const gate = { open: 0, box: null, mesh: null };
 export const generator = new THREE.Vector3(6.6, 0, -88);
-export const supplies = [];
+export const supplies = [], luaCho = [];
 export const dungDuoc = [];       // đồ vật người chơi bật hoặc bắn nổ được: [loại, x, z]
 const solid = (x, z, w, d, h, y0 = 0) => { const b = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, h, y0 }; colliders.push(b); return b; };
 
@@ -94,15 +94,15 @@ const B = (k, c, x, y, z, w, h, d, r = [0, 0, 0]) => put(k, part(prim.box, c, [x
 const C = (k, c, x, y, z, r, h, rot = [0, 0, 0]) => put(k, part(prim.cyl, c, [x, y, z], rot, [r, h, r]));
 const place = (list, k, x, z, ry, y = 0, rz = 0) => { const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, ry, rz, 'YXZ')).setPosition(x, y, z); for (const g of list) { g.applyMatrix4(m); put(k, g); } };
 
-function motorbike(x, z, ry, color, fallen) {
-  const p = prim, d = 0x141414, l = [];
-  const wheel = zz => l.push(part(new THREE.TorusGeometry(.25, .055, 7, 16), d, [0, .3, zz], [0, Math.PI / 2, 0]), part(p.cyl, 0x77797a, [0, .3, zz], [0, 0, Math.PI / 2], [.09, .08, .09]));
-  wheel(-.62); wheel(.6);
-  l.push(part(p.sph, color, [0, .62, .42], [.12, 0, 0], [.14, .16, .38]), part(p.box, color, [0, .42, 0], [0, 0, 0], [.2, .16, .5]),
-    part(p.sph, color, [0, .72, -.48], [.35, 0, 0], [.17, .34, .13]), part(p.box, d, [0, .8, .3], [.04, 0, 0], [.24, .09, .66]),
-    part(p.cyl, 0x8a8c8d, [0, .62, -.58], [-.35, 0, 0], [.025, .7, .025]), part(p.cyl, d, [0, 1, -.42], [0, 0, Math.PI / 2], [.018, .62, .018]),
-    part(p.sph, 0xd8d4c4, [0, .9, -.56], [0, 0, 0], [.09, .08, .06]), part(p.box, 0x9c1a14, [0, .72, .8], [0, 0, 0], [.14, .06, .04]),
-    part(p.cyl, 0x77797a, [.14, .32, .45], [Math.PI / 2, 0, 0], [.045, .5, .045]), part(p.box, color, [0, .5, -.68], [-.4, 0, 0], [.13, .03, .3]));
+const tam = (pts, w, c, bv = .02) => { const sh = new THREE.Shape(); sh.moveTo(-pts[0][0], pts[0][1]); sh.splineThru(pts.slice(1).concat([pts[0]]).map(([z, y]) => new THREE.Vector2(-z, y))); const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(.002, w - bv * 2), bevelEnabled: true, bevelThickness: bv, bevelSize: bv * .7, bevelSegments: THAP ? 1 : 2, curveSegments: THAP ? 1 : 3 }); g.translate(0, 0, -(w - bv * 2) / 2); g.rotateY(Math.PI / 2); return part(g, c); };
+const ong2 = (a, b, r, c) => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, p.distanceTo(q), THAP ? 5 : 7); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.clone().sub(p).normalize())); g.translate((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2); return part(g, c); };
+function motorbike(x, z, ry, color, fallen) { // xe số kiểu phổ thông: yếm, yên dài, ống xả, tay lái
+  const p = prim, d = 0x101112, cr = 0x6f7374, l = []; color = new THREE.Color(color).lerp(new THREE.Color(0x3b3833), .42).getHex(); const toi = new THREE.Color(color).multiplyScalar(.55).getHex();
+  for (const zz of [-.62, .6]) l.push(part(new THREE.TorusGeometry(.262, .036, THAP ? 4 : 7, THAP ? 14 : 20), d, [0, .3, zz], [0, Math.PI / 2, 0]), part(new THREE.TorusGeometry(.225, .012, THAP ? 3 : 5, THAP ? 14 : 20), cr, [0, .3, zz], [0, Math.PI / 2, 0]), part(p.cyl, cr, [0, .3, zz], [0, 0, Math.PI / 2], [.045, .13, .045]), ...[0, 1, 2, 3, 4].map(k => part(p.box, cr, [0, .3, zz], [k * Math.PI / 5, 0, 0], [.008, .44, .008])));
+  l.push(tam([[-.52, .92], [-.4, .9], [-.28, .55], [-.12, .36], [.1, .33], [.1, .4], [-.08, .46], [-.2, .62], [-.34, .96], [-.46, 1.0]], .3, color, .03), tam([[-.3, .52], [-.05, .5], [.3, .62], [.74, .74], [.8, .7], [.62, .56], [.3, .44], [0, .4]], .2, color, .03), tam([[-.05, .7], [.1, .745], [.45, .77], [.84, .83], [.84, .79], [.4, .7], [.05, .66]], .235, 0x17150f, .025), tam([[-.12, .44], [.18, .46], [.24, .26], [.05, .2], [-.12, .26]], .2, 0x34383a, .02),
+    tam([[-.9, .5], [-.7, .62], [-.48, .57], [-.5, .535], [-.7, .575], [-.87, .47]], .12, color, .012), tam([[.5, .66], [.78, .7], [.93, .5], [.89, .48], [.74, .64], [.52, .6]], .13, toi, .01), tam([[-.64, .98], [-.5, 1.06], [-.4, 1.0], [-.46, .9], [-.6, .88]], .2, color, .03), part(p.sph, 0xa7a49a, [0, .965, -.6], [0, 0, 0], [.07, .06, .045]), part(p.box, 0x5c0f0b, [0, .75, .86], [-.2, 0, 0], [.13, .05, .03]),
+    ong2([-.31, 1.04, -.36], [-.09, 1.0, -.47], .014, d), ong2([.31, 1.04, -.36], [.09, 1.0, -.47], .014, d), ong2([-.3, 1.05, -.37], [-.26, 1.21, -.42], .006, cr), ong2([.3, 1.05, -.37], [.26, 1.21, -.42], .006, cr), part(p.sph, d, [-.26, 1.24, -.42], [0, 0, 0], [.055, .035, .012]), part(p.sph, d, [.26, 1.24, -.42], [0, 0, 0], [.055, .035, .012]),
+    ong2([.07, .3, -.62], [.07, .82, -.45], .02, cr), ong2([-.07, .3, -.62], [-.07, .82, -.45], .02, cr), ong2([.12, .24, .02], [.14, .28, .3], .018, cr), ong2([.14, .28, .28], [.15, .36, .82], .04, 0x54585a), ong2([.1, .3, .6], [.1, .62, .5], .024, 0x2b2d2e), ong2([-.1, .3, .6], [-.1, .62, .5], .024, 0x2b2d2e), ong2([-.09, .25, .05], [-.09, .3, .6], .02, 0x34383a), ong2([0, .2, .1], [-.2, .03, .16], .01, cr), part(p.box, 0xc9c3b0, [0, .56, .9], [-.25, 0, 0], [.17, .13, .006]), ong2([-.16, .24, 0], [.16, .24, 0], .012, d));
   place(l, 'props', x, z, ry, fallen ? .12 : 0, fallen ? 1.35 : -.12);
   if (!fallen) { const s = Math.abs(Math.sin(ry)) > .7; solid(x, z, s ? 1.6 : .7, s ? .7 : 1.6, 1); if (!dungDuoc.some(o => Math.hypot(o[1] - x, o[2] - z) < 4)) dungDuoc.push(['xe', x, z]); }
 }
@@ -198,7 +198,7 @@ export function buildWorld(scene) {
   /* đồ vật trên phố */
   car(-3.6, -14, .35, 0x2c7a57, 1); car(3.8, -25, 2.9, 0xb9b6ab); car(-1.2, -39, 1.25, 0x7a2720); car(4.1, -57, .12, 0xc9c5b8, 1); car(-4.3, -66, 2.6, 0x31404f); car(2.4, -80, 1.9, 0x54585a); car(-3.9, -108, .4, 0x2c7a57, 1); car(3.6, -121, 2.7, 0x7d7a70); car(-2.2, -134, 1.1, 0x5c1d1a);
   const mc = [0x8e1f1a, 0x1f3e6b, 0xc9c6bb, 0x202224, 0x2a5a4a];
-  for (const [x, z, a, f] of [[-8.2, -3, 1.4], [-8.3, -4.1, 1.5], [-8.2, -5.2, 1.6], [2, -9, .7, 1], [8.3, -16, 1.6], [8.3, -17.2, 1.5], [-2.7, -21, 2.2, 1], [8.4, -34, 1.5], [8.4, -35.1, 1.62], [8.3, -36.2, 1.5], [.5, -31, 1, 1], [-8.3, -47, 1.5], [-8.4, -48.1, 1.6], [-2, -52, .3, 1], [1.2, -63, 2, 1], [-8.3, -58, 1.5], [-8.3, -59.1, 1.6], [-1, -90, 2.5, 1], [.8, -104, .4, 1], [8.4, -106, 1.5], [-8.3, -115, 1.5], [1.4, -128, 2.3, 1]]) motorbike(x, z, a, pick(mc), f);
+  for (const [x, z, a, f] of [[-8.2, -3, 1.4], [-8.3, -4.1, 1.5], [-8.2, -5.2, 1.6], [-5.6, -3.4, .7, 1], [8.3, -16, 1.6], [8.3, -17.2, 1.5], [-2.7, -21, 2.2, 1], [8.4, -34, 1.5], [8.4, -35.1, 1.62], [8.3, -36.2, 1.5], [.5, -31, 1, 1], [-8.3, -47, 1.5], [-8.4, -48.1, 1.6], [-2, -52, .3, 1], [1.2, -63, 2, 1], [-8.3, -58, 1.5], [-8.3, -59.1, 1.6], [-1, -90, 2.5, 1], [.8, -104, .4, 1], [8.4, -106, 1.5], [-8.3, -115, 1.5], [1.4, -128, 2.3, 1]]) motorbike(x, z, a, pick(mc), f);
   for (const [x, z] of [[-8.3, -11], [8.2, -29], [-8.3, -40], [8.2, -69], [-8.3, -84], [8.2, -127]]) tree(x, z);
   foodCart(8.3, -22, -1.57); foodCart(-8.2, -53, 1.57); foodCart(8.2, -61, -1.4);
   for (let i = 0; i < 95; i++) { const s = pick([-1, 1]), z = rr(-152, 2), x = s * rr(7.3, 9.3), k = R(); if (k < .5) prop('trashbag', x, .08, z, R() * 6, rr(.8, 1.4)); else if (k < .75) prop('cardboard_box_01', x, .08, z, R() * 6, rr(.8, 1.5)); else if (k < .88) prop('old_tyre', x, .08, z, R() * 6, 1); else prop('plastic_monobloc_chair_01', x, R() < .5 ? .3 : .08, z, R() * 6, 1, R() < .5 ? 1.5 : 0, 0, pick([0xb03a30, 0x3a68a0, 0xc8c8be])); }
@@ -231,6 +231,12 @@ prop('portable_generator', gx + .5, 0, gz, -Math.PI / 2, 2.1); prop('power_box_0
     for (const k of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), fog: false, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(-2.6 + k * .85, .95, bz + 4.95); sp.scale.setScalar(1.5); scene.add(sp); } }
   lamps.push({ x: -2.6, y: 1.6, z: bz + 7, c: 0xffefc4, i: 130, r: 24, main: 1 });
 
+  /* thùng phuy đốt lửa */
+  for (const [x, z] of [[-5.9, -8.5], [6.2, -31.5], [-6.1, -49.5], [5.9, -65], [-5.6, -92.5], [6, -113.5], [4.6, -140]]) {
+    put('props', part(new THREE.CylinderGeometry(.3, .29, .86, 16, 1, true), 0x4a2c1c, [x, .43, z])); for (const y of [.02, .3, .58, .86]) put('props', part(new THREE.TorusGeometry(.3, .016, 5, 18), 0x3a2418, [x, y, z], [Math.PI / 2, 0, 0])); put('props', part(new THREE.CylinderGeometry(.28, .28, .03, 14), 0x120a06, [x, .7, z])); solid(x, z, .62, .62, .9);
+    lamps.push({ x, y: 1.35, z, c: 0xff7628, i: 62, r: 15, lua: 1 }); luaCho.push([x, .74, z]);
+  }
+
   /* đồ tiếp tế */
   const crate = (x, z) => { B('props', 0x3f4a33, x, .35, z, 1.1, .7, .7); B('props', 0xd4c9a2, x, .45, z + .36, .5, .18, .01); prop('medical_box', x - .2, .7, z, .3, 1.2); lamps.push({ x, y: 1.5, z: z + .3, c: 0xbfe0c8, i: 4, r: 5, main: 1 }); solid(x, z, 1.1, .7, .75); supplies.push(new THREE.Vector3(x, 0, z)); };
   crate(-6.3, .5); crate(7.9, -44); crate(3.4, -92.5);
@@ -248,7 +254,10 @@ prop('portable_generator', gx + .5, 0, gz, -Math.PI / 2, 2.1); prop('power_box_0
   flush(scene);
   /* bầu trời */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec3 p;void main(){vec3 d=normalize(p);float h=max(d.y,0.);vec3 c=mix(vec3(.05,.068,.076),vec3(.014,.022,.03),smoothstep(0.,.55,h));c+=vec3(.05,.014,.006)*exp(-h*7.)*max(0.,-d.z)*.7;gl_FragColor=vec4(c,1.);}' }));
+    fragmentShader: `varying vec3 p;float h2(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+void main(){vec3 d=normalize(p);float h=max(d.y,0.);vec2 q=d.xz/(h+.16)*1.1;float m=n2(q)*.5+n2(q*2.1+3.)*.27+n2(q*4.3+7.)*.15+n2(q*8.7)*.08;m=smoothstep(.34,.74,m);
+vec3 c=mix(vec3(.052,.07,.08),vec3(.016,.024,.034),smoothstep(0.,.6,h));c=mix(c*.55,c*1.9+vec3(.01,.012,.012),m*smoothstep(0.,.18,h));float tr=pow(max(dot(d,normalize(vec3(-.42,.5,-.75))),0.),9.);c+=vec3(.10,.12,.13)*tr*(.25+m);
+c+=vec3(.16,.055,.018)*exp(-h*6.)*(.35+.65*max(0.,-d.z))*(.6+.4*m);float a=atan(d.x,-d.z)*13.,k=.045+.085*h2(vec2(floor(a),1.))*step(.25,h2(vec2(floor(a),5.)));if(d.y<k&&d.y>-.02)c*=.32;gl_FragColor=vec4(c,1.);}` }));
   scene.add(sky); return { sky };
 }
 

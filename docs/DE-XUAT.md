@@ -91,7 +91,7 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 
 1. **Nối mạng trước:** hai người cùng đi, bắn, thấy cùng zombie, chat và mic trong màn 1. Rủi ro lớn nhất nằm ở đây.
 2. **Lồng tiếng Việt:** đã xong cho màn 1, xem [tools/giong](../tools/giong/README.md).
-3. **Đủ cơ chế:** ragdoll, phòng an toàn, động tác tự nhiên hơn.
+3. **Đủ cơ chế:** ragdoll, phòng an toàn.
 4. **Màn 2 đến 5**, làm xong màn nào chơi được màn đó.
 5. **Tối ưu và phát hành** lên GitHub Pages như `online-quiz-game`.
 
@@ -99,8 +99,10 @@ Hạn chế: người giữ máy chủ trận có độ trễ thấp hơn ngư�
 
 - Trình duyệt tự động chơi màn 1: mức Dễ và Vừa thắng, Khó thua (máy chơi thử đứng bắn, không né). Bản cũ chạy nhiều lượt hơn, kết quả giống vậy.
 - Sấm, dụ bằng xe máy và loa phường, nổ xe, hạ lén, né đẹp, hiệu lệnh, nhặt vé, đồng hồ.
-- Lồng tiếng: 195 câu đều có tiếng và giải mã được; máy nhận dạng nghe đúng từng chữ khoảng chín phần mười số câu. Chưa có người nghe duyệt giọng và sắc thái.
-- Mức hình Mượt: khoảng 170 nghìn tam giác mỗi khung hình, trước đó 1,4 triệu.
+- Ánh sáng phố được tính sẵn vào `prototype/assets/anh-sang.webp`; đổi đồ vật hoặc đèn trong `world.js` thì chạy lại `tools/anh-sang.js`.
+- Lồng tiếng: 195 câu đều có tiếng và giải mã được; máy nhận dạng nghe đúng từng chữ khoảng ba phần tư số câu, phần còn lại lệch vài chữ. Nhịp đọc nhanh hơn bản trước khoảng một phần ba. Chưa có người nghe duyệt giọng và sắc thái.
+- Mức hình Mượt: khoảng 185 nghìn tam giác mỗi khung hình. Ở cùng độ nét, vẽ một khung nặng hơn bản trước khoảng 27% (đo bằng máy không có card đồ hoạ); game tự hạ độ nét khi máy đuối.
+- Dáng đi, chạy, bước ngang, lê chân: xem từng khung hình nhìn ngang, bàn chân bám đất.
 - Cả 6 súng bắn và nạp đạn, đèn pin, băng bó, thuốc, nhặt súng, bot cứu người, và 9 năng lực, giác quan của zombie.
 - Chuột, bàn phím, chat, thua, chơi lại, về màn hình chính.
 - Bố cục và các nút cảm ứng trên điện thoại giả lập, dọc và ngang.

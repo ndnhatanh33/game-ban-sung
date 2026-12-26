@@ -1,6 +1,7 @@
 // Động tác của người và zombie, súng và đồ mang theo.
 import * as THREE from 'three';
 import { vl, THAP, KHUC } from './hinh.js';
+import { buoc } from './buoc.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { img, geo as real } from './assets.js';
 
@@ -34,54 +35,51 @@ bodyMat.onBeforeCompile = s => { // phủ vân bẩn chụp thật theo 3 trục
     `outgoingLight += (diffuseColor.rgb*.25+vec3(.018,.026,.028))*pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.)*.75;
      #include <opaque_fragment>`);
 };
-export const gunMat = vl({ vertexColors: true, roughness: 0.42, metalness: 0.45 });
+export const gunMat = vl({ vertexColors: true, roughness: 0.4, metalness: 0.5, envMapIntensity: 5 }, 'sung');
 
 const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 // Động tác dùng chung cho nhân vật dựng bằng khối và nhân vật có xương
+const tr = (a, b, k) => a + (b - a) * k;
 export class Motion {
   hy = .92;
-  legs(speed, dt, amp = 1) {
-    this.phase += dt * (3.2 + speed * 1.55) * Math.min(1, speed * 2);
-    const a = Math.min(1, speed / 4.5) * .85 * amp + (speed > .1 ? .18 : 0), p = this.phase;
-    for (const [l, o] of [[this.L, 0], [this.R, Math.PI]]) {
-      const s = Math.sin(p + o);
-      l.th.rotation.x = s * a; l.sn.rotation.x = -Math.max(0, Math.cos(p + o)) * a * 1.5 - .06;
-    }
-    this.hips.position.y = this.hy - a * .045 + Math.abs(Math.cos(p)) * a * .05;
-  }
-  // Tư thế cầm súng
-  aim(speed, dt, pitch, t, { reload = 0, crouch = 0, kick = 0 } = {}) {
-    this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0);
-    this.legs(speed, dt);
-    if (crouch) { this.hips.position.y -= .34 * crouch; for (const l of [this.L, this.R]) { l.th.rotation.x += .95 * crouch; l.sn.rotation.x -= 1.5 * crouch; } }
-    const br = Math.sin(t * 1.8) * .012;
-    this.spine.rotation.set(-.1 + pitch * .55 - speed * .012 + br - crouch * .15, -.28, 0);
-    this.head.rotation.set(pitch * .4 + .06, .28, 0);
-    this.R.ua.rotation.set(.35, .1, .18); this.R.fa.rotation.set(1.42 + kick * .15, .5, 0);
-    this.L.ua.rotation.set(.88 - reload * .5, -.12, -.12); this.L.fa.rotation.set(.75 + reload * .7, -.62, 0);
+  dai = [.33, .4, .08]; // đùi, cẳng chân, cổ chân tới đất
+  legs(speed, dt, o) { return buoc(this, speed, dt, o); }
+  // Tư thế cầm súng. lx, lz: hướng đi trong hệ của người (phải, trước); xoay: tốc độ quay người
+  aim(speed, dt, pitch, t, o = {}) {
+    const { reload = 0, crouch = 0, kick = 0 } = o; this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0);
+    const S = this.legs(speed, dt, { cui: crouch, lx: o.lx, lz: o.lz, xoay: o.xoay }), h = this.hips.rotation, tho = Math.sin(t * (1.7 + S.run * 3)), nhun = Math.cos(Math.PI * 4 * S.ph) * S.a, k = 1 - Math.exp(-10 * dt);
+    S.ngh = (S.ngh || 0) + ((o.lx || 0) * S.a * .07 - (S.ngh || 0)) * k; S.up = (S.up || 0) + ((o.lz === undefined ? 1 : o.lz) * S.a - (S.up || 0)) * k; S.gi = (S.gi || 0) + (kick - (S.gi || 0)) * (1 - Math.exp(-30 * dt));
+    this.spine.rotation.set(-.07 + pitch * .5 - S.up * (.04 + S.run * .12) - crouch * .16 + tho * .012 + nhun * .02 + S.gi * .035, -.28 - h.y * .92 - S.xo * .55, -h.z * .8 - S.ngh + Math.sin(t * .9) * .006);
+    this.head.rotation.set(pitch * .45 + .04 + S.up * S.run * .1 + crouch * .1 - nhun * .015, .28 + S.xo * .5, S.ngh * .8 - Math.sin(t * .9) * .006);
+    this.R.ua.rotation.set(.35, .1, .18); this.R.fa.rotation.set(1.42 + kick * .15, .5, 0); this.L.ua.rotation.set(.88 - reload * .5, -.12, -.12); this.L.fa.rotation.set(.75 + reload * .7, -.62, 0);
+    this.nga = S.up * (.03 + S.run * .1); this.lac = S.a * (.4 + S.run); this.pha = S.ph; // súng nhún theo bước
   }
   idle(t) {
-    this.legs(0, 0); this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0);
+    this.legs(0, .016); this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0);
     this.spine.rotation.set(Math.sin(t * 1.5) * .015, 0, 0); this.head.rotation.set(0, Math.sin(t * .4) * .25, 0);
   }
   downed(t) { // ngã, ngồi bệt chờ cứu
-    this.hips.position.y = .2; this.tilt.rotation.set(0, 0, 0);
+    this.thaHong(-.2); this.hips.position.y = .2; this.tilt.rotation.set(0, 0, 0);
     this.spine.rotation.set(.35 + Math.sin(t * 2) * .03, -.2, 0); this.head.rotation.set(-.3, 0, 0);
     for (const [l, k] of [[this.L, 1], [this.R, .6]]) { l.th.rotation.x = 1.45 * k + .3; l.sn.rotation.x = -.5 / k * .6; }
     this.L.ua.rotation.set(-.7, 0, -.3); this.L.fa.rotation.set(.1, 0, 0); this.R.ua.rotation.set(1, 0, .1); this.R.fa.rotation.set(.5, .3, 0);
   }
   zombie(speed, dt, t, seed, attack, stagger) {
-    this.legs(speed, dt, .9);
-    const w = Math.sin(t * 1.3 + seed), run = Math.min(1, speed / 4);
-    this.spine.rotation.set(-.22 - run * .3 + stagger * .7 + w * .05, w * .12, Math.sin(seed * 7) * .14 + w * .05);
-    this.head.rotation.set(.2 + run * .25, Math.sin(seed * 3) * .3 * (1 - run), Math.sin(seed * 5) * .35 + Math.sin(t * 6 + seed) * .06);
-    const up = .25 + run * 1.05, at = attack > 0 ? Math.sin(attack * Math.PI) * 1.1 : 0, s = Math.sin(this.phase) * .3;
-    this.R.ua.rotation.set(up + s + at, .1, .12 + w * .05); this.L.ua.rotation.set(up * .85 - s + at * .8, -.1, -.12);
-    this.R.fa.rotation.set(.45 + w * .15 + run * .2, .2, 0); this.L.fa.rotation.set(.65 - w * .15, -.2, 0);
+    const q = this.kieu ||= { lech: hash(seed, 1, 9) < .55 ? (hash(seed, 2, 9) < .5 ? -1 : 1) * (.25 + hash(seed, 3, 9) * .75) : 0, vai: (hash(seed, 4, 9) - .5) * .3, co: (hash(seed, 5, 9) - .5) * .7, tay: hash(seed, 6, 9), gu: hash(seed, 7, 9) * .22 };
+    this.tilt.rotation.set(0, 0, 0); this.tilt.position.set(0, 0, 0); const S = this.legs(speed, dt, { lech: q.lech * (1 - Math.min(1, speed / 6) * .6) }), run = S.run, h = this.hips.rotation, w = Math.sin(t * 1.1 + seed), w2 = Math.sin(t * 1.9 + seed * 2.3), nh = Math.cos(Math.PI * 4 * S.ph) * S.a, si = Math.sin(Math.PI * 2 * S.ph), co = Math.cos(Math.PI * 2 * S.ph);
+    // thân trễ sau hông nửa nhịp, đầu trễ sau thân: nhìn như thịt nặng chứ không phải khớp máy
+    S.th = (S.th || 0) + (h.z * 1.6 + si * .05 * S.a - (S.th || 0)) * (1 - Math.exp(-7 * dt)); S.dd = (S.dd || 0) + (S.th - (S.dd || 0)) * (1 - Math.exp(-5 * dt)); S.st = (S.st || 0) + (stagger - (S.st || 0)) * (1 - Math.exp(-20 * dt)); const at = attack > 0 ? Math.sin(Math.min(1, attack * 1.15) * Math.PI) : 0, vung = attack > 0 ? Math.sin(Math.max(0, attack - .15) * Math.PI) : 0;
+    this.spine.rotation.set(-.1 - q.gu - run * .26 - at * .3 + S.st * .75 + w * .04 + nh * .035, -h.y * .5 - S.xo * 1.1 + w * .09 + vung * .35, q.vai + w2 * .035 - S.th * 1.5);
+    this.head.rotation.set(.14 + q.gu * .9 + run * .24 + w2 * .06 - S.st * .4 - nh * .05, Math.sin(seed * 3) * .25 * (1 - run) + w * .12 + S.xo * .8, q.co * (1 - run * .5) + S.dd * 2.2);
+    const voi = Math.max(run, q.tay > .6 ? .75 : 0), up = tr(.08, 1.15, voi) + at * 1.05, sw = tr(.34, .5, run) * S.a; // tay thõng đung đưa lúc lê, vươn ra lúc lao tới
+    this.R.ua.rotation.set(up + co * sw * (1 - voi * .45) + w * .06, .1, .1 + w2 * .05 + run * .12 * si); this.L.ua.rotation.set(up * .86 - co * sw * (1 - voi * .45) + w2 * .07 - vung * .3, -.1, -.1 - w * .05 + run * .12 * si);
+    this.R.fa.rotation.set(tr(.22, .55, voi) + Math.max(0, co) * sw * .6 + w * .1 - vung * .35, .2, 0); this.L.fa.rotation.set(tr(.28, .7, voi) + Math.max(0, -co) * sw * .6 - w * .12, -.2, 0);
   }
   // Dáng thấp: k = 1 chạy bốn chi, k = 2 bò sát đất
+  thaHong(b) { this.hips.rotation.set(0, 0, 0); this.hips.position.x = 0; for (const l of [this.L, this.R]) { l.th.rotation.set(0, 0, 0); if (l.ft) l.ft.rotation.set(b, 0, 0); } }
   thap(k, speed, dt, t, seed, attack, stagger) {
+    this.thaHong(k === 2 ? -.9 : -.35);
     this.phase += dt * (3 + speed * (k === 2 ? 1.7 : 1.9)) * Math.min(1, speed * 2 + .1); const p = this.phase, a = Math.min(1, speed / 3), s = Math.sin(p), c = Math.cos(p), at = attack > 0 ? Math.sin(attack * Math.PI) : 0, w = Math.sin(t * 1.4 + seed);
     if (k === 2) {
       this.tilt.rotation.set(-1.44, 0, s * .1 * a); this.tilt.position.set(0, .2, .95); this.hips.position.y = this.hy; this.spine.rotation.set(.26 + stagger * .3, 0, s * .16 * a); this.head.rotation.set(.95, w * .2, w * .12);

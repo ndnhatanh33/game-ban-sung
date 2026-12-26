@@ -92,6 +92,19 @@ export class Sound {
     const o = () => { const n = nd[i++ % 4], t = c.currentTime + .05; not(n[0], t, .3, 4.6); n.slice(1).forEach((m, k) => not(m, t + k * .7, .16 - k * .012, 3)); }; o(); const h = setInterval(o, 4200);
     return () => { clearInterval(h); g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + 1.6); setTimeout(() => g.disconnect(), 2200); };
   }
+  // Nhạc căng thẳng chạy theo tình hình: 0 yên, .2 có tim đập, .4 thêm trống, .6 thêm đàn dây dồn, .8 trống kép và tiếng gõ. Gọi mỗi khung hình.
+  cang(x) {
+    const c = this.c; if (!c || c.state !== 'running') return; const N = this.nh ||= (() => { const g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = .75; f.connect(g).connect(this.out); return { t: 0, i: 0, f, x: 0 }; })();
+    N.x = x; if (N.t < c.currentTime) N.t = c.currentTime + .06; N.f.frequency.setTargetAtTime(420 + 2600 * x * x, c.currentTime, .5);
+    const danh = (t, v, a, b, d, k = 'sine') => { const o = c.createOscillator(), g = c.createGain(); o.type = k; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(N.f); o.start(t); o.stop(t + d + .02); }, go = (t, v, f, d) => { const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; q.type = 'bandpass'; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(q).connect(g).connect(N.f); s.start(t, Math.random()); s.stop(t + d); };
+    while (N.t < c.currentTime + .14) {
+      const i = N.i++ % 16, t = N.t, X = N.x, buoc = 60 / (92 + 62 * X) / 4; N.t += buoc; if (X < .08) continue;
+      if (X < .45 && (i % 8 === 0 || i % 8 === 2)) danh(t, i % 8 ? .3 : .5, 66, 38, .2); // tim đập
+      if (X >= .38) { if ([0, 6, 10].includes(i % 16) || (X > .75 && [3, 8, 13, 14, 15].includes(i))) { danh(t, .55 * (i ? .7 : 1), 118, 40, .3); go(t, .25, 260, .09); } }
+      if (X >= .55) { const n = [33, 33, 34, 33, 33, 36, 34, 33, 33, 33, 34, 33, 39, 38, 36, 34][i] + (Math.floor(N.i / 64) % 2 ? 3 : 0), f = 440 * 2 ** ((n + 12 - 69) / 12); danh(t, .085 * X, f, f * .995, buoc * .95, 'sawtooth'); danh(t, .06 * X, f * 2.01, f * 2, buoc * .8, 'sawtooth'); }
+      if (X > .78 && i % 2) go(t, .1, 5200, .04);
+    }
+  }
   horde() { for (const f of [98, 103.8, 146.8]) this.tone(.22, 2.6, f, f * .94, 'sawtooth'); }
   engine() { this.tone(.35, 2.2, 30, 78, 'sawtooth'); }
 }

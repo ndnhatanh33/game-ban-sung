@@ -14,6 +14,7 @@ import { cd, khoiTao, apNut, rung } from './caidat.js';
 import { taiGiong, dai, phat, im } from './giong.js';
 import { THAP, VUA } from './hinh.js';
 import * as W from './world.js';
+import { U as SANG, SO_DEN, taiSang, chep } from './sang.js';
 import * as A from './assets.js';
 import { FX, Sound } from './fx.js';
 
@@ -34,31 +35,35 @@ const ROLE = {
 };
 const store = { get(k) { try { return localStorage.getItem('cxc.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('cxc.' + k, v); } catch { /* trình duyệt chặn lưu thì thôi */ } } };
 const names = Object.fromEntries(Object.keys(ROLE).map(k => [k, (store.get('ten.' + k) || ROLE[k].name).slice(0, 14)])), esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-await Promise.all([A.loadAll(v => { $('#play').textContent = `Đang tải ${Math.round(v * 100)}%`; }), loadHumans(HUM)]).catch(e => { $('#play').textContent = 'Không tải được, thử mở lại trang'; throw e; });
+await Promise.all([taiSang(), A.loadAll(v => { $('#play').textContent = `Đang tải ${Math.round(v * 100)}%`; }), loadHumans(HUM)]).catch(e => { $('#play').textContent = 'Không tải được, thử mở lại trang'; throw e; });
 const human = k => new Rig(k);
 /* ---------- dựng hình ---------- */
 const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: THAP, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-renderer.shadowMap.enabled = !THAP; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = (THAP ? 1.75 : 1.45) * cd.sang;
+renderer.shadowMap.enabled = !THAP; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THAP ? THREE.CustomToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = (THAP ? 1.75 : 1.45) * cd.sang;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x141d20); scene.fog = new THREE.FogExp2(0x18242a, .026);
 const cam = new THREE.PerspectiveCamera(74, 1, .04, 400); scene.add(cam);
 const world = W.buildWorld(scene); W.bakeGrid();
 { // phản chiếu môi trường cho mặt đường ướt
   const s = new THREE.Scene(), add = (c, x, y, z, w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: c })); m.position.set(x, y, z); s.add(m); };
   s.background = new THREE.Color(0x0b1110); for (let i = 0; i < 7; i++) { add(new THREE.Color(0xff9a45).multiplyScalar(7), 5, 5, -24 + i * 8, .8, .3, .8); add(new THREE.Color([0xb02a20, 0x2f8d63, 0x9a3b80, 0xc9a13d][i % 4]).multiplyScalar(2), -8, 3, -22 + i * 7, .4, 2.4, 1); }
-  const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, .02).texture; scene.environmentIntensity = .13; p.dispose();
+  const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, .02).texture; scene.environmentIntensity = THAP ? .1 : .13; p.dispose();
 }
-scene.add(new THREE.HemisphereLight(0xa9c2ca, 0x5a5348, 2.1));
-const moon = new THREE.DirectionalLight(0xa9c8d6, 1.5); moon.castShadow = !THAP && !VUA; moon.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 }); moon.shadow.bias = -.0006; moon.shadow.normalBias = .03; scene.add(moon, moon.target);
+scene.add(new THREE.HemisphereLight(0x9fb9c6, 0x39362f, 1.15));
+const moon = new THREE.DirectionalLight(0xa4c4d8, .75); moon.castShadow = !THAP && !VUA; moon.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 }); moon.shadow.bias = -.0006; moon.shadow.normalBias = .03; scene.add(moon, moon.target);
 const flash = new THREE.SpotLight(0xf6efdc, 34, 50, .5, .85, 1.05); flash.castShadow = !THAP; flash.shadow.mapSize.set(touch ? 512 : 1024, touch ? 512 : 1024); flash.shadow.camera.near = .6; flash.shadow.bias = -.002; { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); const G = g.createRadialGradient(128, 128, 0, 128, 128, 126); for (const [a, v] of [[0, 255], [.28, 235], [.36, 120], [.5, 105], [.56, 150], [.62, 70], [1, 0]]) G.addColorStop(a, `rgb(${v},${v},${v})`); g.fillStyle = G; g.fillRect(0, 0, 256, 256); flash.map = new THREE.CanvasTexture(c); } flash.position.set(.15, -.12, .1); flash.target.position.set(0, 0, -10); cam.add(flash, flash.target);
 const muzzle = new THREE.PointLight(0xffb45e, 0, THAP ? 22 : 13, 1.8); scene.add(muzzle); let muzzleT = 0;
 const boomL = THAP ? muzzle : new THREE.PointLight(0xff8a35, 0, 34, 1.6); scene.add(boomL);
 let diu = cd.diu; // dịu mắt: chớp lửa súng nhẹ, ít rung, ít nhiễu hạt
-const pool = [...Array(THAP ? 2 : touch || VUA ? 4 : 8)].map(() => { const l = new THREE.PointLight(0xffffff, 0, 10, 1.7); scene.add(l); return { l, src: null, v: 0 }; });
-function updateLamps(dt, t) {
-  const c = game.on ? P.pos : cam.position, near = W.lamps.map(s => ({ s, d: Math.hypot(s.x - c.x, s.z - c.z) - (s.main ? 9 : 0) })).sort((a, b) => a.d - b.d).slice(0, pool.length).map(o => o.s);
-  for (const p of pool) { if (p.src && !near.includes(p.src)) { p.v -= dt * 3; if (p.v <= 0) p.src = null; } else if (p.src) p.v = Math.min(1, p.v + dt * 2); if (!p.src) { const s = near.find(n => !pool.some(q => q.src === n)); if (s) { p.src = s; p.v = 0; p.l.position.set(s.x, s.y, s.z); p.l.color.set(s.c); p.l.distance = s.r; } }
-    const s = p.src; p.l.intensity = s ? s.i * Math.max(0, p.v) * 1 : 0; }
+if (THAP) { // trời mây tính một lần vào ảnh khối, khỏi tính lại từng điểm ảnh mỗi khung hình
+  const rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: false }), cc = new THREE.CubeCamera(1, 400, rt), sc = new THREE.Scene(), cu = world.sky.material, tm_ = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; scene.remove(world.sky); world.sky.position.set(0, 0, 0); sc.add(world.sky); cc.update(renderer, sc); renderer.toneMapping = tm_; scene.add(world.sky);
+  world.sky.material = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { k: { value: rt.texture } }, vertexShader: cu.vertexShader, fragmentShader: 'varying vec3 p;uniform samplerCube k;void main(){gl_FragColor=vec4(textureCube(k,vec3(p.x,p.y,p.z)).rgb,1.);}' }); world.sky.renderOrder = 5; world.sky.material.depthTest = true;
+}
+const denM = new THREE.Color(); // đèn soi bóng xuống đường ướt: chọn các đèn gần, đổi êm
+const soi = [...Array(SO_DEN)].map(() => ({ s: null, v: 0 }));
+function updateLamps(dt) {
+  const c = cam.position, near = W.lamps.map(s => ({ s, d: Math.hypot(s.x - c.x, s.z - c.z) - Math.min(26, s.i * .25) })).sort((a, b) => a.d - b.d).slice(0, SO_DEN).map(o => o.s);
+  soi.forEach((p, i) => { if (p.s && !near.includes(p.s)) { p.v -= dt * 2; if (p.v <= 0) p.s = null; } else if (p.s) p.v = Math.min(1, p.v + dt * 2); if (!p.s) { const s = near.find(n => !soi.some(q => q.s === n)); if (s) { p.s = s; p.v = 0; } } if (p.s) { SANG.uDen.value[i].set(p.s.x, p.s.y, p.s.z, Math.max(0, p.v)); SANG.uMau.value[i].copy(denM.set(p.s.c)).multiplyScalar(p.s.i * .05); } else SANG.uDen.value[i].w = 0; });
 }
 const fx = new FX(scene), snd = new Sound();
 
@@ -70,7 +75,7 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value
   void main(){vec2 c=u-.5;float r=dot(c,c);vec3 k=vec3(texture2D(tDiffuse,u+c*r*.005).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-c*r*.005).b);
   float l=dot(k,vec3(.3,.59,.11));k=mix(vec3(l),k,.72-hurt*.5);k=mix(k*vec3(.9,1.02,1.02),k*vec3(1.05,1.,.93),smoothstep(.08,.6,l));k=k*1.1-.006;
   k*=1.-r*(1.35+hurt*.6);k+=(h(floor(u*900.)+floor(t*12.)*.017)-.5)*nh;gl_FragColor=vec4(k,1.);}` }); composer.addPass(grade);
-const PRX = Math.min(devicePixelRatio, THAP ? 1.25 : 1.5); let pr = Math.min(PRX, THAP ? 1 : 1.5);
+const PRX = Math.min(devicePixelRatio, THAP ? 2 : 1.75), PRN = Math.min(PRX, .8); let tranPR = PRX, pr = Math.min(PRX, THAP ? 1.1 : 1.5); // độ nét: tự hạ khi máy đuối, tự nâng khi dư sức
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); if (!THAP) { composer.setPixelRatio(pr); composer.setSize(w, h); } cam.aspect = w / h; cam.updateProjectionMatrix(); fx.pts.material.uniforms.h.value = h * pr; }
 addEventListener('resize', resize);
 
@@ -98,7 +103,7 @@ function choose(k) { // người chơi nhận vai k, vai cũ giao lại cho máy
 }
 const eye = s => V(s.pos.x, s.pos.y + (s.down ? .6 : s === P ? eyeH : 1.58), s.pos.z);
 const fp = { root: new THREE.Group() }; const armSet = {}, fpOff = V(); let fpArms;
-{ for (const k in GUNS) { fp[k] = makeGun(k); fp[k].material = fp[k].material.clone(); fp[k].material.color.multiplyScalar(THAP ? 1.5 : k === 'pistol' ? 1.25 : 1.7); fp[k].material.envMapIntensity = 2.2; fp[k].userData.grip = k === 'pistol' ? GP : { R: [.03, -.115, .2], L: [-.05, k === 'smg' ? -.11 : -.09, k === 'shotgun' ? -.14 : -.1], rr: 0, lr: 0 }; fp.root.add(fp[k]); } fp.root.traverse(o => { o.castShadow = false; o.frustumCulled = false; }); cam.add(fp.root); armsOf('nam'); }
+{ for (const k in GUNS) { fp[k] = makeGun(k); fp[k].material = chep(fp[k].material); fp[k].material.color.multiplyScalar(THAP ? 1.5 : k === 'pistol' ? 1.25 : 1.7); fp[k].material.envMapIntensity = 2.2; fp[k].userData.grip = k === 'pistol' ? GP : { R: [.03, -.115, .2], L: [-.05, k === 'smg' ? -.11 : -.09, k === 'shotgun' ? -.14 : -.1], rr: 0, lr: 0 }; fp.root.add(fp[k]); } fp.root.traverse(o => { o.castShadow = false; o.frustumCulled = false; }); cam.add(fp.root); armsOf('nam'); }
 function armsOf(k) { // hai tay của vai đang chơi ở góc nhìn thứ nhất
   if (fpArms) fpArms.root.visible = false; if (!(fpArms = armSet[k])) { fpArms = armSet[k] = new Rig(k, { arms: true }); fpArms.root.traverse(o => { o.castShadow = false; o.frustumCulled = false; }); fp.root.add(fpArms.root); }
   const p = fpArms.set.info.piv; fpArms.root.visible = true; fpArms.root.position.set(0, -p.Rua[1] - .2, -.02 - p.Rua[2]); fpOff.set(...p.spine).add(fpArms.root.position);
@@ -280,7 +285,7 @@ const STG = {
 };
 function setStage(id, x = {}) { stage = { id, ...x }; }
 const ten = k => names[k] || TR.TEN[k] || '';
-const doDai = (w, c) => { const g = dai(w, c); return g ? g + .3 : 1.5 + c.length * .055; };
+const doDai = (w, c) => { const g = dai(w, c); return g ? g + .12 : 1.5 + c.length * .055; };
 function say(who, text, d, gap) { if (gap && lines.length > 2) return; const l = { who, text, d: d || doDai(who, text) }; if (gap) lines.unshift(l); else lines.push(l); }
 const noi = ds => ds.forEach(([w, c]) => say(w, c));
 let sayT = 0; const saidAt = {};
@@ -299,7 +304,7 @@ function story(dt) {
 }
 /* ---------- cảnh dẫn: máy quay chạy theo kịch bản, bấm Bỏ qua bất cứ lúc nào ---------- */
 const film = { on: false, i: 0, t: 0, ds: [], xong: null, tat: null }, dien = k => { film.dv ||= {}; return film.dv[k] ||= (() => { const r_ = new Rig(k); scene.add(r_.root); return r_; })(); };
-function phim(ds, xong, nhac) { ds.forEach(c => { let t = 0; for (const l of c.loi || []) { l[0] = Math.max(l[0], t); t = l[0] + doDai(l[1], l[2]) + .15; } if (t) c.d = Math.max(c.d, t + .8); }); film.sang = flash.visible; flash.visible = true; Object.assign(film, { on: true, i: -1, t: 0, ds, xong, tat: nhac !== undefined ? snd.nhac(nhac) : null }); fireDown = aimDown = false; for (const k in keys) keys[k] = false; tm.x = tm.y = look.x = look.y = 0; document.body.classList.add('phim'); sayT = 0; phuDe(null); canhSau(); }
+function phim(ds, xong, nhac) { ds.forEach(c => { let t = 0; for (const l of c.loi || []) { l[0] = Math.max(Math.min(l[0], t + .7), t); t = l[0] + doDai(l[1], l[2]) + .05; } if (t) c.d = Math.max(Math.min(c.d, t + 1.3), t + .5); }); film.sang = flash.visible; flash.visible = true; Object.assign(film, { on: true, i: -1, t: 0, ds, xong, tat: nhac !== undefined ? snd.nhac(nhac) : null }); fireDown = aimDown = false; for (const k in keys) keys[k] = false; tm.x = tm.y = look.x = look.y = 0; document.body.classList.add('phim'); sayT = 0; phuDe(null); canhSau(); }
 const denXe = W.lamps.find(l => l.i === 130);
 function canhSau() {
   const c = film.ds[++film.i]; film.t = 0; film.l = 0; denXe.i = c?.xe ? 20 : 130; if (film.dv) for (const k in film.dv) film.dv[k].root.visible = false;
@@ -385,18 +390,19 @@ function ngamGiup(dt) { // tìm zombie gần tâm nhất để trợ ngắm cho 
   const cua = .03 + .32 / dich.d; if (cd.tro && dich.a < .13 + .5 / dich.d) { const k = Math.min(1, (fireDown || aimDown ? 4.2 : 1.1) * cd.tro * dt); P.yaw += dich.dy * k; P.pitch += dich.dp * k * .8; }
   tuNo = cd.tuBan && touch && dich.z.state === 'chase' && dich.a < cua && dich.d < Math.min(30, GUNS[gun.cur].xa + 6); return dich.a < cua * 1.6 ? 1 - .42 * Math.min(1, cd.tro) : 1;
 }
+const dich2 = V(), giat = { x: 0, y: 0, dap: 0, v: 0, fov: 0, xa: 2.5 };
 function updateP(dt) {
   if (P.gone) { finish(false); return; }
-  neC -= dt; neT -= dt; const s = (1 - ads * .45) * (ads > .5 ? cd.ngam : cd.nhay) * ngamGiup(dt); P.yaw -= look.x * s; P.pitch = clamp(P.pitch - look.y * s, -1.45, 1.4); sway.x = damp(sway.x, clamp(look.x * 1.6, -.08, .08), 12, dt); sway.y = damp(sway.y, clamp(look.y * 1.6, -.08, .08), 12, dt); look.x = look.y = 0;
+  neC -= dt; neT -= dt; const s = (1 - ads * .45) * (ads > .5 ? cd.ngam : cd.nhay) * ngamGiup(dt); const kn = touch || pad.co ? 1 - Math.exp(-42 * dt) : 1, qx = look.x * kn, qy = look.y * kn; look.x -= qx; look.y -= qy; P.yaw -= qx * s; P.pitch = clamp(P.pitch - qy * s, -1.45, 1.4); const td = .016 / Math.max(dt, .004); sway.x = damp(sway.x, clamp(qx * td * 1.3, -.07, .07), 9, dt); sway.y = damp(sway.y, clamp(qy * td * 1.3, -.07, .07), 9, dt);
   P.crouch = damp(P.crouch || 0, keys.KeyC ? 1 : 0, 12, dt); eyeH = 1.62 - P.crouch * .55;
   let mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + tm.x + pad.x, mz = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0) + tm.y + pad.y; const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
   const chay = tm.y < -.86 || (pad.chay && pad.y < -.5); P.cham -= dt; fireT -= dt; if ((canhT -= dt) < 0) { canhT = .5; const v_ = Math.hypot(P.vel.x, P.vel.z); if (v_ > 5) noise(P.pos, 11); else if (v_ > 2 && P.crouch < .5) noise(P.pos, 6); }
-  let sp = P.down ? 0 : (keys.ShiftLeft || chay ? 6.1 : 4.7) * (spec[gun.cur].cham || 1) * (P.cham > 0 ? .55 : 1) * P.perk.spd * (1 - P.crouch * .5) * (1 - ads * .4) * (P.hp < 35 ? .8 : 1); if (healT > 0 || useT > 0) sp *= .25;
-  const c = Math.cos(P.yaw), n = Math.sin(P.yaw), tx = (mx * c + mz * n) * sp, tz = (-mx * n + mz * c) * sp, gnd = W.floorAt(P.pos.x, P.pos.z, P.pos.y), on = P.pos.y <= gnd + .01; P.vel.x = damp(P.vel.x, tx, on ? 13 : 2.5, dt); P.vel.z = damp(P.vel.z, tz, on ? 13 : 2.5, dt);
+  let sp = P.down ? 0 : (P.nhanh = damp(P.nhanh || 4.7, (keys.ShiftLeft || chay) && l > .1 ? 6.3 : 4.7, 5, dt)) * (spec[gun.cur].cham || 1) * (P.cham > 0 ? .55 : 1) * P.perk.spd * (1 - P.crouch * .5) * (1 - ads * .4) * (P.hp < 35 ? .8 : 1); if (healT > 0 || useT > 0) sp *= .25;
+  const c = Math.cos(P.yaw), n = Math.sin(P.yaw), tx = (mx * c + mz * n) * sp, tz = (-mx * n + mz * c) * sp, gnd = W.floorAt(P.pos.x, P.pos.z, P.pos.y), on = P.pos.y <= gnd + .01, ka = on ? l > .1 ? 11 : 15 : 2.5; dich2.x = damp(dich2.x, tx, on ? 26 : 9, dt); dich2.z = damp(dich2.z, tz, on ? 26 : 9, dt); P.vel.x = damp(P.vel.x, dich2.x, ka, dt); P.vel.z = damp(P.vel.z, dich2.z, ka, dt); // hai tầng: vào đà và hãm đều êm, không giật cục
   if (neT > 0) { P.vel.x = neH.x * 10.5; P.vel.z = neH.z * 10.5; }
-  if (P.vy) { vy = P.vy; P.vy = 0; } if (on && keys.Space && !P.down) { vy = 4.7; keys.Space = false; } vy -= 13 * dt; P.pos.x += P.vel.x * dt; P.pos.z += P.vel.z * dt; P.pos.y += vy * dt; W.resolve(P.pos, .32, P.pos.y); if (P.pos.y <= gnd) { P.pos.y = gnd; vy = 0; }
+  if (P.vy) { vy = P.vy; P.vy = 0; } if (on && keys.Space && !P.down) { vy = 4.7; keys.Space = false; } vy -= 13 * dt; P.pos.x += P.vel.x * dt; P.pos.z += P.vel.z * dt; P.pos.y += vy * dt; W.resolve(P.pos, .32, P.pos.y); if (P.pos.y <= gnd) { if (vy < -2.5) giat.dap = Math.min(.11, -vy * .018); P.pos.y = gnd; vy = 0; }
   for (const z of zs) if (!z.dead) { const dx = P.pos.x - z.pos.x, dz = P.pos.z - z.pos.z, d = Math.hypot(dx, dz), m = z.brute ? .95 : .55; if (d < m && d > .01) { P.pos.x += dx / d * (m - d) * .5; P.pos.z += dz / d * (m - d) * .5; } }
-  const v = Math.hypot(P.vel.x, P.vel.z); if (on && v > 1) { bob += dt * v * 1.7; step -= dt * v; if (step < 0) { step = 2.1; snd.step(); } }
+  const v = Math.hypot(P.vel.x, P.vel.z); if (on && v > 1) { bob += dt * v * Math.PI * 4 / (.62 + .5 * v); step -= dt * v; if (step < 0) { step = .31 + .25 * v; snd.step(); } }
   cool -= dt; shoveT -= dt; swap = Math.max(0, swap - dt * 3.2); kick = Math.max(0, kick - dt * 11); P.kick = kick; spread = clamp(spread - dt * 1.6, 0, 1); ads = damp(ads, aimDown && !P.down && reload <= 0 ? 1 : 0, 14, dt);
   const e = Math.exp(-9 * dt); punch.x *= e; punch.y *= e; if (reload > 0 && (reload -= dt) <= 0) { const g = gun[gun.cur], k = Math.min(gun.cur === 'shotgun' ? 1 : magOf(gun.cur) - g.mag, g.res); g.mag += k; if (gun.cur !== 'pistol') g.res -= k; if (gun.cur === 'lmg') snd.click(700); if (gun.cur === 'shotgun' && !fireDown) doReload(); }
   if (P.down && gun.cur !== 'pistol') doSwap('pistol'); if (fireDown || tuNo) { fire(); if (/pistol|dmr|shotgun/.test(gun.cur) && !touch) fireDown = false; }
@@ -406,13 +412,13 @@ function updateP(dt) {
 }
 const camP = V(); let cy = 1.62;
 function updateCam(dt) {
-  const t = game.t, ex = eye(P); cy = damp(cy, ex.y - P.pos.y, 14, dt); ex.y = P.pos.y + cy; shake = Math.max(0, shake - dt * 1.4); const sh = shake * shake * (diu ? .022 : .06), v = Math.min(1, Math.hypot(P.vel.x, P.vel.z) / 5);
-  cam.rotation.set(P.pitch + punch.x + Math.sin(t * 27) * sh, P.yaw + punch.y + Math.cos(t * 23) * sh, (P.down ? .16 : 0) - (neT > 0 ? Math.sin(neT / .3 * Math.PI) * (diu ? .02 : .05) * (neH.x * Math.cos(P.yaw) - neH.z * Math.sin(P.yaw)) : 0) + Math.sin(bob * .5) * .004 * v, 'YXZ');
-  if (third) { const f = V(0, 0, -1).applyQuaternion(cam.quaternion), r = V(1, 0, 0).applyQuaternion(cam.quaternion), back = 2.5 - ads * 1.1, off = r.clone().multiplyScalar(.62 - ads * .06).addScaledVector(f, -back).add(V(0, .16, 0)), l = off.length(); off.divideScalar(l); const h = W.rayBoxes(ex, off, l + .2); camP.copy(ex).addScaledVector(off, Math.max(.35, Math.min(l, h.t - .2))); cam.position.copy(camP); }
-  else { cam.position.copy(ex); cam.position.y += Math.sin(bob) * .022 * v; }
+  const t = game.t, ex = eye(P); cy = damp(cy, ex.y - P.pos.y, 14, dt); ex.y = P.pos.y + cy; shake = Math.max(0, shake - dt * 1.4); const sh = shake * shake * (diu ? .022 : .06), v = giat.v = damp(giat.v, Math.min(1, Math.hypot(P.vel.x, P.vel.z) / 5), 7, dt); giat.x = damp(giat.x, punch.x, 30, dt); giat.y = damp(giat.y, punch.y, 30, dt); giat.dap = damp(giat.dap, 0, 8, dt); ex.y -= giat.dap;
+  cam.rotation.set(P.pitch + giat.x + Math.sin(t * 27) * sh, P.yaw + giat.y + Math.cos(t * 23) * sh, (P.down ? .16 : 0) - (neT > 0 ? Math.sin(neT / .3 * Math.PI) * (diu ? .02 : .05) * (neH.x * Math.cos(P.yaw) - neH.z * Math.sin(P.yaw)) : 0) + Math.sin(bob * .5) * .004 * v, 'YXZ');
+  if (third) { const f = V(0, 0, -1).applyQuaternion(cam.quaternion), r = V(1, 0, 0).applyQuaternion(cam.quaternion), back = 2.5 - ads * 1.1, off = r.clone().multiplyScalar(.62 - ads * .06).addScaledVector(f, -back).add(V(0, .16, 0)), l = off.length(); off.divideScalar(l); const h = W.rayBoxes(ex, off, l + .2); const xa_ = Math.max(.35, Math.min(l, h.t - .2)); giat.xa = xa_ < giat.xa ? damp(giat.xa, xa_, 30, dt) : damp(giat.xa, xa_, 5, dt); camP.copy(ex).addScaledVector(off, Math.min(giat.xa, Math.max(.35, h.t - .1))); cam.position.copy(camP); }
+  else { cam.position.copy(ex); cam.position.y += Math.sin(bob) * .011 * v; cam.position.x += Math.cos(bob * .5) * .009 * v * Math.cos(P.yaw); cam.position.z -= Math.cos(bob * .5) * .009 * v * Math.sin(P.yaw); }
   for (const b of bots) b.body.root.visible = Math.hypot(b.pos.x - cam.position.x, b.pos.z - cam.position.z) > (third ? 1.25 : .5); // đồng đội không che camera
-  const fov = (third ? 66 : 74) - ads * (third ? 16 + (gun.cur === 'dmr' ? 12 : 0) : spec[gun.cur].zoom) + (innerWidth < innerHeight ? 12 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
-  fp.root.visible = !third && healT <= 0 && thuocT <= 0; const pis = gun.cur === 'pistol', G = spec[gun.cur]; for (const k in GUNS) fp[k].visible = k === gun.cur; const m = fp[gun.cur], rl = reload > 0 ? Math.sin(clamp(1 - reload / reloadMax, 0, 1) * Math.PI) : 0, sv = shoveT > .2 ? Math.sin((shoveT - .2) / .35 * Math.PI) : 0, run = (keys.ShiftLeft || tm.y < -.93) && v > .5 && !fireDown ? 1 : 0;
+  giat.fov = damp(giat.fov, P.nhanh > 5.4 && v > .7 ? 5 : 0, 5, dt); const fov = (third ? 66 : 74) + giat.fov - ads * (third ? 16 + (gun.cur === 'dmr' ? 12 : 0) : spec[gun.cur].zoom) + (innerWidth < innerHeight ? 12 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = fov; cam.updateProjectionMatrix(); }
+  fp.root.visible = !third && healT <= 0 && thuocT <= 0; const pis = gun.cur === 'pistol', G = spec[gun.cur]; for (const k in GUNS) fp[k].visible = k === gun.cur; const m = fp[gun.cur], rl = reload > 0 ? Math.sin(clamp(1 - reload / reloadMax, 0, 1) * Math.PI) : 0, sv = shoveT > .2 ? Math.sin((shoveT - .2) / .35 * Math.PI) : 0, run = (keys.ShiftLeft || P.nhanh > 5.6) && v > .5 && !fireDown ? 1 : 0;
   updateCam.r = damp(updateCam.r || 0, run, 9, dt); const R = updateCam.r, h = 1 - ads;
   m.position.set((pis ? .15 : .16) * h + sway.x * .5 + Math.cos(bob * .5) * .011 * v * h - sv * .1 - R * .05, (pis ? -.15 : -.165) * h - ads * G.ngam - sway.y * .4 + Math.abs(Math.sin(bob * .5)) * -.012 * v * h - rl * .13 - swap * .3 - R * .03 + Math.sin(t * 1.6) * .002, (pis ? -.42 : -.36) + kick * (gun.cur === 'shotgun' || gun.cur === 'dmr' ? .075 : .04) - sv * .16);
   m.rotation.set(kick * .035 + rl * .5 - swap * .7 - R * .25 + sway.y * .8, .035 * h + sway.x * .9 + sv * .9 + R * .55, rl * .45 - sway.x * .8 + sv * .5);
@@ -422,6 +428,9 @@ function updateCam(dt) {
 /* ---------- đồng đội máy ---------- */
 const BOT = { rifle: [1, .014], smg: [.62, .018], shotgun: [3, .026], dmr: [2.6, .006], lmg: [.9, .016], pistol: [1.4, .016] }; // nhịp bắn (kèm sát thương), độ lệch theo khoảng cách
 const slot = [[-2.3, -.9], [3, -1.2], [-3.4, 1.2]];
+function huong(s, v, dt) { // hướng đi trong hệ của người và tốc độ quay, cho dáng bước
+  const l = Math.hypot(v.x, v.z) || 1, c = Math.cos(s.yaw), n = Math.sin(s.yaw), q = turn(0, s.yaw - (s.yawCu ?? s.yaw), 1, 1e9) / Math.max(dt, .001); s.yawCu = s.yaw; return { lx: (v.x * c - v.z * n) / l, lz: -(v.x * n + v.z * c) / l, xoay: q };
+}
 function updateBot(b, i, dt) {
   b.crouch = P.crouch; const im = stage.id === 'street' && fireT <= 0 && director.phase !== 'peak'; // chưa lộ thì không bắn con đang đứng yên
   if (b.gone) { b.body.downed(0); b.body.tilt.rotation.z = 1.4; return; } b.talk -= dt; b.cd -= dt; b.kick = Math.max(0, b.kick - dt * 9); b.body.root.position.copy(b.pos);
@@ -436,7 +445,7 @@ function updateBot(b, i, dt) {
   const sp = Math.hypot(b.vel.x, b.vel.z), t = b.target; let yaw = sp > 1 ? Math.atan2(-b.vel.x, -b.vel.z) : P.yaw + (i === 2 ? 2.6 : i === 0 ? .6 : -.6), pit = 0;
   if (t && !t.dead) { const e = headPos(t), o = eye(b); yaw = Math.atan2(-(e.x - o.x), -(e.z - o.z)); pit = Math.atan2(e.y - .3 - o.y, Math.hypot(e.x - o.x, e.z - o.z));
     if (b.cd <= 0 && b.rl <= 0 && Math.abs(Math.sin((yaw - b.yaw) / 2)) < .12) { const G = BOT[b.loai]; b.cd = (rnd(.13, .3) + (Math.random() < .12 ? .7 : 0)) * G[0]; b.mag--; if (b.mag % 3 === 0) noise(b.pos, GUNS[b.loai].on * .6); if (b.mag <= 0) { b.rl = 2.2 * b.perk.rl; if (!lines.length) botNoi('nap', b); } b.kick = 1; b.shots++; const m = b.gun.localToWorld(b.gun.userData.muzzle.clone()), dd = e.clone().sub(m), L = dd.length(); dd.divideScalar(L); const dp = b.pos.distanceTo(P.pos); snd.shot(.3 * clamp(1 - dp / 30, .1, 1), b.loai); if (Math.random() < .8 - L * G[1]) { const hd = Math.random() < .13; hitZ(t, (hd ? 90 * b.perk.head : 17) * b.perk.dmg * G[0], V(dd.x, 0, dd.z).normalize(), b, hd, e.clone().add(V(0, hd ? 0 : -.35, 0))); } fx.tracer(m, e); if (muzzleT <= 0) flashAt(m, diu ? .5 : .7); } }
-  b.yaw = turn(b.yaw, yaw, 10, dt); b.pitch = damp(b.pitch, pit, 10, dt); b.body.root.rotation.y = b.yaw; b.body.aim(sp, dt, b.pitch, game.t + i, { reload: b.rl > 0 ? 1 : 0, kick: b.kick, crouch: sp < 3.4 ? b.crouch : 0 });
+  b.yaw = turn(b.yaw, yaw, 10, dt); b.pitch = damp(b.pitch, pit, 10, dt); b.body.root.rotation.y = b.yaw; b.body.aim(sp, dt, b.pitch, game.t + i, { ...huong(b, b.vel, dt), reload: b.rl > 0 ? 1 : 0, kick: b.kick, crouch: sp < 3.4 ? b.crouch : 0 });
   if (b.hp < 40 && b.medkit && yen) { b.medkit--; b.hp = Math.min(100, b.hp + b.perk.hoi); botNoi('tu', b); }
 }
 
@@ -471,7 +480,12 @@ $('#keys').innerHTML = (touch ? [['Né', 'đúng lúc bị đánh thì con đó 
 }
 const nutDiu = () => { diu = cd.diu; snd.am = cd.am; snd.loi = cd.loi; if (!game.paused && game.on) snd.mute(false); grade.uniforms.nh.value = diu ? .008 : .035; bloom.strength = diu ? .2 : .4; renderer.toneMappingExposure = (THAP ? 1.75 : 1.45) * cd.sang; }; khoiTao(nutDiu);
 const set = (sel, prop, v) => { const k = sel + prop; if (cache[k] === v) return; cache[k] = v; const e = $(sel); if (prop.startsWith('s:')) e.style.setProperty(prop.slice(2), v); else e[prop] = v; };
-function hud(dt) {
+let hudT = 0, cangV = 0; // cangV: độ căng của trận, điều khiển nhạc nền
+function hud(dt) { // chữ và thanh máu cập nhật 12 lần/giây cho nhẹ máy; tâm ngắm thì theo từng khung hình
+  const v = Math.hypot(P.vel.x, P.vel.z); set('#cross', 's:--g', (5 + v * 1.4 + spread * 16).toFixed(0) + 'px'); set('#cross', 's:opacity', ads > .5 && !third ? 0 : .85); markT -= dt; set('#mark', 's:opacity', markT > 0 ? 1 : 0);
+  snd.cang(cangV);
+  if ((hudT += dt) < .08) return; dt = hudT; hudT = 0;
+  { let n = 0, g = 0; for (const z of zs) if (!z.dead && z.state === 'chase') { const d = xa(z, P.pos); if (d < 26) { n++; if (d < 7) g++; } } const x = clamp(.12 + n * .055 + g * .07 + director.queue * .02 + (director.phase === 'peak' ? .2 : 0) + (stage.id === 'power' ? .3 : stage.id === 'run' ? .4 : 0) + (P.hp < 30 || P.down ? .2 : 0), 0, 1); cangV = damp(cangV, x, x > cangV ? 1.6 : .35, dt); }
   for (const s of team) { const id = '#pl-' + s.key, h = Math.max(0, Math.ceil(s.gone ? 0 : s.down ? s.bleed * 2.2 : s.hp)); set(id, 'className', `pl${s === P ? ' me' : ''}${s.down ? ' down low' : h < 30 ? ' low' : h < 60 ? ' mid' : ''}${s.talk > 0 ? ' talk' : ''}`); set(id + ' div span:last-child', 'textContent', h); set(id + ' i', 's:transform', `scaleX(${clamp(h / 100, 0, 1)})`); }
   const S = STG[stage.id]; set('#obj b', 'textContent', P.down ? 'Bạn đã gục, chờ đồng đội kéo dậy' : S.b); set('#obj span', 'textContent', S.s()); { const lo = zs.some(z => !z.dead && z.state === 'chase'), xem = zs.some(z => !z.dead && z.state === 'idle' && (z.xem > 0 || z.wakeT > 0) && xa(z, P.pos) < 26); set('#dem', 'textContent', `${gioChu()} · ${sam.on > 0 ? 'Đang sấm, bắn không ai nghe' : sam.t < 3 ? 'Sắp có sấm…' : lo ? 'Chúng thấy bạn rồi' : xem ? 'Có con đang mò tới' : 'Chưa con nào thấy bạn'}`); set('#dem', 'className', sam.on > 0 ? 'sam' : lo ? 'lo' : xem ? 'xem' : ''); }
   huongT -= dt; set('#huong', 's:opacity', huongT > 0 ? Math.min(1, huongT).toFixed(2) : 0); if (huongT > 0 && huongP) $('#huong').style.rotate = (Math.atan2((huongP.x - P.pos.x) * Math.cos(P.yaw) - (huongP.z - P.pos.z) * Math.sin(P.yaw), -((huongP.x - P.pos.x) * Math.sin(P.yaw) + (huongP.z - P.pos.z) * Math.cos(P.yaw)))).toFixed(2) + 'rad'; set('#obj i', 's:display', S.p ? 'block' : 'none'); if (S.p) set('#obj em', 's:width', (S.p() * 100).toFixed(1) + '%');
@@ -481,7 +495,7 @@ function hud(dt) {
     set('#vk', 'innerHTML', [gun.a, gun.b, 'pistol'].map(k => k ? `<button data-vk="${k}" class="${k === gun.cur ? 'on' : ''}" aria-label="${GUNS[k].ten}"><img alt="" src="${anhSung[k]}"><span>${k === gun.cur && reload > 0 ? '…' : gun[k].mag}<small>${k === 'pistol' ? '∞' : gun[k].res}</small></span></button>` : '<div>Trống</div>').join('')); set('#mau i', 's:transform', `scaleX(${clamp((P.down ? P.bleed / 45 : P.hp / 100), 0, 1).toFixed(2)})`); set('#mau', 'className', P.hp < 30 || P.down ? 'low' : P.hp < 60 ? 'mid' : ''); set('#mau span', 'textContent', Math.max(0, Math.ceil(P.down ? P.bleed : P.hp))); }
   set('.slots', 'innerHTML', [[gun.a, GUNS[gun.a].ten, '1'], [gun.b || '-', gun.b ? GUNS[gun.b].ten : 'Chưa có súng thứ hai', '2'], ['pistol', 'Súng lục', '3'], ['b', `Bom dụ ×${bombs}`, 'G'], ['h', `Túi cứu thương ×${P.medkit}`, 'H'], ['z', `Thuốc giảm đau ×${P.thuoc}`, 'Z'], ['l', `Đèn pin ${flash.visible ? 'bật' : 'tắt'}`, 'L']].map(a => `<div class="${a[0] === gun.cur ? 'on' : ''}">${a[1]}<kbd>${a[2]}</kbd></div>`).join(''));
   set('#tip', 'innerHTML', ui.tip ? `<kbd>${touch ? 'Dùng' : 'E'}</kbd>${ui.tip.text}` : ''); set('#prog', 's:display', ui.prog > 0 ? 'block' : 'none'); set('#prog i', 's:width', (ui.prog * 100).toFixed(0) + '%');
-  const v = Math.hypot(P.vel.x, P.vel.z); set('#cross', 's:--g', (5 + v * 1.4 + spread * 16).toFixed(0) + 'px'); set('#cross', 's:opacity', ads > .5 && !third ? 0 : .85); markT -= dt; set('#mark', 's:opacity', markT > 0 ? 1 : 0); alertT -= dt; set('#alert', 's:opacity', alertT > 0 ? 1 : 0);
+  alertT -= dt; set('#alert', 's:opacity', alertT > 0 ? 1 : 0);
   hurtV = Math.max(0, hurtV - dt * .9); set('#hurt', 's:opacity', Math.max(hurtV * (diu ? .5 : .85), P.hp < 30 || P.down ? .38 : 0).toFixed(2)); grade.uniforms.hurt.value = damp(grade.uniforms.hurt.value, P.down ? .8 : P.hp < 30 ? .5 : 0, 3, dt);
 }
 function chatLine(who, text) { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = who + ': '; d.append(b, text); $('#log').append(d); while ($('#log').children.length > 5) $('#log').firstChild.remove(); setTimeout(() => d.remove(), 14000); }
@@ -517,9 +531,9 @@ addEventListener('wheel', e => { if (active() && !touch) doiSung(e.deltaY > 0 ? 
 addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; fireDown = aimDown = false; });
 canvas.addEventListener('mousedown', e => { if (!active() || touch) return; if (!locked && !noLock) return lock(); if (e.button === 0) fireDown = true; if (e.button === 2) aimDown = true; }); addEventListener('mouseup', e => { if (e.button === 0) fireDown = false; if (e.button === 2) aimDown = false; }); canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('mousemove', e => { if (active() && (locked || noLock) && !touch) { look.x += clamp(e.movementX, -200, 200) * .0022; look.y += clamp(e.movementY, -200, 200) * .0022; } });
-{ let sid = null, lid = null, sx, sy, lx, ly, khoa = false; const kn = $('#stick i'); // cảm ứng
+{ let sid = null, lid = null, sx, sy, lx, ly, lt = 0, khoa = false; const kn = $('#stick i'); // cảm ứng
   canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !active()) return; if (e.clientX < innerWidth * .42 && sid === null) { khoa = false; keys.ShiftLeft = false; sid = e.pointerId; sx = e.clientX; sy = e.clientY; const st = $('#stick'), h = st.offsetWidth / 2; st.style.cssText = `left:${clamp(sx, h, innerWidth) - h}px;top:${clamp(sy, h, innerHeight - h) - h}px;bottom:auto`; } else if (lid === null) { lid = e.pointerId; lx = e.clientX; ly = e.clientY; } });
-  addEventListener('pointermove', e => { if (e.pointerId === sid) { let dx = (e.clientX - sx) / 44, dy = (e.clientY - sy) / 44; const l = Math.hypot(dx, dy); khoa = dy < -1.75 && Math.abs(dx) < 1.1; if (l > 1) { dx /= l; dy /= l; } if (l < .14) dx = dy = 0; tm.x = dx; tm.y = dy; $('#khoa').className = khoa ? 'on' : ''; kn.style.transform = `translate(${tm.x * 34}px,${tm.y * 34}px)`; } else if (e.pointerId === lid) { look.x += (e.clientX - lx) * .006; look.y += (e.clientY - ly) * .006; lx = e.clientX; ly = e.clientY; } });
+  addEventListener('pointermove', e => { if (e.pointerId === sid) { let dx = (e.clientX - sx) / 48, dy = (e.clientY - sy) / 48; const l = Math.hypot(dx, dy); khoa = dy < -1.65 && Math.abs(dx) < 1.1; const k = l < .1 ? 0 : Math.pow(Math.min(1, (l - .1) / .8), 1.15) / l; tm.x = dx * k; tm.y = dy * k; $('#khoa').className = khoa ? 'on' : ''; kn.style.transform = `translate(${tm.x * 34}px,${tm.y * 34}px)`; } else if (e.pointerId === lid) { const dx = e.clientX - lx, dy = e.clientY - ly, g = Math.max(4, e.timeStamp - lt), k = .0046 + .0042 * clamp(Math.hypot(dx, dy) / g / 1.6, 0, 1); look.x += dx * k; look.y += dy * k * .85; lx = e.clientX; ly = e.clientY; lt = e.timeStamp; } });
   const up = e => { if (e.pointerId === sid) { sid = null; tm.x = 0; tm.y = khoa ? -1 : 0; keys.ShiftLeft = khoa; kn.style.transform = ''; $('#stick').style.cssText = ''; } if (e.pointerId === lid) lid = null; if (e.type === 'pointercancel') { fireDown = false; keys.KeyE = false; } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   const map = { reload: doReload, shove, cam: act.KeyV, swap: () => doiSung(1), heal: mauNhanh, hieu, ne, bom: throwBomb, den: act.KeyL, ngam: () => { aimDown = !aimDown; }, cui: () => { keys.KeyC = !keys.KeyC; }, dung: tamDung }; for (const b of document.querySelectorAll('#touch [data-t]')) { const k = b.dataset.t; b.addEventListener('pointerdown', e => { e.preventDefault(); if (!active()) return; b.setPointerCapture?.(e.pointerId); if (/^(fire|ngam|jump|cui|ne|reload)$/.test(k)) { lid = e.pointerId; lx = e.clientX; ly = e.clientY; } if (k === 'fire' || k === 'fire2') fireDown = true; else if (k === 'jump') keys.Space = true; else if (k === 'use') keys.KeyE = true; else map[k](); }); const off = () => { if (k === 'fire' || k === 'fire2') fireDown = false; if (k === 'use') keys.KeyE = false; if (k === 'jump') keys.Space = false; }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
   $('#vk').addEventListener('pointerdown', e => { const b = e.target.closest('[data-vk]'); e.preventDefault(); if (b && active() && !P.down) doSwap(b.dataset.vk); }); }
@@ -537,8 +551,13 @@ function tayCam(dt) {
 function sim(dt) {
   game.t += dt; if ((flowT -= dt) < 0) { flowT = .35; flowS.build(team.filter(s => !s.gone).map(s => s.pos)); flowP.build([P.pos]); }
   updateP(dt); bots.forEach((b, i) => { snd.p = huongTai(b.pos); updateBot(b, i, dt); }); snd.p = 0; updateBomb(dt); updateVat(dt); updateSam(dt); if (lenh.z && ((lenh.t -= dt) < 0 || lenh.z.dead || !lenh.z.used)) lenh.z = null; if (lenh.giu && lenh.giu.distanceTo(P.pos) > 24) { lenh.giu = null; botNoi('theo'); } dauH.visible = !!lenh.z; if (lenh.z) dauH.position.copy(headPos(lenh.z)).y += .5; for (let i = zs.length - 1; i >= 0; i--) { const z = zs[i]; snd.p = huongTai(z.pos); const con = updateZ(z, dt); snd.p = 0; if (!con || (!z.dead && z.pos.z - P.pos.z > 55)) { z.used = false; z.body.root.visible = false; zs.splice(i, 1); } } director.update(dt); story(dt); P.talk -= dt;
-  P.body.root.visible = third; if (third) { P.body.root.position.copy(P.pos); P.body.root.rotation.y = P.yaw; P.gun.visible = !P.down; if (P.down) P.body.downed(game.t); else P.body.aim(Math.hypot(P.vel.x, P.vel.z), dt, P.pitch, game.t, { reload: reload > 0 ? 1 : 0, crouch: P.crouch, kick }); }
+  P.body.root.visible = third; if (third) { P.body.root.position.copy(P.pos); P.body.root.rotation.y = P.yaw; P.gun.visible = !P.down; if (P.down) P.body.downed(game.t); else P.body.aim(Math.hypot(P.vel.x, P.vel.z), dt, P.pitch, game.t, { ...huong(P, P.vel, dt), reload: reload > 0 ? 1 : 0, crouch: P.crouch, kick }); }
 }
+/* ---------- lửa trong thùng phuy: ngọn lửa cuộn chậm, không nhấp nháy ---------- */
+const ngonLua = (() => { const n = W.luaCho.length, g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1.15, 1.9).translate(0, .85, 0)); g.setAttribute('o', new THREE.InstancedBufferAttribute(new Float32Array(W.luaCho.flat()), 3)); g.instanceCount = n; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 } },
+  vertexShader: 'attribute vec3 o;varying vec2 u;varying float s;void main(){u=uv;s=o.x*3.7+o.z;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec4 m=viewMatrix*vec4(o+r*position.x+vec3(0.,position.y,0.),1.);gl_Position=projectionMatrix*m;}',
+  fragmentShader: 'varying vec2 u;varying float s;uniform float t;float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}void main(){float y=u.y,x=(u.x-.5)*2.;float w=n(vec2(x*2.+s,y*2.6-t*1.5))*.6+n(vec2(x*4.5+s,y*5.-t*2.4))*.4;x+=(w-.5)*y*1.1;float b=1.-abs(x)*(1.6+y*1.8);float f=smoothstep(0.,.6,b)*smoothstep(1.,.12,y+(1.-w)*.55)*smoothstep(0.,.07,y);vec3 c=mix(vec3(.75,.12,.02),vec3(1.5,.72,.2),smoothstep(.15,.8,f));vec3 q=c*f*1.25;gl_FragColor=vec4(q+vec3(.5,.16,.04)*.14*max(0.,1.-length(vec2((u.x-.5)*2.,(y-.3)*1.5))),1.);}' })); m.frustumCulled = false; scene.add(m); return m; })();
+
 /* ---------- bỏ vẽ thứ ngoài khung hình, bóng tròn dưới chân ---------- */
 const khuc = [], fru = new THREE.Frustum(), fm = new THREE.Matrix4(), cau = new THREE.Sphere(new THREE.Vector3(), 1.6); scene.traverse(o => { if (o.userData.khuc) { if (!o.boundingSphere && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); khuc.push([o, (o.boundingSphere || o.geometry.boundingSphere).center.z]); } });
 const bong = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), G = g.createRadialGradient(32, 32, 4, 32, 32, 31); G.addColorStop(0, 'rgba(0,0,0,.75)'); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.fillRect(0, 0, 64, 64); const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 48); m.frustumCulled = false; m.visible = THAP; scene.add(m); return m; })(), bm = new THREE.Matrix4();
@@ -554,13 +573,16 @@ function lamNong() { // dựng sẵn zombie, đưa hết ảnh và shader lên G
   renderer.setSize(64, 64, false); if (THAP) renderer.render(scene, cam); else { composer.setSize(64, 64); composer.render(.016); } for (const o of an) o.visible = false; for (const z of POOL) z.body.root.visible = false; resize();
 }
 let last = performance.now(), T = 0, slow = 0, frames = 0;
+let chieu = 1; // như mắt điều tiết: thứ gì đứng sát trước đèn pin thì đèn dịu lại từ từ, không cháy trắng
+function dieuTiet(dt) { let d = 9; for (const z of [...zs, ...bots]) { const x = z.pos.x - P.pos.x, y = z.pos.z - P.pos.z, l = Math.hypot(x, y); if (l < d && (-x * Math.sin(P.yaw) - y * Math.cos(P.yaw)) > l * .86) d = l; } chieu = damp(chieu, clamp(d / 9, .14, 1), 6, dt); }
 function frame(dt) {
-  T += dt; tayCam(dt); if (game.on) { if (film.on) { if (!game.paused) phimTick(dt); } else if (!game.paused && !game.over) { const n = Math.ceil(dt / .034); for (let i = 0; i < n && !game.over; i++) sim(dt / n); updateCam(dt); hud(dt); } }
+  T += dt; tayCam(dt); if (game.on) { if (film.on) { if (!game.paused) phimTick(dt); } else if (!game.paused && !game.over) { const n = Math.ceil(dt / .034); for (let i = 0; i < n && !game.over; i++) sim(dt / n); updateCam(dt); dieuTiet(dt); hud(dt); } }
   else { const wide = innerWidth > 820; cam.fov = wide ? 38 : 50; cam.updateProjectionMatrix(); cam.position.set(wide ? .3 + Math.sin(T * .16) * .22 : 1.05, 1.42, wide ? -6 : -5.2); cam.lookAt(wide ? .75 : 1.05, wide ? 1.12 : .55, -12); fp.root.visible = false; team.forEach((s, i) => { s.body.root.position.copy(s.pos); s.body.root.rotation.y = s.yaw; s.body.aim(0, dt, -.28, T + i * 1.7, {}); s.body.head.rotation.x = .12; }); }
-  muzzleT -= dt; if (muzzleT <= 0) { muzzle.intensity *= Math.exp(-(diu ? 9 : 22) * dt); star.visible = false; } boomL.intensity *= Math.exp(-4 * dt); flash.position.z = game.on ? (third ? -3 : -1) : .1; flash.angle = film.on ? .85 : .5; flash.intensity = film.on ? film.ds[film.i]?.den || 45 : game.on ? (third ? 190 : 150) * 1 : 60;
-  const c = game.on ? P.pos : V(0, 0, -11); moon.position.set(c.x - 9, 26, c.z + 11); moon.target.position.copy(c); world.sky.position.copy(cam.position); updateLamps(dt, T); fx.update(game.paused ? 0 : dt, cam, T); grade.uniforms.t.value = T;
+  muzzleT -= dt; if (muzzleT <= 0) { muzzle.intensity *= Math.exp(-(diu ? 9 : 22) * dt); star.visible = false; } boomL.intensity *= Math.exp(-4 * dt); flash.position.z = game.on ? (third ? -3 : -1) : .1; flash.angle = film.on ? .85 : .5; flash.intensity = film.on ? (film.ds[film.i]?.den || 45) * .6 : game.on ? (third ? 190 : 150) * chieu : 40;
+  const c = game.on ? P.pos : V(0, 0, -11); moon.position.set(c.x - 9, 26, c.z + 11); moon.target.position.copy(c); world.sky.position.copy(cam.position); updateLamps(dt, T); fx.update(game.paused ? 0 : dt, cam, T); ngonLua.material.uniforms.t.value = T; grade.uniforms.t.value = T;
   catBot(); if (THAP) renderer.render(scene, cam); else composer.render(dt);
 }
-function loop(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!window.__hold) { frame(dt); if (++frames > 40 && !document.hidden) { slow = damp(slow, Math.min(dt, .08), 1.4, dt); if (slow > .027 && pr > .72) { pr = Math.max(.7, pr * .86); slow = .018; frames = 0; resize(); } else if (slow < .0175 && pr < PRX && frames > 900) { pr = Math.min(PRX, pr * 1.12); frames = 0; resize(); } } } requestAnimationFrame(loop); }
+let deu = 1 / 60, no = 0; // nhịp khung hình đều: san bớt dao động của đồng hồ, không trôi giờ
+function loop(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; if (!window.__hold) { deu += (dt - deu) * (Math.abs(dt - deu) > .02 ? .6 : .15); no += dt - deu; const bu = clamp(no * .1, -deu * .3, deu * .3); no -= bu; if (Math.abs(no) > .1) no = 0; frame(clamp(deu + bu, .001, .1)); if (++frames > 40 && !document.hidden) { slow = damp(slow, Math.min(dt, .08), 1.4, dt); if (slow > .0215 && pr > PRN + .02) { pr = tranPR = Math.max(PRN, pr * .86); slow = .018; frames = 0; resize(); } else if (slow < .0172 && pr < tranPR - .01 && frames > 300) { pr = Math.min(tranPR, pr * 1.12); frames = 0; resize(); } } } requestAnimationFrame(loop); }
 resize(); { const k = store.get('vai'); if (ROLE[k]) choose(k); } cards(); teamHud(); menuScene(); lamNong(); taiGiong(); slow = .016; $('#play').disabled = false; $('#play').textContent = 'Vào trận'; requestAnimationFrame(loop);
-window.__game = { frame, choose, names, get bombs() { return bombs; }, P, bots, zs, keys, game, W, start, spawn, finish, director, setStage, get stage() { return stage; }, film, boQua, flash, renderer_: renderer, THAP, scene, GUNS, LOAI, gunState: () => ({ reload, healT, thuocT, bombs }), noise, wake, roi, vat, sam, lenh, cd, act, hieu, ne, story, noTung, banVat, veNhat, updateP, tm, pad, cam, get ne_() { return { neT, neC, neDep, haLen }; }, get tuNo() { return tuNo; }, set dem(v) { dem = v; }, get dem() { return dem; }, gioChu, get daXem() { return daXem; }, set daXem(v) { daXem = v; }, set third(v) { third = v; }, set fire(v) { fireDown = v; }, set aim(v) { aimDown = v; }, renderer, gun, throwBomb, setPR(v) { pr = v; resize(); } };
+window.__game = { frame, choose, names, get bombs() { return bombs; }, P, bots, zs, keys, game, W, start, spawn, finish, director, setStage, get stage() { return stage; }, film, boQua, flash, renderer_: renderer, THAP, scene, GUNS, LOAI, gunState: () => ({ reload, healT, thuocT, bombs }), noise, wake, roi, vat, sam, lenh, cd, act, hieu, ne, story, noTung, banVat, veNhat, updateP, tm, pad, cam, get ne_() { return { neT, neC, neDep, haLen }; }, get tuNo() { return tuNo; }, SANG, set dem(v) { dem = v; }, get dem() { return dem; }, gioChu, get daXem() { return daXem; }, set daXem(v) { daXem = v; }, set third(v) { third = v; }, set fire(v) { fireDown = v; }, set aim(v) { aimDown = v; }, renderer, gun, throwBomb, setPR(v) { pr = v; resize(); } };
