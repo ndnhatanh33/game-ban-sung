@@ -6,7 +6,9 @@ Game bắn tank 3D chạy trên trình duyệt (điện thoại ngang màn hình
 - Sáu loại đạn: xuyên giáp, nổ lõm, nổ mạnh, đạn cháy, tên lửa tự dẫn, xung điện (loại cuối là hư cấu). Bấm nút Đạn hoặc phím 1 đến 6; bốn loại sau có số viên, nhặt thùng tiếp tế để đầy lại.
 - Tháp pháo xoay theo tay, tới đúng chỗ ngắm rồi mới bắn. Đạn nổ ngay khi chạm nhà, xe, cây, cột, tường chứ không xuyên qua; nhà thủng rồi sập, xe hơi và phuy xăng nổ dây chuyền.
 - Khóa mục tiêu, gọi pháo kích (nạp dần khi gây sát thương), thùng tiếp tế thả dù, bắn vào hông và đuôi xe đau hơn.
-- Phím trên máy tính: WASD lái, chuột ngắm và bắn, E khóa mục tiêu, X pháo kích, B kỹ năng xe, N gọi hỗ trợ, C tự chạy thẳng.
+- Phím trên máy tính: WASD lái, chuột ngắm và bắn, E khóa mục tiêu, X pháo kích, B kỹ năng xe, N gọi hỗ trợ, C tự chạy thẳng, giữ Tab hoặc nút giữa chuột là súng máy.
+- Luật xuyên (`phaGiap` trong `js/danh.js`): đã xuyên giáp xe tăng thì lệch dưới 35 độ, trúng đuôi, trúng nóc hay trúng tên lửa là nổ ngay; lệch hơn thì mất hơn nửa máu, hỏng một bộ phận trong 30 giây (động cơ, bộ xoay tháp, kíp nạp; bấm Sửa để chữa), phát xuyên thứ hai chắc chắn nổ. Khiên của T-90M và Merkava vẫn giảm hoặc chặn được. Mục Sát thương lúc chọn trận: Mô phỏng áp dụng cho mọi xe, Dễ thở thì đạn của bot tính máu thường. Trùm, xe tải, cầu, kho đạn tính máu thường.
+- Súng máy trên nóc (`js/sungmay.js`): bắn liền khoảng 5,5 giây thì quá nhiệt, không khoan được giáp xe tăng nhưng làm địch ngắm lệch và lộ vị trí, kích nổ phuy xăng và mìn, bắn rơi trực thăng.
 - Báo trước khi bắn (`js/danh.js`): thẻ trên xe địch cho biết có xuyên không và mất bao nhiêu máu, chữ dưới tâm ngắm và màu nút bắn cho biết bắn được chưa. Xanh là ăn chắc, vàng là hên xui, đỏ là phí đạn, xám là đang nạp hoặc nòng chưa tới. Tính theo cùng công thức với luật sát thương trong `tran.js`, sửa một bên thì sửa cả bên kia.
 - Mỗi xe một kỹ năng riêng (bảng `KY` trong `js/them.js`). Hạ liền 2, 4, 6 xe trong một mạng thì được mìn, trực thăng, ném bom.
 - Người chơi bị hạ nằm chờ 30 giây (Hỗn chiến 9 giây), đồng đội đứng trong vòng 9 m khoảng 3,5 giây là sửa xong tại chỗ.

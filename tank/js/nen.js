@@ -36,9 +36,9 @@ export const XE = {
 for (const x of Object.values(XE)) { x.v = x.that[1] * KMH; x.nang = x.that[0]; x.dan = 560; x.lui ??= .45; }
 export const kmh = v => Math.abs(v) / KMH;
 export const LOAI = Object.keys(XE).filter(k => !XE[k].trum);
-export const NANG = { sung: ['Súng', 'Sức xuyên và sát thương +5%'], giap: ['Giáp', 'Máu +6%'], may: ['Máy', 'Tốc độ và lực kéo +6%'], nap: ['Nạp đạn', 'Nạp nhanh hơn 5%'] };
+export const NANG = { sung: ['Súng', 'Sức xuyên và sát thương +5%'], giap: ['Giáp', 'Máu +6%, giáp dày +3%'], may: ['Máy', 'Tốc độ và lực kéo +6%'], nap: ['Nạp đạn', 'Nạp nhanh hơn 5%'] };
 export const giaNang = c => [400, 900, 1800][c];
-export const thongSo = (loai, n = {}) => { const x = { ...XE[loai] }; if (!x.trum) x.hp = Math.round(x.hp * 1.2 / 10) * 10; const g = n.sung || 0, a = n.giap || 0, m = n.may || 0, p = n.nap || 0; x.xuyen *= 1 + .05 * g; x.st *= 1 + .05 * g; x.hp = Math.round(x.hp * (1 + .06 * a)); x.v *= 1 + .06 * m; x.ga *= 1 + .08 * m; x.nap *= 1 - .05 * p; return x; };
+export const thongSo = (loai, n = {}) => { const x = { ...XE[loai] }; if (!x.trum) x.hp = Math.round(x.hp * 1.2 / 10) * 10; const g = n.sung || 0, a = n.giap || 0, m = n.may || 0, p = n.nap || 0; x.xuyen *= 1 + .05 * g; x.st *= 1 + .05 * g; x.hp = Math.round(x.hp * (1 + .06 * a)); x.than = x.than.map(v => v * (1 + .03 * a)); x.thapG = x.thapG.map(v => v * (1 + .03 * a)); x.v *= 1 + .06 * m; x.ga *= 1 + .08 * m; x.nap *= 1 - .05 * p; return x; };
 export const SON = { nato: ['Rằn ri NATO', '#5c6b45', '#2f3329', '#6d5138'], cat: ['Vàng cát', '#a89268'], nga: ['Xanh rêu', '#56603f'], xam: ['Xám đô thị', '#747a7c', '#565c60', '#8b8f8e'], rung: ['Rằn ri nhiệt đới', '#66733f', '#3c4a2a', '#8d8354'], samac: ['Rằn ri sa mạc', '#ab9468', '#83694a', '#c0ae86'],
   /* mở theo cấp bậc: số cuối là cấp cần có */ bien: ['Xanh biển', '#4c6a7d', '#33485a', '#8296a1', 2], tuyet: ['Rằn ri tuyết', '#d5d8d6', '#a3aaac', '#80878a', 3], dat: ['Đất đỏ', '#8d5337', '#5b3a2a', '#a97c55', 5], den: ['Đen than', '#2d2f31', '#1c1d1f', '#45484a', 7], ho: ['Vằn hổ', '#b27a2c', '#2b2620', '#c79a4b', 9], vang: ['Vàng đồng', '#c69a3a', '#a37c28', '#e0bd62', 11] };
 
