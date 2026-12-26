@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { cd } from './caidat.js';
 export const VUNG = { x: -23, z: -166, w: 46, d: 176 }, NHE = cd.hinh === 'muot', SO_DEN = NHE ? 4 : 8;
 export const U = { uAnh: { value: null }, uMua: { value: 0 }, uDen: { value: [...Array(SO_DEN)].map(() => new THREE.Vector4(0, -99, 0, 1)) }, uMau: { value: [...Array(SO_DEN)].map(() => new THREE.Color(0)) }, uTroi: { value: new THREE.Color(.05, .068, .076) } };
-export async function taiSang() { const t = await new THREE.TextureLoader().loadAsync('assets/anh-sang.webp').catch(() => null); if (t) { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.flipY = false; } else { const d = new Uint8Array(4 * 5).fill(90); U.uAnh.value = new THREE.DataTexture(d, 5, 1); U.uAnh.value.needsUpdate = true; return; } U.uAnh.value = t; }
+export async function taiSang(man = 1) { const t = await new THREE.TextureLoader().loadAsync(`assets/anh-sang${man > 1 ? '-' + man : ''}.webp`).catch(() => null); if (t) { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.flipY = false; } else { const d = new Uint8Array(4 * 5).fill(90); U.uAnh.value = new THREE.DataTexture(d, 5, 1); U.uAnh.value.needsUpdate = true; return; } U.uAnh.value = t; }
 const VS = 'varying vec3 vWP;\n', FS = `varying vec3 vWP;uniform sampler2D uAnh;uniform float uMua;uniform vec4 uDen[${SO_DEN}];uniform vec3 uMau[${SO_DEN}];uniform vec3 uTroi;
 vec3 oA(float k,vec2 p){vec2 u=clamp((p-vec2(${VUNG.x}.,${VUNG.z}.))/vec2(${VUNG.w}.,${VUNG.d}.),vec2(.004),vec2(.996));return texture2D(uAnh,vec2((k+u.x)/5.,u.y)).rgb;}
 vec3 mA(float k,vec2 p){vec3 c=oA(k,p);return c*c*6.;}

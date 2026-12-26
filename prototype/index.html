@@ -18,14 +18,14 @@
   <div class="left">
     <h1>Chuyến xe cuối</h1>
     <p class="lead">Đêm thứ ba. Ở bến liên tỉnh, chú Tư vẫn để máy nổ, đợi con trai mình tới 3 giờ sáng.</p>
-    <button id="play" disabled>Đang dựng thành phố…</button>
+    <div class="vao"><button id="tiep" hidden></button><button id="play" disabled>Đang dựng thành phố…</button></div>
+    <div class="seg" id="cach" role="group" aria-label="Cách chơi"></div><p id="cachTa"></p><ol id="chapters"></ol>
     <div class="opts">
       <div class="seg" role="group" aria-label="Góc nhìn"><button data-cam="1" aria-pressed="true">Góc nhìn 1</button><button data-cam="3" aria-pressed="false">Góc nhìn 3</button></div>
       <div class="seg" role="group" aria-label="Độ khó"><button data-dif="0" aria-pressed="false">Dễ</button><button data-dif="1" aria-pressed="true">Vừa</button><button data-dif="2" aria-pressed="false">Khó</button></div>
       <div class="seg"><button id="mocd">Cài đặt</button></div>
       <div class="seg"><button id="motay">Sổ tay</button></div>
     </div>
-    <ol id="chapters"></ol>
   </div>
   <div class="right">
     <h2 class="pick">Chọn vai và đặt tên</h2>
@@ -39,8 +39,8 @@
   <div id="obj"><b></b><span></span><div id="dem"></div><i><em></em></i></div>
   <div id="huong"></div>
   <div id="cross"><i></i><i></i><i></i><i></i></div>
-  <div id="mark"></div>
-  <div id="tip"></div>
+  <div id="mark"></div><div id="cham"></div><div id="kinh"><i></i></div>
+  <div id="moc"><i></i><span></span></div><div id="luu">Đã lưu</div><div id="tip"></div>
   <div id="prog"><i></i></div>
   <div id="alert"></div>
   <div id="team"></div>
@@ -50,10 +50,12 @@
 </div>
 
 <div id="sub"></div><div id="den"></div><div class="vien tren"></div><div class="vien duoi"></div><button id="boqua">Bỏ qua</button>
-<div id="sotay" hidden><div><header><h2>Sổ tay zombie</h2><button id="dong">Đóng</button></header><div id="ds"></div><h2>Vé xe 47</h2><p class="note">Sáu tấm vé rơi trên phố, của những người không kịp lên xe.</p><div id="dsve"></div></div></div>
+<div id="sotay" hidden><div><header><h2>Sổ tay zombie</h2><button id="dong">Đóng</button></header><div id="ds"></div><h2 id="dsveTen"></h2><p class="note" id="dsveTa"></p><div id="dsve"></div></div></div>
 <div id="caidat" hidden><div><header><h2>Cài đặt</h2><button id="dongcd">Xong</button></header><div class="than"></div></div></div>
 <div id="xepthanh"><p>Kéo từng nút tới chỗ vừa tay</p><button id="xeplai">Đặt lại</button><button id="xepxong">Xong</button></div>
-<div id="over" hidden><div><h2></h2><p></p><div id="kq"></div><table></table><button id="again">Chơi lại</button><button id="tomenu">Về màn hình chính</button></div></div>
+<div id="hoi" hidden><div><h2></h2><div class="ds"></div></div></div>
+<div id="cho" hidden><h2></h2><p></p><b>Chạm để bắt đầu</b></div>
+<div id="over" hidden><div><h2></h2><p></p><div id="kq"></div><table></table><button id="sang" hidden></button><button id="lai" hidden>Chơi lại từ điểm lưu</button><button id="again">Chơi lại</button><button id="tomenu">Về màn hình chính</button></div></div>
 <div id="pause" hidden><div><h2>Tạm dừng</h2><p>Bấm để quay lại trận.</p><button id="resume">Chơi tiếp</button><button id="mocd2">Cài đặt</button><button id="quit">Về màn hình chính</button></div></div>
 <script type="module" src="js/main.js"></script>
 </body>

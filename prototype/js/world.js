@@ -1,9 +1,11 @@
-// Màn 1: một con phố Sài Gòn đêm mưa. Đường chạy theo trục -z.
+// Bộ đồ nghề dựng cảnh dùng chung cho mọi màn, phố Sài Gòn của màn 1, và phần tìm đường, va chạm.
+// Màn 2 đến 5 nằm trong js/map/, gọi các hàm trong K. Màn nào cũng đi theo trục -z, trong ô x -23..23, z -166..10.
 import * as THREE from 'three';
 import { vl, THAP, KHUC } from './hinh.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, prim } from './models.js';
 import { img, put as prop, flush, WALLS, SHUT } from './assets.js';
+import { U as SANG, SO_DEN } from './sang.js';
 
 let seed = 7;
 const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -11,11 +13,11 @@ const rr = (a, b) => a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const tex = (c, srgb = true, rep) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; };
 
-export const GATE_Z = -98, END_Z = -150, START_Z = 6;
+export let GATE_Z = -98, END_Z = -150, START_Z = 6, be = x => Math.abs(x) > 7 ? .09 : 0, trongNha = () => false; // be: độ cao mặt nền để đặt đồ, trongNha: chỗ có mái thì không mưa
 export const colliders = [];      // hộp va chạm {x0,x1,z0,z1,y0,h}
 export const lamps = [];          // nguồn sáng, main.js chọn cái gần nhất để bật đèn thật
 export const alleys = [];         // điểm zombie chui ra
-export const gate = { open: 0, box: null, mesh: null };
+export const gate = { id: 'cong', open: 0, cao: 4.6, box: null, mesh: null }, gates = [gate];
 export const generator = new THREE.Vector3(6.6, 0, -88);
 export const supplies = [], luaCho = [];
 export const dungDuoc = [];       // đồ vật người chơi bật hoặc bắn nổ được: [loại, x, z]
@@ -122,7 +124,66 @@ function foodCart(x, z, ry) {
 }
 
 const GUARD = [1, 1, 1];
-export function buildWorld(scene) {
+let SC; // cảnh đang dựng
+export const crate = (x, z) => { B('props', 0x3f4a33, x, .35, z, 1.1, .7, .7); B('props', 0xd4c9a2, x, .45, z + .36, .5, .18, .01); prop('medical_box', x - .2, .7, z, .3, 1.2); lamps.push({ x, y: 1.5, z: z + .3, c: 0xbfe0c8, i: 4, r: 5, main: 1 }); solid(x, z, 1.1, .7, .75); supplies.push(new THREE.Vector3(x, 0, z)); };
+export function phuy(x, z) { // thùng phuy đốt lửa
+    put('props', part(new THREE.CylinderGeometry(.3, .29, .86, 16, 1, true), 0x4a2c1c, [x, .43, z])); for (const y of [.02, .3, .58, .86]) put('props', part(new THREE.TorusGeometry(.3, .016, 5, 18), 0x3a2418, [x, y, z], [Math.PI / 2, 0, 0])); put('props', part(new THREE.CylinderGeometry(.28, .28, .03, 14), 0x120a06, [x, .7, z])); solid(x, z, .62, .62, .9);
+    lamps.push({ x, y: 1.35, z, c: 0xff7628, i: 62, r: 15, lua: 1 }); luaCho.push([x, .74, z]);
+}
+export function loa(x, z) { // loa phường trên cột
+    const h = -Math.sign(x); B('metal', 0x7b8080, x, 2.1, z, .09, 4.2, .09); B('metal', 0x59655f, x + h * .08, 1.35, z, .16, .34, .26);
+    for (const d of [-1, 1]) put('metal', part(new THREE.ConeGeometry(.27, .5, 16, 1, true), 0xb4b8b2, [x, 3.75, z + d * .3], [d * Math.PI / -2, 0, 0]), ); solid(x, z, .2, .2, 4); dungDuoc.push(['loa', x, z]);
+}
+export const guard = (z, xs) => { for (const x of xs) { prop('concrete_road_barrier_02', x, 0, z, rr(-.12, .12), GUARD); solid(x, z, 1.8, .6, .85); } };
+// Xe khách 47, đầu xe quay về +z trong hệ của nó
+export function xeKhach(x, z, ry = 0, den = true) {
+  const l = [], p = prim;
+  l.push(part(p.box, 0xb8452a, [0, 1.35, 0], [0, 0, 0], [2.5, 1.5, 9.5]), part(p.box, 0xd9d2bd, [0, 2.75, 0], [0, 0, 0], [2.5, 1.35, 9.5]), part(p.box, 0x182023, [0, 2.6, 0], [0, 0, 0], [2.54, .85, 8.9]), part(p.box, 0x182023, [0, 2.4, 4.76], [0, 0, 0], [2.2, 1.2, .04]), part(p.box, 0x2a2c2c, [0, 3.5, -.3], [0, 0, 0], [2, .2, 6]));
+  for (const x of [-1, 1]) for (const z of [-3, 3]) l.push(part(p.cyl, 0x111111, [x * 1.15, .5, z], [0, 0, Math.PI / 2], [.5, .35, .5]));
+  place(l, 'props', x, z, ry); { const c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry)); solid(x, z, 2.7 * c + 9.6 * s, 2.7 * s + 9.6 * c, 3.5); }
+  if (!den) return;
+  const hl = new THREE.Mesh(mergeGeometries([-1, 1].map(s => { const g = new THREE.BoxGeometry(.4, .22, .05); g.translate(s * .85, .95, 4.79); g.rotateY(ry); g.translate(x, 0, z); return g; })), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0c8).multiplyScalar(3) })); SC.add(hl);
+  { const [c, g] = canvas(64, 64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,240,205,.9)'); q.addColorStop(.25, 'rgba(255,226,170,.32)'); q.addColorStop(1, 'rgba(255,215,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); // quầng đèn xe nhìn thấy từ xa, xuyên sương
+    for (const k of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), fog: false, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(x + Math.cos(ry) * k * .85 + Math.sin(ry) * 4.95, .95, z - Math.sin(ry) * k * .85 + Math.cos(ry) * 4.95); sp.scale.setScalar(1.5); SC.add(sp); } }
+}
+
+/* ---------- khối có vân ảnh, lát theo mét thật nên khối to nhỏ gì vân cũng đều ---------- */
+const lop = {}, lm = {};
+const gom = (t, g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c ?? 0xffffff); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); (lop[t] ||= []).push(g.index ? g.toNonIndexed() : g); };
+export function hop(t, x, y, z, w, h, d, o = {}) { // o: s cỡ vân (m), c màu nhuộm, cung có va chạm, ry xoay, rx, rz, n: nhám/nhẵn theo lm
+  const g = new THREE.BoxGeometry(w, h, d), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, s = o.s || 2; for (let i = 0; i < p.count; i++) { const a = p.getX(i) + x, b = p.getY(i) + y, c = p.getZ(i) + z; if (Math.abs(n.getX(i)) > .5) u.setXY(i, c / s, b / s); else if (Math.abs(n.getY(i)) > .5) o.doc ? u.setXY(i, c / s, a / s) : u.setXY(i, a / s, c / s); else u.setXY(i, a / s, b / s); }
+  if (o.rx || o.ry || o.rz) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ'))); g.translate(x, y, z); gom(t, g, o.c); if (o.cung) solid(x, z, w, d, y + h / 2, y - h / 2);
+}
+export function luoi(t, nu, nv, f, o = {}) { // mặt cong bất kỳ: f(u, v) trả về [x, y, z, U, V] mét
+  const P = [], U = [], I = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = f(i / nu, j / nv); P.push(q[0], q[1], q[2]); U.push(q[3] / (o.s || 4), q[4] / (o.s || 4)); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); gom(t, o.lat ? lat(g) : g, o.c);
+}
+const lat = g => { const i = g.index.array; for (let k = 0; k < i.length; k += 3) [i[k], i[k + 1]] = [i[k + 1], i[k]]; g.computeVertexNormals(); return g; };
+export const nham = (t, o) => { lm[t] = o; }; // đổi độ nhám của một loại vân
+/* ---------- cửa mở được theo nhiệm vụ ---------- */
+export function cua(id, x, z, w, h, d, ve, cao = 0) { const m = new THREE.Mesh(mergeGeometries(ve.map(g => g.index ? g.toNonIndexed() : g)), vl({ vertexColors: true, roughness: .6, metalness: .3 })); m.position.set(x, 0, z); m.castShadow = true; m.receiveShadow = true; SC.add(m); const g = { id, open: 0, cao: cao || h, box: solid(x, z, w, d, h), mesh: m }; gates.push(g); return g; }
+/* ---------- mặt nước đêm: sóng lăn tăn, bắt ánh đèn gần đó ---------- */
+export const tNuoc = { value: 0 };
+export function nuoc(x0, x1, z0, z1, y, mau = 0x0a1a1c, sang = 1) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { t: tNuoc, uDen: SANG.uDen, uMau: SANG.uMau, c: { value: new THREE.Color(mau) }, tr: { value: SANG.uTroi.value }, fc: { value: SC.fog.color }, fd: { value: SC.fog.density }, sg: { value: sang } },
+    vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+    fragmentShader: `varying vec3 w;uniform float t,fd,sg;uniform vec3 c,tr,fc;uniform vec4 uDen[${SO_DEN}];uniform vec3 uMau[${SO_DEN}];
+float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+float s(vec2 p){return n(p*.55+vec2(t*.22,t*.1))*.6+n(p*1.7+vec2(-t*.35,t*.28))*.28+n(p*4.6+vec2(t*.5,-t*.6))*.12;}
+void main(){vec2 p=w.xz;float d=distance(cameraPosition,w),e=.06,a=s(p);vec3 N=normalize(vec3(-(s(p+vec2(e,0.))-a)/e*.34,1.,-(s(p+vec2(0.,e))-a)/e*.34));N=normalize(mix(N,vec3(0.,1.,0.),clamp(d/70.,0.,.75)));vec3 V=normalize(cameraPosition-w);float f=.03+.97*pow(1.-max(dot(N,V),0.),5.);vec3 o=c*(.5+.7*a)+tr*f*3.*sg;
+for(int i=0;i<${SO_DEN};i++){vec3 L=uDen[i].xyz-w;float l=length(L);L/=l;float k=max(dot(N,normalize(L+V)),0.);o+=uMau[i]*pow(k,140.)*1.5*uDen[i].w/(1.+l*l*.02);}
+float g=1.-exp(-fd*fd*d*d);gl_FragColor=vec4(mix(o,fc,g),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` })); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); SC.add(m); return m;
+}
+export const K = { THREE, vl, THAP, img, prop, part, prim, canvas, tex, signTex, B, C, put, place, solid, rr, pick, R, car, motorbike, foodCart, tree, tam, ong2, lamps, alleys, supplies, luaCho, dungDuoc, gates, hop, luoi, nham, cua, nuoc, mergeGeometries, get scene() { return SC; } };
+Object.assign(K, { crate, phuy, loa, guard, xeKhach });
+export function buildWorld(scene, BAN) {
+  SC = scene; for (const n in lop) delete lop[n]; if (BAN.dung) { GATE_Z = BAN.GATE_Z ?? -999; END_Z = BAN.END_Z; START_Z = BAN.START_Z; be = BAN.be || (() => 0); trongNha = BAN.trongNha || (() => false); gates.length = 0; BAN.dung(K); } else pho(scene);
+  gopHet(scene); flush(scene); return { sky: troi(scene, BAN.troi) };
+}
+function pho(scene) {
   /* đường và vỉa hè */
   const [ac, ar] = asphalt(), an = img.asphalt_04_n; an.repeat.set(5, 68);
   const bn = img.square_brick_paving_n, bc = img.square_brick_paving_c; bn.repeat.set(9, 86); bc.repeat.set(9, 86);
@@ -203,7 +264,6 @@ export function buildWorld(scene) {
   foodCart(8.3, -22, -1.57); foodCart(-8.2, -53, 1.57); foodCart(8.2, -61, -1.4);
   for (let i = 0; i < 95; i++) { const s = pick([-1, 1]), z = rr(-152, 2), x = s * rr(7.3, 9.3), k = R(); if (k < .5) prop('trashbag', x, .08, z, R() * 6, rr(.8, 1.4)); else if (k < .75) prop('cardboard_box_01', x, .08, z, R() * 6, rr(.8, 1.5)); else if (k < .88) prop('old_tyre', x, .08, z, R() * 6, 1); else prop('plastic_monobloc_chair_01', x, R() < .5 ? .3 : .08, z, R() * 6, 1, R() < .5 ? 1.5 : 0, 0, pick([0xb03a30, 0x3a68a0, 0xc8c8be])); }
   for (let i = 0; i < 70; i++) B('paint', pick([0x8d8a7c, 0x6d6a5e, 0x9a927a]), rr(-6.5, 6.5), .012, rr(-150, 4), rr(.12, .3), .004, rr(.15, .35), [0, R() * 3, 0]); // giấy rác
-  const guard = (z, xs) => { for (const x of xs) { prop('concrete_road_barrier_02', x, 0, z, rr(-.12, .12), GUARD); solid(x, z, 1.8, .6, .85); } };
   guard(-47, [-5.8, -4, 4.6]); guard(-72, [5.6, 3.7]); guard(-116, [-5.8, -3.9, 5.6]);
 
   /* hai đầu phố */
@@ -222,43 +282,32 @@ prop('portable_generator', gx + .5, 0, gz, -Math.PI / 2, 2.1); prop('power_box_0
   const T = signTex('BẾN XE LIÊN TỈNH', '#0d3f66', '#ffffff'), bs = new THREE.Mesh(new THREE.BoxGeometry(8, 1.5, .2), vl({ map: T, emissive: 0xffffff, emissiveMap: T, emissiveIntensity: .7 })); bs.position.set(0, 6.1, GATE_Z); scene.add(bs);
 
   /* xe khách giải cứu */
-  const bz = END_Z - 5, l = [], p = prim;
-  l.push(part(p.box, 0xb8452a, [0, 1.35, 0], [0, 0, 0], [2.5, 1.5, 9.5]), part(p.box, 0xd9d2bd, [0, 2.75, 0], [0, 0, 0], [2.5, 1.35, 9.5]), part(p.box, 0x182023, [0, 2.6, 0], [0, 0, 0], [2.54, .85, 8.9]), part(p.box, 0x182023, [0, 2.4, 4.76], [0, 0, 0], [2.2, 1.2, .04]), part(p.box, 0x2a2c2c, [0, 3.5, -.3], [0, 0, 0], [2, .2, 6]));
-  for (const x of [-1, 1]) for (const z of [-3, 3]) l.push(part(p.cyl, 0x111111, [x * 1.15, .5, z], [0, 0, Math.PI / 2], [.5, .35, .5]));
-  place(l, 'props', -2.6, bz, 0); solid(-2.6, bz, 2.7, 9.6, 3.5);
-  const hl = new THREE.Mesh(mergeGeometries([-1, 1].map(s => { const g = new THREE.BoxGeometry(.4, .22, .05); g.translate(-2.6 + s * .85, .95, bz + 4.79); return g; })), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0c8).multiplyScalar(3) })); scene.add(hl);
-  { const [c, g] = canvas(64, 64), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,240,205,.9)'); q.addColorStop(.25, 'rgba(255,226,170,.32)'); q.addColorStop(1, 'rgba(255,215,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); // quầng đèn xe nhìn thấy từ xa, xuyên sương
-    for (const k of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), fog: false, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending })); sp.position.set(-2.6 + k * .85, .95, bz + 4.95); sp.scale.setScalar(1.5); scene.add(sp); } }
+  const bz = END_Z - 5; xeKhach(-2.6, bz);
   lamps.push({ x: -2.6, y: 1.6, z: bz + 7, c: 0xffefc4, i: 130, r: 24, main: 1 });
 
   /* thùng phuy đốt lửa */
-  for (const [x, z] of [[-5.9, -8.5], [6.2, -31.5], [-6.1, -49.5], [5.9, -65], [-5.6, -92.5], [6, -113.5], [4.6, -140]]) {
-    put('props', part(new THREE.CylinderGeometry(.3, .29, .86, 16, 1, true), 0x4a2c1c, [x, .43, z])); for (const y of [.02, .3, .58, .86]) put('props', part(new THREE.TorusGeometry(.3, .016, 5, 18), 0x3a2418, [x, y, z], [Math.PI / 2, 0, 0])); put('props', part(new THREE.CylinderGeometry(.28, .28, .03, 14), 0x120a06, [x, .7, z])); solid(x, z, .62, .62, .9);
-    lamps.push({ x, y: 1.35, z, c: 0xff7628, i: 62, r: 15, lua: 1 }); luaCho.push([x, .74, z]);
-  }
+  for (const [x, z] of [[-5.9, -8.5], [6.2, -31.5], [-6.1, -49.5], [5.9, -65], [-5.6, -92.5], [6, -113.5], [4.6, -140]]) phuy(x, z);
 
   /* đồ tiếp tế */
-  const crate = (x, z) => { B('props', 0x3f4a33, x, .35, z, 1.1, .7, .7); B('props', 0xd4c9a2, x, .45, z + .36, .5, .18, .01); prop('medical_box', x - .2, .7, z, .3, 1.2); lamps.push({ x, y: 1.5, z: z + .3, c: 0xbfe0c8, i: 4, r: 5, main: 1 }); solid(x, z, 1.1, .7, .75); supplies.push(new THREE.Vector3(x, 0, z)); };
   crate(-6.3, .5); crate(7.9, -44); crate(3.4, -92.5);
 
   /* loa phường */
-  for (const [x, z] of [[-7.3, -29.5], [7.3, -51], [-7.3, -77], [7.3, -110]]) {
-    const h = -Math.sign(x); B('metal', 0x7b8080, x, 2.1, z, .09, 4.2, .09); B('metal', 0x59655f, x + h * .08, 1.35, z, .16, .34, .26);
-    for (const d of [-1, 1]) put('metal', part(new THREE.ConeGeometry(.27, .5, 16, 1, true), 0xb4b8b2, [x, 3.75, z + d * .3], [d * Math.PI / -2, 0, 0]), ); solid(x, z, .2, .2, 4); dungDuoc.push(['loa', x, z]);
-  }
+  for (const [x, z] of [[-7.3, -29.5], [7.3, -51], [-7.3, -77], [7.3, -110]]) loa(x, z);
   for (const [x, z] of [[-8.4, -70], [7.6, -84.5], [-7.6, -88], [7.8, -124]]) dungDuoc.push(['gas', x, z]);
-
+}
+function gopHet(scene) {
   const mats = { props: { roughness: .5, metalness: .12 }, wall: { roughness: .9 }, metal: { roughness: .45, metalness: .5 }, leaf: { roughness: .8, flatShading: true }, paint: { roughness: .6 } };
   for (const k in batch) { const list = batch[k].map(g => g.index ? g.toNonIndexed() : g); const khuc = {}, vk = vl({ vertexColors: true, ...mats[k] }); for (const g of list) { g.computeBoundingBox(); const b = g.boundingBox; (khuc[b.max.z - b.min.z > KHUC ? 'dai' : Math.floor((b.min.z + b.max.z) / 2 / KHUC)] ||= []).push(g); } for (const q in khuc) { const m = new THREE.Mesh(mergeGeometries(khuc[q]), vk); m.castShadow = k !== 'paint' && k !== 'wall'; m.receiveShadow = true; m.userData.khuc = q !== 'dai'; scene.add(m); } }
-
-  flush(scene);
+  for (const t in lop) { const khuc = {}; for (const g of lop[t]) { g.computeBoundingBox(); const b = g.boundingBox; (khuc[b.max.z - b.min.z > KHUC * 1.5 ? 'dai' : Math.floor((b.min.z + b.max.z) / 2 / KHUC)] ||= []).push(g); } const m0 = vl({ map: img[t + '_c'], normalMap: img[t + '_n'], vertexColors: true, roughness: .85, side: THREE.DoubleSide, ...lm[t] }); for (const q in khuc) { const m = new THREE.Mesh(mergeGeometries(khuc[q]), m0); m.castShadow = m.receiveShadow = true; m.userData.khuc = q !== 'dai'; scene.add(m); } }
+}
+function troi(scene, T) {
   /* bầu trời */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec3 p;float h2(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
 void main(){vec3 d=normalize(p);float h=max(d.y,0.);vec2 q=d.xz/(h+.16)*1.1;float m=n2(q)*.5+n2(q*2.1+3.)*.27+n2(q*4.3+7.)*.15+n2(q*8.7)*.08;m=smoothstep(.34,.74,m);
 vec3 c=mix(vec3(.052,.07,.08),vec3(.016,.024,.034),smoothstep(0.,.6,h));c=mix(c*.55,c*1.9+vec3(.01,.012,.012),m*smoothstep(0.,.18,h));float tr=pow(max(dot(d,normalize(vec3(-.42,.5,-.75))),0.),9.);c+=vec3(.10,.12,.13)*tr*(.25+m);
 c+=vec3(.16,.055,.018)*exp(-h*6.)*(.35+.65*max(0.,-d.z))*(.6+.4*m);float a=atan(d.x,-d.z)*13.,k=.045+.085*h2(vec2(floor(a),1.))*step(.25,h2(vec2(floor(a),5.)));if(d.y<k&&d.y>-.02)c*=.32;gl_FragColor=vec4(c,1.);}` }));
-  scene.add(sky); return { sky };
+  if (T) for (const [a, b] of T) { if (!sky.material.fragmentShader.includes(a)) throw new Error('troi: ' + a); sky.material.fragmentShader = sky.material.fragmentShader.replace(a, b); } scene.add(sky); return sky;
 }
 
 /* ---------- tìm đường: bản đồ hướng (flow field) ô 1m ---------- */
@@ -266,7 +315,7 @@ const GX = 46, GZ = 176, OX = -23, OZ = -166;
 const blocked = new Uint8Array(GX * GZ);
 export function bakeGrid() {
   blocked.fill(0);
-  for (const b of colliders) if (b.on !== false && b.h > .6) for (let z = Math.floor(b.z0 - .3 - OZ); z <= b.z1 + .3 - OZ; z++) for (let x = Math.floor(b.x0 - .3 - OX); x <= b.x1 + .3 - OX; x++) {
+  for (const b of colliders) if (b.on !== false && b.h > .6 && !(b.y0 > 1.6)) for (let z = Math.floor(b.z0 - .3 - OZ); z <= b.z1 + .3 - OZ; z++) for (let x = Math.floor(b.x0 - .3 - OX); x <= b.x1 + .3 - OX; x++) {
     if (x < 0 || z < 0 || x >= GX || z >= GZ) continue; const cx = x + .5 + OX, cz = z + .5 + OZ; if (cx > b.x0 - .3 && cx < b.x1 + .3 && cz > b.z0 - .3 && cz < b.z1 + .3) blocked[z * GX + x] = 1;
   }
 }
@@ -291,7 +340,7 @@ export class Flow {
 export function resolve(p, r, y = 0) {
   let hit = false;
   for (const b of colliders) {
-    if (b.on === false || y >= b.h - .05 || p.x < b.x0 - r || p.x > b.x1 + r || p.z < b.z0 - r || p.z > b.z1 + r) continue;
+    if (b.on === false || y >= b.h - .05 || b.y0 > y + 1.65 || p.x < b.x0 - r || p.x > b.x1 + r || p.z < b.z0 - r || p.z > b.z1 + r) continue;
     const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cz = Math.max(b.z0, Math.min(p.z, b.z1)), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
     if (d >= r) continue; hit = true;
     if (d > 1e-5) { p.x = cx + dx / d * r; p.z = cz + dz / d * r; }
@@ -299,7 +348,7 @@ export function resolve(p, r, y = 0) {
   }
   return hit;
 }
-export function floorAt(x, z, y, r = .2) { let f = 0; for (const b of colliders) if (b.on !== false && b.h <= y + .3 && b.h > f && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) f = b.h; return f; }
+export function floorAt(x, z, y, r = .2) { let f = 0; for (const b of colliders) if (b.on !== false && b.h <= y + .3 && !(b.y0 > 1.6) && b.h > f && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) f = b.h; return f; }
 /* tia bắn với hộp, trả về {t, nx, ny, nz} */
 export function rayBoxes(o, d, max) {
   let best = max, n = null;

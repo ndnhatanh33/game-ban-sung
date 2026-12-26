@@ -109,6 +109,7 @@ const slab = (pts, w, bv = .004) => {
   g.translate(0, 0, -(w - bv * 2) / 2); g.rotateY(Math.PI / 2); return g;
 };
 const flat = l => mergeGeometries(l.map(g => g.index ? g.toNonIndexed() : g));
+const ongRong = (r, r2, l, c, y, z) => part(new THREE.LatheGeometry([[r2, -l / 2], [r, -l / 2], [r, l / 2], [r2, l / 2], [r2, -l / 2]].map(q => new THREE.Vector2(...q)), 20), c, [0, y, z], [Math.PI / 2, 0, 0]);
 let rifleGeo;
 export function makeRifle() { // súng trường ngắn kiểu quân dụng: thân hợp kim, ốp nhựa đen, ống ngắm chấm đỏ
   const st = 0x34373a, dk = 0x1b1d1f, pl = 0x24262a, wear = 0x55585a, tan = 0x6b5c44;
@@ -125,7 +126,7 @@ export function makeRifle() { // súng trường ngắn kiểu quân dụng: th�
     part(slab([[-.018, -.06], [.066, -.056], [.066, -.05], [-.012, -.053]], .01, .001), dk), part(slab([[.014, -.034], [.022, -.034], [.018, -.054], [.012, -.052]], .006, .001), wear), // vòng cò, cò
     part(cyl, st, [0, .01, .2], [Math.PI / 2, 0, 0], [.014, .16, .014]), part(slab([[.185, .03], [.325, .03], [.332, -.095], [.31, -.1], [.285, -.03], [.185, -.012]], .032, .006), pl), // báng
     part(slab([[.327, .032], [.338, .03], [.344, -.096], [.333, -.1]], .034, .002), 0x0d0e0f),
-    part(slab([[-.03, .046], [.05, .046], [.045, .058], [-.025, .058]], .026, .002), dk), part(cyl, dk, [0, .077, .01], [Math.PI / 2, 0, 0], [.021, .062, .021]), part(cyl, 0x2b0d0a, [0, .077, .0415], [Math.PI / 2, 0, 0], [.0165, .001, .0165]), part(cyl, 0x1a2a38, [0, .077, -.0215], [Math.PI / 2, 0, 0], [.0165, .001, .0165]), // ống ngắm
+    part(slab([[-.03, .046], [.05, .046], [.045, .058], [-.025, .058]], .026, .002), dk), ongRong(.0285, .0245, .05, dk, .084, .01), ongRong(.0305, .0245, .008, wear, .084, -.014), part(slab([[-.012, .054], [.034, .054], [.034, .06], [-.012, .06]], .02, .001), dk), part(cyl, dk, [.031, .084, .012], [0, 0, Math.PI / 2], [.007, .009, .007]), // kính chấm đỏ: ống rỗng, nhìn xuyên qua được
     part(slab([[-.02, .024], [.035, .024], [.035, .008], [-.02, .008]], .0425, .001), wear), part(cyl, wear, [.03, .022, .1], [0, 0, Math.PI / 2], [.005, .02, .005]), // cửa vỏ đạn
     part(cyl, dk, [.036, .004, -.3], [Math.PI / 2, 0, 0], [.013, .085, .013]), part(cyl, 0xc9c6b4, [.036, .004, -.3435], [Math.PI / 2, 0, 0], [.0105, .001, .0105]), // đèn pin
     ...[0, 1, 2].map(i => part(cyl, tan, [0, .003, -.135 - i * .013], [Math.PI / 2, 0, 0], [.0295, .012, .035])), // quấn vải

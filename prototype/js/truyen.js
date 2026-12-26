@@ -39,5 +39,5 @@ export const KET = (t, tre, ve = 0, tong = 6) => [
   { d: 9.5, a: [0, 5, -128], b: [0, 10, -114], na: [0, 2, -150], nb: [0, 9, -165], fov: 48, loi: [[.6, null, tre ? 'Xe 47 rời bến, trễ chuyến lần đầu tiên.' : 'Xe 47 rời bến, đúng giờ.'], [3, null, 'Lần đầu tiên trong ba mươi năm, nó chạy không có chú Tư.'], ...(ve >= tong ? [[6, null, 'Trên kính trước cài đủ sáu tấm vé.']] : ve ? [[6, null, 'Trên kính trước cài những tấm vé của người không kịp tới.']] : []), [8, null, 'Đâu đó trên sóng, một giọng lạ lặp đi lặp lại.'], [10, 'hd', 'Hải đăng vẫn sáng. Tàu đợi tới bình minh.']] },
 ];
 export const CHUONG = [
-  ['Phố đêm', 'Tìm chú Tư và chuyến xe cuối (chơi được)'], ['Đèo sương mù', 'Xe hỏng giữa đèo, trong băng cassette còn giọng của ba'], ['Khách sạn trên đồi', 'Hân quay lại tìm mười hai người khách'], ['Chợ nổi', 'Đủ thuốc cho một ghe, mà có hai ghe đang chờ Minh'], ['Hải đăng', 'Thắp đèn gọi tàu, và ai sẽ ở lại giữ đèn'],
+  ['Phố đêm', 'Tìm chú Tư và chuyến xe cuối'], ['Đèo sương mù', 'Xe hỏng giữa đèo, trong băng cassette còn giọng của ba'], ['Khách sạn trên đồi', 'Hân quay lại tìm mười hai người khách'], ['Chợ nổi', 'Đủ thuốc cho một ghe, mà có hai ghe đang chờ Minh'], ['Hải đăng', 'Thắp đèn gọi tàu, và ai sẽ ở lại giữ đèn'],
 ];
