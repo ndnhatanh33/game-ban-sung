@@ -58,3 +58,5 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 #nhay{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);z-index:4;font-size:19px;padding:12px 26px;min-height:54px}
 .ra{display:grid;gap:4px;grid-template-rows:1fr 1fr}.ra button{background:var(--hop);border-radius:4px;padding:0 14px;min-height:30px;border-left:3px solid transparent;text-align:left}.ra button[aria-pressed=true]{border-color:var(--vang);color:var(--vang);font-weight:700}#phai p{color:var(--mo);font-size:14px}
 #tran.xelinh #ngoi,#tran.xelinh #nam,#tran.xelinh #nhatd{display:none!important}#tran.xelinh #lxe{border-color:var(--vang);background:rgba(226,167,46,.45)}#leo span,#lxe span{white-space:nowrap}
+/* hàng nút cuối hộp luôn nằm trong màn hình, khỏi phải kéo xuống mới thấy */
+#hop .the>.duoi{position:sticky;bottom:-16px;margin:0 -18px -16px;padding:10px 18px 14px;background:#21261d}@media(max-height:460px){#hop .the>.duoi{bottom:-11px;margin:0 -14px -11px;padding:8px 14px 10px}}
