@@ -63,3 +63,5 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 
 /* lính đã ngã: cất hết nút đánh nhau, chờ ra lại */
 #tran.lchet .tn:not(#nmic):not(#lenh):not(#phao):not(#menu):not(#dung){display:none!important}
+#phai .nvat{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#phai .son+h3{margin-top:10px}
+#phai .nvat .chon{gap:4px}#phai .nvat .chon button{padding:0 9px;min-height:36px;font-size:13px}#phai .son button{min-width:36px;min-height:36px}

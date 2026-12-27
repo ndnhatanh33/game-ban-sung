@@ -86,6 +86,8 @@ export const CAU = {
   diet: [['truong', 'Hạ nó rồi! Tiếp tục!'], ['phao', 'Cháy rồi! Nó cháy rồi!'], ['truong', 'Nổ tung rồi! Tìm thằng tiếp theo!']],
   trung: [['truong', 'Trúng đạn! Trúng đạn rồi!'], ['lai', 'Thủng giáp rồi! Lùi lại! Lùi lại!'], ['truong', 'Nó bắn mình! Bắn trả ngay!']],
   banNham: [['dai', 'Bắn nhầm rồi! Quân mình đây!'], ['dai', 'Dừng lại! Đừng bắn nữa! Đồng đội mà!'], ['dai', 'Trời ơi! Sao lại bắn tôi!']],
+  khienTrach: [['dai', 'Dừng tay ngay! Còn bắn quân mình nữa là tôi xử!']],
+  phanBoi: [['dai', 'Nó phản bội rồi! Bắn hạ nó ngay!']],
   biNham: [['truong', 'Ai bắn mình vậy! Quân ta mà!'], ['lai', 'Đồng đội bắn trúng mình rồi! Dừng tay!']],
   minhNay: [['lai', 'Nảy ra rồi! Giáp còn chịu được!'], ['truong', 'Không sao! Giữ vững! Bắn tiếp!']],
   dut: [['lai', 'Đứt xích! Đứt xích rồi!'], ['lai', 'Kẹt xích rồi! Sửa nhanh! Nhanh lên!']],
