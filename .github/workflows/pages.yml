@@ -25,6 +25,7 @@ jobs:
       - run: node tools/tank/trang.mjs
         env:
           GAME_PASSWORD: ${{ secrets.GAME_PASSWORD }}
+          TURN: ${{ secrets.TURN }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

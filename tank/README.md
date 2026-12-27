@@ -16,7 +16,9 @@ Game bắn tank 3D chạy trên trình duyệt (điện thoại ngang màn hình
 - Nhiệm vụ: bốn chặng nối nhau, hộ tống đoàn xe, phá cầu phao (bản đồ có sông) hoặc kho đạn, giữ cứ điểm, hạ trùm. Cả đội có 4 xe dự phòng.
 - Thời tiết: trời đẹp, mưa (đường trơn), sương mù, ban đêm có pháo sáng; đổi tầm nhìn của cả hai phe.
 - Cấp bậc, nhiệm vụ ngày, huy hiệu và sơn mở theo cấp: `js/hoso.js`, lưu trong trình duyệt của từng máy.
-- Voice: nối thẳng được thì đi WebRTC, không được thì nén ADPCM 12 kHz rồi đi vòng qua kênh MQTT đã mã hóa (`js/tieng.js`), trễ hơn và tiếng kém hơn nối thẳng.
+- Voice (`js/tieng.js`): ưu tiên WebRTC nối thẳng, rồi qua TURN nếu có khai báo, cuối cùng là ADPCM 12 kHz mã hóa đi qua hai máy trung chuyển MQTT nhanh nhất mà cả hai máy cùng nối được. Máy nghe báo lại `nghe` khi thật sự nghe được đường nối thẳng, chưa báo thì máy nói vẫn gửi đường dự phòng.
+- Chống vọng: tiếng dự phòng phát qua một cặp WebRTC nội bộ để Chrome khử vọng được; đang nghe bạn nói thì mic chỉ mở khi mình nói to; tiếng tới trùng với tiếng mình vừa nói (`giongVong`) thì tắt. Trong Cài đặt có chế độ Giữ để nói (máy tính giữ phím V).
+- TURN: tạo secret `TURN` trong Settings > Secrets and variables > Actions, dán nguyên mảng `iceServers` của nhà cung cấp. Thử riêng đường này bằng cách thêm `?turn=chi` vào địa chỉ.
 - Chạy thử: `python3 -m http.server` trong thư mục này rồi mở `http://localhost:8000`.
 - Chơi chung: trên trang GitHub Pages, ai mở game cũng hiện trong mục Chơi cùng bạn, một người mở phòng, người kia bấm Vào. Vẫn vào được bằng mã 6 ký tự hoặc link. Nối thẳng bằng WebRTC, tìm nhau qua MQTT công cộng (gói tin mã hoá bằng mã phòng, trên trang GitHub Pages trộn thêm khóa từ mật khẩu). Cần mở từ một trang web thật (https), khung xem thử có thể chặn.
 - Điều khiển trên điện thoại: chạm rồi nhả tại chỗ mới là bấm nút, kéo từ nút là ngắm. Đẩy cần lên là chạy tới, kéo xuống là lùi, sang ngang là quay tại chỗ, lệch tay ít xe vẫn đi thẳng. Không có địch trong tầm thì máy quay nhìn theo đầu xe, có địch thì nòng giữ nguyên hướng. Muốn lái theo hướng nhìn thì đổi trong Cài đặt.
