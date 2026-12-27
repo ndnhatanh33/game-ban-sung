@@ -37,6 +37,7 @@ for (const x of Object.values(XE)) { x.v = x.that[1] * KMH; x.nang = x.that[0]; 
 export const kmh = v => Math.abs(v) / KMH;
 export const LOAI = Object.keys(XE).filter(k => !XE[k].trum);
 export const NANG = { sung: ['Súng', 'Sức xuyên và sát thương +5%'], giap: ['Giáp', 'Máu +6%, giáp dày +3%'], may: ['Máy', 'Tốc độ và lực kéo +6%'], nap: ['Nạp đạn', 'Nạp nhanh hơn 5%'] };
+export const NANGL = { sung: ['Súng', 'Sát thương +6%'], tay: ['Tay súng', 'Bắn chụm hơn 9%, thay đạn nhanh hơn 8%'], giap: ['Áo giáp', 'Máu +8, giáp lúc ra trận dày thêm 15'], suc: ['Thể lực', 'Chạy nhanh hơn 4%, băng bó nhanh hơn 12%'], tui: ['Ba lô', 'Thêm băng gạc, lựu đạn, đạn. Bậc 3 có sẵn mũ và kính 4x'] };
 export const giaNang = c => [400, 900, 1800][c];
 export const thongSo = (loai, n = {}) => { const x = { ...XE[loai] }; if (!x.trum) x.hp = Math.round(x.hp * 1.2 / 10) * 10; const g = n.sung || 0, a = n.giap || 0, m = n.may || 0, p = n.nap || 0; x.xuyen *= 1 + .05 * g; x.st *= 1 + .05 * g; x.hp = Math.round(x.hp * (1 + .06 * a)); x.than = x.than.map(v => v * (1 + .03 * a)); x.thapG = x.thapG.map(v => v * (1 + .03 * a)); x.v *= 1 + .06 * m; x.ga *= 1 + .08 * m; x.nap *= 1 - .05 * p; return x; };
 export const SON = { nato: ['Rằn ri NATO', '#5c6b45', '#2f3329', '#6d5138'], cat: ['Vàng cát', '#a89268'], nga: ['Xanh rêu', '#56603f'], xam: ['Xám đô thị', '#747a7c', '#565c60', '#8b8f8e'], rung: ['Rằn ri nhiệt đới', '#66733f', '#3c4a2a', '#8d8354'], samac: ['Rằn ri sa mạc', '#ab9468', '#83694a', '#c0ae86'],
