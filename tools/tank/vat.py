@@ -1,5 +1,5 @@
 """Mô hình phố và bến sông dựng bằng Blender, nướng bóng khe vào màu đỉnh, xuất gọn cho game.
-Dùng: python vat.py <tank/assets/vat.json> [tên...]   (có tên thì chụp thử ra <tên>.png). Trong game: x phải, y lên, z tới trước."""
+Dùng: python vat.py <tank/assets/vat.json> [tên...]   (có tên và đích là thư mục thì chụp thử ra <tên>.png; đích là .json thì chỉ thay các tên đó). Trong game: x phải, y lên, z tới trước."""
 import bpy, sys, math, json, base64, random, numpy as np
 from mathutils import Vector, Matrix; from mathutils.bvhtree import BVHTree
 pi = math.pi; MAU = []
@@ -112,7 +112,45 @@ def oto_it(): oto(); it(.24)
 def oto7_it(): oto7(); it(.24)
 def tai_it(): tai(); it(.35)
 def moto_it(): moto(); it(.16)
-DS = {f.__name__: f for f in (oto, oto7, tai, moto, ghe, thuyen, densen, cotdien, bienben, cau, xeday, lancan, bang, oto_it, oto7_it, tai_it, moto_it)}
+def lop(r, w):  # một bánh rời, tâm ở gốc, trục ngang x
+    ong((-w / 2, 0, 0), (w / 2, 0, 0), r, LOP, 22); [ong((s * w / 2, 0, 0), (s * (w / 2 + .012), 0, 0), r * .92, (34, 34, 35), 22, r * .84) for s in (-1, 1)]; [ong((s * (w / 2 + .004), 0, 0), (s * (w / 2 + .02), 0, 0), r * .58, (235, 235, 232), 16, r * .54) for s in (-1, 1)]; [ong((s * (w / 2), 0, 0), (s * (w / 2 + .05), 0, 0), r * .2, (120, 122, 120), 10) for s in (-1, 1)]
+    for i in range(18): a = i * pi / 9; o = hop(0, 0, 0, w * .98, r * .13, r * .06, (18, 18, 19)); o.location = (0, math.cos(a) * r * .985, math.sin(a) * r * .985); o.rotation_euler = (a - pi / 2, 0, 0)
+    for s in (-1, 1):
+        for i in range(6): a = i * pi / 3; ong((s * (w / 2 + .01), math.cos(a) * r * .36, math.sin(a) * r * .36), (s * (w / 2 + .04), math.cos(a) * r * .36, math.sin(a) * r * .36), r * .05, (90, 92, 90), 6)
+def banhxe(): lop(.42, .26)
+def banhto(): lop(.56, .38)
+S1, S2, DEN = (255, 255, 255), (206, 206, 200), (30, 31, 31)
+def ghengoi(x, y, z, w=.5): hop(x, y, z, w, .46, .12, (58, 60, 50), .03); q = hop(x, y - .24, z + .08, w, .1, .52, (58, 60, 50), .03); q.rotation_euler[0] = .16
+def dai127(z=0, y=0):  # súng máy nặng 12,7 mm, nòng hướng +y, trục xoay ở gốc
+    hop(0, y - .1, z - .08, .13, .62, .17, DEN, .015); ong((0, y + .2, z), (0, y + 1.28, z), .021, DEN, 10); ong((0, y + .2, z), (0, y + .62, z), .036, (46, 47, 46), 10); [ong((0, y + .26 + i * .07, z), (0, y + .29 + i * .07, z), .043, DEN, 10) for i in range(5)]; ong((0, y + 1.24, z), (0, y + 1.4, z), .034, DEN, 10); [ong((s * .05, y - .4, z + .02), (s * .09, y - .53, z + .05), .016, DEN, 6) for s in (-1, 1)]; hop(.17, y - .02, z - .14, .18, .32, .22, (92, 98, 70), .015); hop(.09, y, z + .03, .1, .1, .03, (176, 146, 70)); hop(0, y - .05, z - .22, .08, .2, .16, DEN)
+def jeep():  # xe trinh sát mui trần, trụ súng giữa xe
+    hop(0, -.1, .42, 1.5, 4.0, .16, (48, 50, 46)); loft([(2.02, [(.6, .62), (.78, .74), (.76, 1.0), (.4, 1.05)]), (1.7, [(.66, .58), (.86, .7), (.84, 1.06), (.4, 1.12)]), (.72, [(.7, .56), (.9, .68), (.9, 1.12), (.4, 1.2)])], S1); hop(0, 2.03, .6, 1.1, .06, .4, (52, 54, 50)); [hop(-.42 + i * .14, 2.07, .64, .05, .02, .32, DEN) for i in range(7)]; [ong((s * .62, 1.98, .86), (s * .62, 2.07, .86), .1, (236, 238, 226), 14) for s in (-1, 1)]; hop(0, 2.14, .5, 1.72, .12, .2, S2, .03); ong((-.5, 2.2, .56), (.5, 2.2, .56), .03, (110, 84, 52), 8)
+    for s in (-1, 1):
+        hop(s * .87, -.35, .56, .08, 2.1, .52, S1, .02); hop(s * .87, -1.72, .56, .08, .72, .7, S1, .02); hop(s * .92, 1.28, 1.0, .34, 1.15, .06, S2, .02); hop(s * .92, -1.32, 1.0, .34, 1.1, .06, S2, .02); hop(s * .98, .3, .5, .2, .9, .05, (48, 50, 46)); ong((s * .84, .66, 1.1), (s * .78, .52, 1.66), .025, DEN, 7); hop(s * 1.06, .72, 1.24, .14, .04, .2, DEN, .02); hop(s * .86, -2.06, .74, .14, .04, .12, (166, 26, 20)); ong((s * .8, -1.15, 1.05), (s * .8, -1.15, 1.32), .02, DEN, 6)
+    hop(0, .68, .6, 1.64, .1, .52, S2, .02); q = hop(0, .6, 1.12, 1.58, .03, .5, (120, 142, 150)); q.rotation_euler[0] = .2; ong((-.79, .5, 1.66), (.79, .5, 1.66), .022, DEN, 7); ong((-.79, .67, 1.12), (.79, .67, 1.12), .022, DEN, 7); hop(0, -.55, .54, 1.62, 2.6, .05, (70, 72, 62)); hop(0, -2.04, .56, 1.7, .06, .5, S1, .02); ong((0, -2.12, .92), (0, -2.3, .92), .38, LOP, 20); ong((0, -2.3, .92), (0, -2.32, .92), .2, S2, 14)
+    ghengoi(.42, .02, .62); ghengoi(-.42, .02, .62); ghengoi(0, -1.72, .62, 1.3); ong((-.42, .5, 1.02), (-.42, .42, 1.06), .17, DEN, 18); ong((0, -.78, .56), (0, -.78, 1.5), .05, (60, 62, 58), 10); [ong((s * .3, -.78, .58), (0, -.78, 1.0), .025, (60, 62, 58), 6) for s in (-1, 1)]; hop(-.6, -1.25, .6, .3, .5, .3, (84, 90, 64), .02); ong((-.76, -1.95, 1.2), (-.76, -2.05, 2.6), .008, DEN, 5)
+def jeepsung(): dai127(); hop(0, .22, -.12, .7, .025, .46, (150, 152, 144), .01); hop(0, .22, .2, .12, .03, .14, DEN)
+def camion():  # xe tải quân sự chở lính, thùng trần có ghế hai bên
+    hop(0, -.4, .74, .96, 6.6, .22, (46, 48, 44)); loft([(3.2, [(.8, .86), (1.02, 1.0), (1.0, 1.52), (.5, 1.6)]), (2.75, [(.82, .84), (1.08, .98), (1.06, 1.62), (.5, 1.7)]), (2.0, [(.84, .84), (1.1, .98), (1.1, 1.7), (.5, 1.76)])], S1, muot=False); loft([(2.02, [(.86, .84), (1.1, .98), (1.08, 1.72), (.5, 1.76)]), (1.86, [(.86, .84), (1.1, .98), (.98, 2.42), (.5, 2.5)]), (.72, [(.86, .84), (1.1, .98), (.98, 2.42), (.5, 2.5)])], S1, muot=False); q = hop(0, 2.045, 1.79, 1.74, .05, .54, KINH, .02); q.rotation_euler[0] = .225; hop(0, .7, 1.85, 1.3, .03, .4, KINH)
+    for s in (-1, 1): q = hop(s * 1.045, 1.38, 1.74, .03, .8, .52, KINH, .02); q.rotation_euler[1] = -s * .13; hop(s * 1.09, 1.34, .98, .03, 1.02, .02, DEN); hop(s * 1.12, .98, 1.5, .03, .14, .04, DEN); hop(s * 1.02, 2.42, 1.02, .46, 1.3, .07, S2, .02); ong((s * .8, 3.16, 1.24), (s * .8, 3.26, 1.24), .12, (236, 238, 226), 14); hop(s * 1.2, 2.0, 1.72, .08, .04, .4, DEN, .02); hop(s * 1.0, 1.4, .6, .3, .7, .06, (52, 54, 50)); hop(s * .85, .4, .72, .5, .5, .46, (66, 70, 56), .04)
+    hop(0, 3.2, .98, 1.05, .08, .5, (48, 50, 46)); [hop(0, 3.25, 1.02 + i * .09, 1.0, .03, .035, S2) for i in range(5)]; hop(0, 3.4, .72, 2.2, .16, .26, S2, .03); hop(0, -1.62, 1.12, 2.3, 4.3, .1, (92, 82, 62))
+    for s in (-1, 1):
+        [hop(s * 1.15, -1.62, 1.22 + k * .22, .06, 4.3, .17, S1, .01) for k in range(3)]; [hop(s * 1.19, .4 - i * 1.02, 1.1, .05, .1, .86, S2, .01) for i in range(5)]; hop(s * .92, -1.62, 1.5, .42, 4.1, .06, (112, 90, 58), .01); [hop(s * .78, .3 - i * 1.28, 1.2, .06, .08, .32, (56, 58, 50)) for i in range(4)]
+    hop(0, .5, 1.2, 2.3, .07, .66, S1, .01); hop(0, -3.77, 1.2, 2.3, .07, .5, S1, .01); [hop(s * 1.0, -3.84, .92, .2, .05, .12, (166, 26, 20)) for s in (-1, 1)]
+    for y in (.44, -3.7): [ong((s * 1.13, y, 1.8), (s * 1.13, y, 1.92), .025, (56, 58, 50), 6) for s in (-1, 1)]
+def boc():  # xe thiết giáp 8 bánh
+    loft([(3.72, [(.7, .9), (.98, 1.1), (.9, 1.22), (.5, 1.24)]), (2.55, [(.82, .62), (1.32, 1.12), (1.14, 1.72), (.6, 1.78)]), (1.5, [(.86, .6), (1.36, 1.14), (1.12, 2.02), (.6, 2.06)]), (-3.35, [(.86, .6), (1.36, 1.14), (1.12, 2.02), (.6, 2.06)]), (-3.62, [(.8, .74), (1.24, 1.16), (1.04, 1.96), (.6, 2.0)])], S1, muot=False)
+    hop(0, 3.28, 1.18, 1.7, .9, .05, S2, .02).rotation_euler[0] = -.36
+    for s in (-1, 1):
+        hop(s * 1.3, -.1, 1.16, .34, 6.9, .06, S2, .02); [hop(s * 1.24, 2.35 - i * 1.3, 1.34, .03, .92, .5, S2, .015).__setattr__('rotation_euler', (0, -s * .27, 0)) for i in range(5)]; hop(s * .92, 3.36, 1.36, .24, .16, .18, (52, 54, 50), .02); ong((s * .92, 3.44, 1.45), (s * .92, 3.47, 1.45), .07, (236, 238, 226), 12); hop(s * 1.12, -3.66, 1.3, .16, .05, .14, (166, 26, 20)); ong((s * .5, 1.9, 1.96), (s * .5, 1.9, 2.02), .3, S2, 16); [hop(s * .5 + a, 2.22, 1.9, .16, .08, .12, KINH, .01) for a in (-.2, 0, .2)]; hop(s * .62, -2.45, 2.04, .5, 1.5, .05, S2, .02); hop(s * 1.02, -2.45, 2.06, .05, 1.5, .34, S2, .01).rotation_euler[1] = s * .5; ong((s * 1.2, .8, 1.95), (s * 1.24, -.9, 1.95), .035, (90, 72, 48), 6); hop(s * .98, -1.2, 1.9, .16, .9, .16, (96, 100, 74), .03)
+    hop(0, -2.45, 1.98, 1.72, 1.6, .06, (40, 41, 38)); hop(0, -3.66, .92, 1.1, .06, .96, S2, .03); [hop(s * .5, 1.0, 2.02, .44, .34, .1, DEN, .02) for s in (-1, 1)]; [ong((a, 3.6, 1.0), (a, 3.78, .92), .05, (60, 62, 58), 8) for a in (-.6, .6)]; ong((-.95, .3, 2.0), (-1.0, .1, 3.9), .012, DEN, 5)
+def boctham():  # tháp pháo của xe thiết giáp, gốc ở mặt nóc
+    loft([(.95, [(.4, .02), (.62, .08), (.5, .46), (.24, .5)]), (.5, [(.6, 0), (.86, .08), (.66, .56), (.3, .6)]), (-.6, [(.62, 0), (.88, .08), (.68, .58), (.3, .62)]), (-1.05, [(.5, .04), (.7, .12), (.56, .5), (.26, .54)])], S1, muot=False); ong((0, 0, -.04), (0, 0, .05), .84, (52, 54, 50), 24); hop(.36, -.1, .58, .34, .42, .3, (56, 58, 54), .03); hop(.36, .12, .64, .22, .02, .18, KINH); ong((-.32, -.25, .58), (-.32, -.25, .66), .27, S2, 16); [ong((s * .74, .35 - i * .16, .3), (s * .94, .5 - i * .16, .42), .045, (60, 62, 56), 8) for s in (-1, 1) for i in range(3)]
+def bocnong():  # pháo 30 mm, gốc ở tai máng
+    hop(0, .05, -.12, .3, .4, .26, (60, 62, 58), .03); ong((0, .2, 0), (0, 2.35, 0), .034, DEN, 12); ong((0, .2, 0), (0, .85, 0), .06, (60, 62, 58), 12); ong((0, 2.3, 0), (0, 2.52, 0), .055, DEN, 12); ong((.17, .2, -.02), (.17, .85, -.02), .02, DEN, 8)
+def banhxe_it(): ong((-.13, 0, 0), (.13, 0, 0), .42, LOP, 10); ong((-.14, 0, 0), (.14, 0, 0), .24, (235, 235, 232), 8)
+def banhto_it(): ong((-.19, 0, 0), (.19, 0, 0), .56, LOP, 10); ong((-.2, 0, 0), (.2, 0, 0), .32, (235, 235, 232), 8)
+DS = {f.__name__: f for f in (oto, oto7, tai, moto, ghe, thuyen, densen, cotdien, bienben, cau, xeday, lancan, bang, oto_it, oto7_it, tai_it, moto_it, banhxe, banhto, jeep, jeepsung, camion, boc, boctham, bocnong, banhxe_it, banhto_it)}
 def xuat():
     dg = bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update(); V, N, C, G = [], [], [], []
     for o in list(bpy.context.scene.objects):
@@ -140,8 +178,9 @@ if __name__ == '__main__':
     ra = {}
     for k in (sys.argv[2:] or DS):
         random.seed(3); moi(); DS[k](); ra[k] = xuat(); print('VAT', k, ra[k]['n'], 'đỉnh', len(base64.b64decode(ra[k]['i'])) // (6 if ra[k]['n'] < 65536 else 12), 'tam giác', flush=True)
-        if len(sys.argv) > 2:
+        if len(sys.argv) > 2 and not sys.argv[1].endswith('.json'):
             s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = 16; s.render.threads_mode = 'FIXED'; s.render.threads = 2; s.render.resolution_x, s.render.resolution_y = 640, 400; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[1].default_value = 1.; w.node_tree.nodes['Background'].inputs[0].default_value = (.6, .75, .95, 1)
             for m in bpy.data.materials: m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = m.diffuse_color; m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .35
             P = [o.matrix_world @ Vector(c) for o in s.objects if o.type == 'MESH' for c in o.bound_box]; lo, hi = [Vector([f(p[i] for p in P) for i in range(3)]) for f in (min, max)]; g = (lo + hi) / 2; R = (hi - lo).length; c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(c); c.location = g + Vector((.75, 1, .42)).normalized() * R * 1.25; c.rotation_euler = (g - c.location).to_track_quat('-Z', 'Y').to_euler(); s.camera = c; c.data.clip_end = 2000; l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'SUN')); s.collection.objects.link(l); l.data.energy = 3; l.rotation_euler = (.6, .5, 0); s.render.filepath = f'{sys.argv[1]}/{k}.png'; bpy.ops.render.render(write_still=True)
     if len(sys.argv) <= 2: json.dump(ra, open(sys.argv[1], 'w'))
+    elif sys.argv[1].endswith('.json'): c = json.load(open(sys.argv[1])); c.update(ra); json.dump(c, open(sys.argv[1], 'w'))
