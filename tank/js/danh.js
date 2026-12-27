@@ -8,7 +8,7 @@ export const NUT = .75;
 export const GOC_NO = .61; export const phaGiap = (x, g, manh) => x.X.trum ? 0 : manh || g.mat === 'sau' || g.mat === 'noc' || g.goc < GOC_NO ? 1 : .56;
 /* cùng công thức với luật tính sát thương trong tran.js (xuTrung): sức xuyên dao động 0,88 đến 1,12 */
 export function xetDan(T, t, e, g, d, loai) { const Q = DAN[loai], S = t.X.st, xu = T.xuyen(t, d) * Q.xu, che = loai !== 'ap' && T.xe.some(u => u.song && u.doi === e.doi && T.dangKy(u, 'merkava') && Math.hypot(u.x - e.x, u.z - e.z) < 20);
-  if (che || ((loai === 'he' || loai === 'ten') && e.X.aps && !(e.apsLuc > T.t))) return { ps: 0, st: 0, tb: 0, chan: 1 };
+  if (che || ((loai === 'he' || loai === 'ten' || loai === 'ba') && e.X.aps && !(e.apsLuc > T.t))) return { ps: 0, st: 0, tb: 0, chan: 1 };
   const giam = T.dangKy(e, 't90m') ? .4 : 1, manh = T.dangKy(t, 't14') ? 1.7 : 1; if (loai === 'xung') return { ps: 1, st: S * Q.st * giam * manh, tb: S * Q.st, te: 1 };
   const ps = loai === 'ten' ? 1 : loai === 'ap' && g.goc > 1.31 ? 0 : kep((1.12 - g.eff / xu) / .24, 0, 1), pg = phaGiap(e, g, manh > 1 || loai === 'ten'), st = pg ? e.hpM * (pg === 1 ? 1.05 : pg) * giam : S * Q.st * (g.mat === 'sau' ? 1.25 : g.mat === 'hong' ? 1.1 : 1) * giam * manh, hut = Q.st0 * S * kep(1.15 - g.eff / 900, .3, 1) * giam * manh;
   return { ps, st, hut, tb: ps * st + (1 - ps) * hut }; }

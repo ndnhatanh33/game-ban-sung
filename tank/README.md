@@ -6,6 +6,8 @@ Game bắn tank 3D chạy trên trình duyệt (điện thoại ngang màn hình
 - Sáu loại đạn: xuyên giáp, nổ lõm, nổ mạnh, đạn cháy, tên lửa tự dẫn, xung điện (loại cuối là hư cấu). Bấm nút Đạn hoặc phím 1 đến 6; bốn loại sau có số viên, nhặt thùng tiếp tế để đầy lại.
 - Tháp pháo xoay theo tay, tới đúng chỗ ngắm rồi mới bắn. Đạn nổ ngay khi chạm nhà, xe, cây, cột, tường chứ không xuyên qua; nhà thủng rồi sập, xe hơi và phuy xăng nổ dây chuyền.
 - Khóa mục tiêu, gọi pháo kích (nạp dần khi gây sát thương), thùng tiếp tế thả dù, bắn vào hông và đuôi xe đau hơn.
+- Lính bộ binh (`js/linh.js`, bot ở `js/linhbot.js`, người chơi điều khiển ở `js/choilinh.js`): mỗi phe 0 đến 8 lính bot đi theo xe, chọn ra trận bằng Lính hoặc Tank trong gara. Súng ngắn, tiểu liên, trung liên, đại liên (ngồi hoặc nằm mới bắn được), bazooka chống tăng. Đứng, ngồi, nằm; lại sát xe đội mình thì lên lái, bấm Xuống để ra khỏi xe.
+- Hình lính (`js/linhhinh.js`): dáng đi chạy lấy từ người thật rồi trộn theo tốc độ và hướng, chân bám đất, tay bám súng, ngã theo vật lý.
 - Phím trên máy tính: WASD lái, chuột ngắm và bắn, E khóa mục tiêu, X pháo kích, B kỹ năng xe, N gọi hỗ trợ, C tự chạy thẳng, giữ Tab hoặc nút giữa chuột là súng máy.
 - Luật xuyên (`phaGiap` trong `js/danh.js`): đã xuyên giáp xe tăng thì lệch dưới 35 độ, trúng đuôi, trúng nóc hay trúng tên lửa là nổ ngay; lệch hơn thì mất hơn nửa máu, hỏng một bộ phận trong 30 giây (động cơ, bộ xoay tháp, kíp nạp; bấm Sửa để chữa), phát xuyên thứ hai chắc chắn nổ. Đạn xuyên giáp không khoan qua được thì mảng giáp đó nứt, còn 75% độ dày (`NUT`), nên thẻ báo "Nứt giáp, phát 2 nổ"; trúng quá xiên thì nảy và không nứt. Khiên của T-90M và Merkava vẫn giảm hoặc chặn được. Mục Sát thương lúc chọn trận: Mô phỏng áp dụng cho mọi xe, Dễ thở thì đạn của bot tính máu thường. Trùm, xe tải, cầu, kho đạn tính máu thường.
 - Khóa mục tiêu thì pháo thủ tự ngắm chỗ giáp yếu nhất đang lộ (bụng xe, thân, giữa tháp), hàm `choNgam`.
@@ -34,8 +36,9 @@ Tấn, tốc độ, cỡ pháo lấy từ số công bố. Máu, giáp, sức xu
 - Mã game trên trang được mã hóa; hình và âm thanh thì không. Repo công khai nên ai cũng đọc được mã nguồn trong repo.
 
 ## Dựng lại tài nguyên
-Mặt tiền nhà, lá cây và đồ vật trên phố dựng bằng Blender (module `bpy`): `tools/tank/mat_tien.py`, `la.py`, `vat.py`. Lửa khói: `chay_no.py`. Giọng hô: `thu_giong.py`.
+Mặt tiền nhà, lá cây và đồ vật trên phố dựng bằng Blender (module `bpy`): `tools/tank/mat_tien.py`, `la.py`, `vat.py`. Lửa khói: `chay_no.py`. Giọng hô: `thu_giong.py`. Lính: `linh.py` (mặc quần áo bằng mô phỏng vải rồi in ra ảnh), `sung.py` (súng), `dang.py` (dáng đi chạy).
 
 ## Nguồn
-- Three.js r180 (MIT). Vật liệu và bầu trời: Poly Haven (CC0). Giọng nói: Supertonic 3 (MIT).
+- Three.js r180 (MIT). Vật liệu và bầu trời: Poly Haven (CC0). Giọng nói: Supertonic 3 (MIT). Thân người gốc: MakeHuman (CC0).
+- Dáng đi chạy: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 - Bản đồ Bến Ninh Kiều: © OpenStreetMap contributors, giấy phép ODbL 1.0 (https://www.openstreetmap.org/copyright). Dữ liệu đã chuyển đổi nằm ở `assets/ban/ninhkieu.json`, tạo bằng `tools/tank/ninhkieu.py`. Mặt tiền và nhiều dãy nhà phố là phần game tự dựng thêm.
