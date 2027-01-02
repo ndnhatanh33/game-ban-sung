@@ -49,3 +49,6 @@ Mặt tiền nhà, lá cây và đồ vật trên phố dựng bằng Blender (m
 - Dáng đi chạy: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 - Bản đồ Bến Ninh Kiều: © OpenStreetMap contributors, giấy phép ODbL 1.0 (https://www.openstreetmap.org/copyright). Dữ liệu đã chuyển đổi nằm ở `assets/ban/ninhkieu.json`, tạo bằng `tools/tank/ninhkieu.py`. Mặt tiền và nhiều dãy nhà phố là phần game tự dựng thêm.
 - Ánh sáng (`js/anhsang.js`): bóng nắng hai tầng (gần vẽ liên tục, xa vẽ sẵn cả bản đồ một lần, nhà sập thì vẽ lại), viền bóng mềm dần theo độ cao vật chắn, bóng mây trôi, sương bắt nắng, nắng xuyên lá, tia nắng ở mức Rất đẹp. Shader sửa trên three r180, nâng bản three thì phải kiểm lại.
+- Âm thanh thật hơn (`js/am.js`, `am.chan` trong main.js): tiếng bị nhà, đồi che thì đục và nhỏ; bước chân khác nhau theo mặt đất; đạn pháo, đạn súng xẹt qua tai; máy nổ xe khác đổi tông khi tới gần và chạy xa (Doppler).
+- Mặt đất phản ứng (`js/mat.js`): cỏ, lúa rạp theo vệt xích và dấu chân rồi đứng dậy dần; trời mưa đất sẫm, đọng vũng, giọt bắn tung, đứng trong nhà không bị mưa.
+- Trí nhớ của bot (`js/nho.js`): mất dấu địch thì tới chỗ thấy lần cuối lục soát, nghe súng đoán áng chừng; không còn tự biết chỗ địch.

@@ -30,7 +30,12 @@ const KX = 352; /* nửa bề ngang tầng xa, phủ trọn bản đồ ở mọ
 	#if NUM_POINT_LIGHT_SHADOWS > 0`);
   /* chỉ có một mặt trời là đèn số 0; đèn thứ hai nếu có chỉ để giữ bản bóng tầng xa nên không tính sáng */
   { const a = C.lights_fragment_begin, i = a.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'), j = a.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )'); if (i < 0 || j < 0) throw new Error('Shader đổi: đèn'); C.lights_fragment_begin = a.slice(0, i) + `#if defined( USE_SHADOWMAP ) && defined( RE_Direct ) && NUM_DIR_LIGHT_SHADOWS > 0
-	DirectionalLight directionalLight = directionalLights[ 0 ]; getDirectionalLightInfo( directionalLight, directLight ); if ( receiveShadow && dot( geometryNormal, directLight.direction ) > ${THAP ? '0.' : '-.35'} ) directLight.color *= bongNang();
+	DirectionalLight directionalLight = directionalLights[ 0 ]; getDirectionalLightInfo( directionalLight, directLight ); if ( directionalLightShadows[ ${xa} ].shadowIntensity < 0. ) { float ua = smoothstep( .1, .8, dot( geometryNormal, ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz ) ); material.diffuseColor *= 1. - .22 * ua;
+	#ifdef STANDARD
+	material.roughness = mix( material.roughness, max( .42, material.roughness * .72 ), ua );
+	#endif
+	}
+	if ( receiveShadow && dot( geometryNormal, directLight.direction ) > ${THAP ? '0.' : '-.35'} ) directLight.color *= bongNang();
 	RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
 #else
 ` + a.slice(i, j) + '#endif\n' + a.slice(j); }
@@ -45,7 +50,7 @@ const KX = 352; /* nửa bề ngang tầng xa, phủ trọn bản đồ ở mọ
 export class NangXa { constructor(sc, nang, troi) { Object.assign(this, { sc, nang, troi, cu: 0, xong: false, gio: 0 }); if (THAP) { this.l = nang; nang.castShadow = true; } else { this.l = new THREE.DirectionalLight(0, 0); this.l.castShadow = true; sc.add(this.l, this.l.target); }
     const s = this.l.shadow; s.mapSize.setScalar(THAP ? 1536 : 2048); s.autoUpdate = false; s.normalBias = .32; s.bias = -.0006; s.radius = 0; this.rt = new THREE.WebGLRenderTarget(4, 4); this.cam = new THREE.PerspectiveCamera(10, 1, .1, .2); }
   /* đổi bản đồ hay thời tiết: đặt lại hướng nắng, màu đất hắt lên, độ râm của mây */
-  dat(d, K, thoi) { const L = d.huong, s = this.l.shadow, c = s.camera, doc = KX * L.y + 34; Object.assign(c, { left: -KX, right: KX, top: doc, bottom: -doc, near: 1, far: 1000 }); c.updateProjectionMatrix(); this.l.target.position.set(0, 6, 0); this.l.position.copy(this.l.target.position).addScaledVector(L, 500); this.l.target.updateMatrixWorld(); s.intensity = { dep: .34, dem: .25 }[thoi] || 0; this.d = d; this.xong = false; d.bongDo = 0;
+  dat(d, K, thoi) { const L = d.huong, s = this.l.shadow, c = s.camera, doc = KX * L.y + 34; Object.assign(c, { left: -KX, right: KX, top: doc, bottom: -doc, near: 1, far: 1000 }); c.updateProjectionMatrix(); this.l.target.position.set(0, 6, 0); this.l.position.copy(this.l.target.position).addScaledVector(L, 500); this.l.target.updateMatrixWorld(); s.intensity = { dep: .34, dem: .25, mua: -1 }[thoi] || 0; /* âm là trời mưa: mặt ngửa lên trời bị ướt */ this.d = d; this.xong = false; d.bongDo = 0;
     const g = this.troi.groundColor.set(0x8a7a58); if (K.do) g.lerp(new THREE.Color(0xb0603a), K.do * .55); else g.lerp(new THREE.Color(0x869050), .35 * (K.pho || K.mo || K.thanh ? 0 : 1)); }
   /* vẽ bóng cả bản đồ vào tầng xa. Chỉ vẽ cảnh đứng yên, cây dùng dáng nhẹ; có nhà sập cây đổ thì lát sau mới vẽ lại */
   buoc(rd) { const { d } = this; if (!d) return false; const t0 = performance.now(); this.gio += Math.min(.1, (t0 - (this.t0 || t0)) / 1000); this.t0 = t0; this.l.shadow.radius = this.gio * .022; if (this.xong && !(d.bongDo && performance.now() - d.bongDo > 2600 && performance.now() - this.cu > 9000)) return false; this.xong = true; this.cu = performance.now(); d.bongDo = 0;
