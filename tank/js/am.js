@@ -40,7 +40,7 @@ export const S = {
   /* đạn pháo, đạn súng bay sát đầu: tông cao lúc tới, tụt nhanh lúc qua */
   vut(x, z) { phat('vut', .6, x, z, 0, 8, () => G0.vut(x, z)); }, viu(x, z) { phat('viu', .2, x, z, 0, 4, () => G0.viu(x, z)); },
   rut(x, z) { phat('rut', 1.2, x, z, 0, 20, () => G0.rut(x, z)); }, nay2(x, z) { if (Math.hypot(x - am.x, z - am.z) < 40) phat('nay2', .1, x, z, 0, 5, () => G0.nay2(x, z)); },
-  xuyen(x, z) { phat('xuyen', .6, x, z, 0, 20, () => G0.xuyen(x, z)); }, nay(x, z) { phat('nay', .65, x, z, 0, 20, () => G0.nay(x, z)); }, va(x, z) { phat('va', .3, x, z, 0, 20, () => G0.va(x, z)); }, rit(x, z) { phat('rit', 1.2, x, z, 0, 20, () => G0.rit(x, z)); },
+  xuyen(x, z) { phat('xuyen', .6, x, z, 0, 20, () => G0.xuyen(x, z)); }, nay(x, z) { phat('nay', .65, x, z, 0, 20, () => G0.nay(x, z)); }, va(x, z) { phat('va', .3, x, z, 0, 20, () => G0.va(x, z)); }, phanLuc(x, z) { phat('pl', 1, x, z, 0, 40, () => G0.phanLuc(x, z)); }, rit(x, z) { phat('rit', 1.2, x, z, 0, 20, () => G0.rit(x, z)); },
   vo(x, z, to = 1, go) { const k = bac(to, [.4, 1, 1.7]); phat('vo' + k + (go ? 'g' : ''), .4 * k + .3, x, z, 0, 20, () => G0.vo(x, z, k, go)); },
 };
 const G0 = {
@@ -70,7 +70,7 @@ const G0 = {
   bam(f = 900) { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .1; g.connect(GF); tu(g, am.c.currentTime, .06, .6, f, f * .8, 'triangle'); },
   trungMinh() { if (!am.c) return; const [r, , t] = cho(am.x, am.z, 1.2); tu(r, t, .35, 1.1, 74, 34); xi(r, t, .16, .9, 2100, 400, 'bandpass', 1); },
   phao() { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .22; g.connect(GF); g.connect(RV); const t = am.c.currentTime; [[196, 0], [262, .16], [330, .32], [392, .5]].forEach(([f, d]) => { tu(g, t + d, .8, .5, f, f, 'triangle'); tu(g, t + d, .8, .16, f * 2, f * 2); }); },
-  rit(x, z) { if (!am.c) return; const [r, , t] = cho(x, z, 1.1); tu(r, t, 1.1, .22, 2300, 620); xi(r, t, 1.1, .3, 3600, 900, 'bandpass', 3); },
+  phanLuc(x, z) { if (!am.c) return; const [r, , t] = cho(x, z, 1.3); xi(r, t + 1.2, 3.2, .5, 500, 2600, 'bandpass', .8); xi(r, t + 3.6, 3.4, .7, 2400, 160, 'lowpass', .8); tu(r, t + 2.2, 3.4, .12, 190, 90); }, rit(x, z) { if (!am.c) return; const [r, , t] = cho(x, z, 1.1); tu(r, t, 1.1, .22, 2300, 620); xi(r, t, 1.1, .3, 3600, 900, 'bandpass', 3); },
   thuong(n = 1) { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .2; g.connect(GF); const t = am.c.currentTime; for (let i = 0; i < Math.min(5, n + 1); i++) tu(g, t + i * .09, .35, .5, 392 * 1.189 ** (i * 2), 392 * 1.189 ** (i * 2), 'triangle'); },
   khoa() { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .12; g.connect(GF); const t = am.c.currentTime; tu(g, t, .05, .7, 1250, 1250, 'square'); tu(g, t + .08, .07, .7, 1680, 1680, 'square'); },
   thua() { if (!am.c) return; const g = am.c.createGain(); g.gain.value = .22; g.connect(GF); g.connect(RV); const t = am.c.currentTime; [[262, 0], [233, .3], [196, .6], [147, .95]].forEach(([f, d]) => tu(g, t + d, 1.1, .5, f, f * .985, 'triangle')); },
@@ -134,7 +134,7 @@ export const CAU = {
   napXong: [['phao', 'Nạp xong! Bắn đi!'], ['phao', 'Đạn lên nòng! Bắn!']],
   ky: [['truong', 'Bật giáp phản ứng! Cứ bắn đi!'], ['phao', 'Ngắm kỹ rồi! Phát này ăn chắc!'], ['lai', 'Sửa xe tại trận! Nhanh tay lên!'], ['phao', 'Nạp nhanh! Nạp nhanh! Bắn liên tục!'], ['lai', 'Đạp hết ga! Chạy! Chạy!'], ['truong', 'Bật lá chắn! Nấp sau tôi!'], ['phao', 'Nạp đạn mạnh! Bắn nát nó đi!'], ['truong', 'Thả máy bay trinh sát! Thấy hết rồi!'], ['truong', 'Phủ lưới ngụy trang! Đừng bắn vội!']],
   guc: [['dai', 'Xe đồng đội hỏng rồi! Chạy tới cứu ngay!']], cuuToi: [['truong', 'Xe hỏng rồi! Cứu chúng tôi với!']], cuuXong: [['lai', 'Sửa được rồi! Chạy tiếp thôi!']],
-  coThuong: [['dai', 'Hỗ trợ sẵn sàng! Gọi ngay đi!']], truc: [['dai', 'Trực thăng tới đây! Cúi đầu xuống!']], bom: [['dai', 'Máy bay ném bom tới! Tránh ra xa!']], min: [['lai', 'Rải mìn rồi! Dụ nó vào đi!']],
+  coThuong: [['dai', 'Hỗ trợ sẵn sàng! Gọi ngay đi!']], truc: [['dai', 'Trực thăng tới đây! Cúi đầu xuống!']], cho: [['dai', 'Trực thăng chở quân tới! Yểm trợ bãi đáp!']], dcho: [['dai', 'Địch đổ quân! Chặn chúng nó lại!']], dtruc: [['dai', 'Trực thăng địch! Bắn hạ nó đi!']], dbom: [['dai', 'Máy bay địch ném bom! Chạy ngay đi!']], roi: [['dai', 'Hạ được trực thăng rồi! Giỏi lắm!']], bom: [['dai', 'Máy bay ném bom tới! Tránh ra xa!']], min: [['lai', 'Rải mìn rồi! Dụ nó vào đi!']],
   nvMot: [['dai', 'Bảo vệ đoàn xe! Đi sát vào!']], nvHai: [['dai', 'Bắn sập nó cho tôi! Bắn đi!']], nvBa: [['dai', 'Giữ chặt chỗ này! Không được lùi!']], nvXong: [['dai', 'Xong nhiệm vụ! Tiến lên tiếp!']], matTai: [['dai', 'Mất một xe tải rồi! Giữ mấy xe còn lại!']], phaoSang: [['phao', 'Pháo sáng kìa! Thấy địch rồi!']],
   cuoi: [['dai', 'Chỉ còn một thằng! Kết liễu nó đi!']],
 };

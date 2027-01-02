@@ -1,12 +1,12 @@
 // Súng máy điều khiển từ xa trên nóc xe: bắn theo chỗ ngắm, không chờ tháp pháo. Không khoan được giáp xe tăng.
 // Dùng để kích nổ phuy xăng, phá vật nhẹ, bắn mìn, bắn trực thăng, và làm rối kính ngắm xe địch.
-import * as THREE from 'three'; import { D } from './dia.js';
+import * as THREE from 'three'; import { D } from './dia.js'; import { laTruc } from './khongquan.js';
 const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), c = new THREE.Vector3(), TAM = 240, r = () => (Math.random() - .5) * 2;
-export const MG = { nong: 5.5, nguoi: 3.2, truc: 130, kinh: 14 }; // giây bắn liền thì quá nhiệt, giây chờ nguội, số viên trúng để hạ trực thăng (người chơi tính gấp ba), số viên trúng tháp để vỡ kính ngắm
+export const MG = { nong: 5.5, nguoi: 3.2, kinh: 14 }; // giây bắn liền thì quá nhiệt, giây chờ nguội, số viên trúng tháp để vỡ kính ngắm
 export const luatMg = {
   goc3(t) { return a.set(t.x, t.y + t.h.cao + .4, t.z); },
   /* trực thăng địch gần hướng ngắm thì súng tự bám theo */
-  mgTruc(t, p) { this.goc3(t); d.set(p.x - a.x, p.y - a.y, p.z - a.z).normalize(); let k = null, g0 = .15; for (const q of this.bay) { if (q.l !== 'truc' || q.doi === t.doi) continue; const v = this.choTruc(q); c.set(v.x - a.x, v.y - a.y, v.z - a.z); if (c.length() > TAM) continue; const g = d.angleTo(c); if (g < g0) { g0 = g; k = v; } } return k; },
+  mgTruc(t, p) { this.goc3(t); d.set(p.x - a.x, p.y - a.y, p.z - a.z).normalize(); let k = null, g0 = .15; for (const q of this.bay) { if (!laTruc(q) || q.doi === t.doi) continue; const v = this.choTruc(q); c.set(v.x - a.x, v.y - a.y, v.z - a.z); if (c.length() > TAM) continue; const g = d.angleTo(c); if (g < g0) { g0 = g; k = v; } } return k; },
   /* ngắm vào xe địch thì súng nâng lên tháp pháo, nơi có kính ngắm */
   mgKinh(t, p) { for (const x of this.xe) if (x.song && !x.vang && !x.X.trum && x.doi !== t.doi && Math.hypot(x.x - p.x, x.z - p.z) < 5 && Math.abs(p.y - x.y) < 5) return { x: x.x, y: x.y + x.h.thapO[1] + x.h.tc * .55, z: x.z }; return null; },
   /* lính địch gần hướng ngắm: súng bám vào người */
@@ -17,10 +17,9 @@ export const luatMg = {
   vienMg(t) { const n = t.mgSo = (t.mgSo || 0) + 1; this.goc3(t); d.set(...t.mg).sub(a); const xa = d.length() || 1; d.divideScalar(xa); const s = .005 + (t.mgNong || 0) * .006; d.x += r() * s; d.y += r() * s; d.z += r() * s; d.normalize(); const p0 = a.clone(), h = d.clone(); b.copy(a).addScaledVector(d, TAM); const e = b.clone(), x = this.trungXe(p0, e, t), g = D.tia(p0, e, true); let k = 1, loai = 'xa'; if (g) { k = g.t; loai = g.o ? 'vat' : 'dat'; } if (x && x.t < k) { k = x.t; loai = 'xe'; } const cg = this.xc.length ? this.trungCg(p0, e) : null; if (cg && cg.t < k) { k = cg.t; loai = 'co'; }
     const ng = this.linh.length ? this.trungLinh(p0, e, null, t.ng ? undefined : 1 - t.doi) : null; if (ng && ng.t < k) { k = ng.t; loai = 'nguoi'; if (this.chu) this.quyetLinh({ a: t.id, b: ng.l.id, st: Math.round((t.ng ? 28 : 13) * (ng.dau ? 1.8 : 1)), vi: 'mg' }); }
     if (loai === 'co' && this.chu) this.banCg(cg, t, 'x12', t.ng ? 40 : 18);
-    /* trúng trực thăng */ for (const q of this.bay) { if (q.l !== 'truc' || q.doi === t.doi) continue; const v = this.choTruc(q), u = (v.x - p0.x) * h.x + (v.y - p0.y) * h.y + (v.z - p0.z) * h.z; if (u < 0 || u > k * TAM || Math.hypot(p0.x + h.x * u - v.x, p0.y + h.y * u - v.y, p0.z + h.z * u - v.z) > 3) continue; k = u / TAM; loai = 'truc'; if (this.chu) { q.dinh = (q.dinh || 0) + (t.ng ? 3 : 1); if (q.dinh >= MG.truc) { this.haTruc(q.a, t.id); this.bao('gui', { k: 'haTruc', a: q.a, b: t.id }); } } break; }
+    if (this.bay.length) { const q = this.trungTruc(p0, h, k * TAM, t.doi, 3); if (q) { k = q.u / TAM; loai = 'truc'; if (this.chu) this.banTruc(q.q.i, t.ng ? 8 : .6, t.id); } }
     const p = p0.clone().addScaledVector(h, k * TAM); this.bao('mg', t, p0.addScaledVector(h, .9), p, h, loai === 'co' ? 'xe' : loai, n);
     if (loai === 'xe') { const u = x.xe; if (u.song && u.doi !== t.doi) { if (this.cuaToi(u) && u.tan < 3.4) u.tan += .3; u.thay[t.doi] = Math.max(u.thay[t.doi], this.t + 2); if (this.chu && !u.X.trum && x.vung === 'thap' && !(u.hu[3] > 0) && (u.kinhV = (u.kinhV || 0) + 1) >= MG.kinh) { this.voKinh(u.id, t.id); this.bao('gui', { k: 'voKinh', b: u.id, a: t.id }); } } }
     if (!this.chu) return; if (loai === 'vat' && g.o.ben && !g.o.sap && n % 2 === 0 && (g.o.benM || g.o.ben) <= 130) this.banVat(g.o, 14, Math.atan2(h.x, h.z), t.id);
     if (loai === 'dat' || loai === 'vat') for (const m of this.min) if (m.doi !== t.doi && Math.hypot(m.x - p.x, m.z - p.z) < 1.8) { this.noMin(m.id); this.bao('gui', { k: 'noMin', i: m.id }); break; } },
-  haTruc(chu, ai) { const i = this.bay.findIndex(q => q.l === 'truc' && q.a === chu); if (i < 0) return; const q = this.bay[i], p = this.choTruc(q); this.bay.splice(i, 1); const t = this.lay(ai); if (t && this.chu) t.tich = Math.min(2, t.tich + .4); this.bao('haTruc', p, t); },
 };
