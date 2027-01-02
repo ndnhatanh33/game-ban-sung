@@ -3,6 +3,7 @@
 Game bắn tank 3D chạy trên trình duyệt (điện thoại ngang màn hình và máy tính), chơi một mình với bot hoặc cùng bạn bè.
 
 - 18 xe tăng (4 xe của Việt Nam), 11 bản đồ (có Rừng Trường Sơn, Cao Su Tây Nguyên, Rừng Tràm U Minh, Thành Cổ), 4 kiểu chơi (Trận đội, Hỗn chiến, Thủ căn cứ, Nhiệm vụ), mỗi phe 1 đến 10 xe, cùng phe hoặc khác phe.
+- Xe cán lính: nằm gọn dưới xe đang chạy thì chết, quẹt mép thì bị thương và văng ra. Bot lính biết né xe, quân nhà dạt ra nhường đường rồi nấp sau xe tăng mà bắn. Người chơi cán quân mình bị tính lỗi như bắn nhầm (`js/ne.js`).
 - Sáu loại đạn: xuyên giáp, nổ lõm, nổ mạnh, đạn cháy, tên lửa tự dẫn, xung điện (loại cuối là hư cấu). Bấm nút Đạn hoặc phím 1 đến 6; bốn loại sau có số viên, nhặt thùng tiếp tế để đầy lại.
 - Tháp pháo xoay theo tay, tới đúng chỗ ngắm rồi mới bắn. Đạn nổ ngay khi chạm nhà, xe, cây, cột, tường chứ không xuyên qua; nhà thủng rồi sập, xe hơi và phuy xăng nổ dây chuyền.
 - Khóa mục tiêu, gọi pháo kích (nạp dần khi gây sát thương), thùng tiếp tế thả dù, bắn vào hông và đuôi xe đau hơn.

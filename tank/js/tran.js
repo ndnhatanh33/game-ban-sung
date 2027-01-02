@@ -1,5 +1,5 @@
 // Luật trận đấu: lái, xoay tháp, đạn bay, giáp, tầm nhìn, chiếm cứ. Không vẽ gì ở đây; phần hình nghe qua "bao".
-import { linhLuat } from './linh.js'; import { luatCg } from './cogioi.js'; import { luatMg } from './sungmay.js'; import { luatPb } from './phanboi.js'; import { phaGiap, NUT } from './danh.js'; import * as THREE from 'three';
+import { linhLuat } from './linh.js'; import { luatCg } from './cogioi.js'; import { luatMg } from './sungmay.js'; import { luatPb } from './phanboi.js'; import { luatNe } from './ne.js'; import { phaGiap, NUT } from './danh.js'; import * as THREE from 'three';
 import { XE, DAN, khoDan, tocDan, thongSo, kep, goc, toi, toiGoc, PI, tron } from './nen.js';
 import { D, CAN, doVat, nutVat, W } from './dia.js';
 import { hinhXe } from './xe.js'; import { choToi } from './bot.js'; import { themLuat, kyCua, THOI, phaoSang } from './them.js';
@@ -104,5 +104,5 @@ export class Tran {
   nhanXe(t, [, x, z, ry, v, ty, gp]) { t.net = { x, z, ry, v, ty, gp, tuoi: 0 }; }
   nhanGoi(g) { this.chiem = g.c; this.diem = g.d; this.nghi = g.n; if (Math.abs(this.t - g.t) > .8) this.t = g.t; if (g.h) { for (const [id, x, z, luc] of g.h) if (!this.hang.some(h => h.id === id)) { const h = { id, x, z, luc }; this.hang.push(h); this.soHang = Math.max(this.soHang, id + 1); this.hangToi = this.t + 50; this.bao('hangRoi', h); } this.hang = this.hang.filter(h => g.h.some(q => q[0] === h.id)); } for (const r of g.x) { const t = this.lay(r[0]); if (!t) continue; if (!this.cuaToi(t)) { this.nhanXe(t, r); t.mg = r[9] || null; } t.hp = r[7]; const f = r[8]; for (const d of [0, 1]) if (d !== t.doi) t.thay[d] = f & (2 << d) ? this.t + .7 : 0; if (!this.cuaToi(t)) { for (const i of [0, 1]) if (f & (8 << i)) t.dut[i] = Math.max(t.dut[i], .3); } if (f & 32) t.chay = Math.max(t.chay, .5); else t.chay = 0; if (!(f & 1) && t.song) this.chet(t, null, null); } this.nhanThem(g); this.nhanCg(g); if (g.l) this.nhanL(g.l); }
 }
-Object.assign(Tran.prototype, themLuat, luatMg, linhLuat, luatCg, luatPb);
+Object.assign(Tran.prototype, themLuat, luatMg, linhLuat, luatCg, luatPb, luatNe);
 export const DOT = [[['type15', 3]], [['type15', 2], ['type10', 1]], [['sprut', 3], ['leclerc', 2]], [['t80bvm', 2], ['k2', 2]], [['abrams', 2], ['type99a', 2], ['type15', 1]], [['leo2', 2], ['chal3', 1], ['sprut', 2]], [['merkava', 2], ['t14', 2], ['abrams', 1]], [['thietlong', 1], ['t90m', 2], ['leo2', 1]]];
