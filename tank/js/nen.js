@@ -3,7 +3,7 @@ export const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTou
 const tam = {}; // trình duyệt chặn lưu trữ thì giữ tạm trong phiên
 export const doc = k => { try { const v = localStorage.getItem('tank.' + k); return v ? JSON.parse(v) : tam[k]; } catch { return tam[k]; } };
 export const ghi = (k, v) => { tam[k] = v; try { localStorage.setItem('tank.' + k, JSON.stringify(v)); } catch { /* bị chặn */ } };
-export const cd = { ten: '', nhay: 1, tro: 1, am: .6, loi: 1, hinh: touch ? 'vua' : 'dep', trai: false, daoY: false, lai: 'than', theoXe: 1, giuNoi: 0, ...doc('caidat') }; cd.lai = 'than'; cd.botLai ??= 0; if (!cd.b2) { /* bản mới đổi kiểu lái mặc định cho dễ */ cd.b2 = 1; cd.lai = 'than'; cd.theoXe = 1; }
+export const cd = { ten: '', nhay: 1, tro: 1, am: .6, loi: 1, hinh: touch ? 'vua' : 'dep', trai: false, daoY: false, lai: 'than', theoXe: 1, giuNoi: 0, ...doc('caidat') }; cd.lai = 'than'; cd.botLai ??= 0; cd.bayDe ??= 1; if (!cd.b2) { /* bản mới đổi kiểu lái mặc định cho dễ */ cd.b2 = 1; cd.lai = 'than'; cd.theoXe = 1; }
 export const luuCd = () => ghi('caidat', cd);
 export const kep = (v, a, b) => v < a ? a : v > b ? b : v, tron = (a, b, t) => a + (b - a) * t, PI = Math.PI;
 export const goc = a => { a %= 2 * PI; return a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a; };
