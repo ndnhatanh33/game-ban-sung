@@ -48,3 +48,4 @@ Mặt tiền nhà, lá cây và đồ vật trên phố dựng bằng Blender (m
 - Three.js r180 (MIT). Vật liệu và bầu trời: Poly Haven (CC0). Giọng nói: Supertonic 3 (MIT). Thân người gốc: MakeHuman (CC0).
 - Dáng đi chạy: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 - Bản đồ Bến Ninh Kiều: © OpenStreetMap contributors, giấy phép ODbL 1.0 (https://www.openstreetmap.org/copyright). Dữ liệu đã chuyển đổi nằm ở `assets/ban/ninhkieu.json`, tạo bằng `tools/tank/ninhkieu.py`. Mặt tiền và nhiều dãy nhà phố là phần game tự dựng thêm.
+- Ánh sáng (`js/anhsang.js`): bóng nắng hai tầng (gần vẽ liên tục, xa vẽ sẵn cả bản đồ một lần, nhà sập thì vẽ lại), viền bóng mềm dần theo độ cao vật chắn, bóng mây trôi, sương bắt nắng, nắng xuyên lá, tia nắng ở mức Rất đẹp. Shader sửa trên three r180, nâng bản three thì phải kiểm lại.
