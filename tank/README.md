@@ -52,3 +52,4 @@ Mặt tiền nhà, lá cây và đồ vật trên phố dựng bằng Blender (m
 - Âm thanh thật hơn (`js/am.js`, `am.chan` trong main.js): tiếng bị nhà, đồi che thì đục và nhỏ; bước chân khác nhau theo mặt đất; đạn pháo, đạn súng xẹt qua tai; máy nổ xe khác đổi tông khi tới gần và chạy xa (Doppler).
 - Mặt đất phản ứng (`js/mat.js`): cỏ, lúa rạp theo vệt xích và dấu chân rồi đứng dậy dần; trời mưa đất sẫm, đọng vũng, giọt bắn tung, đứng trong nhà không bị mưa.
 - Trí nhớ của bot (`js/nho.js`): mất dấu địch thì tới chỗ thấy lần cuối lục soát, nghe súng đoán áng chừng; không còn tự biết chỗ địch.
+- Màn hình bìa (`js/bia.js`): ảnh bìa, ảnh bản đồ cỡ lớn (`assets/bia.webp`, `assets/ban/to/`) và logo app đều chụp từ engine của game rồi chỉnh màu. Chữ Saira Stencil One, giấy phép OFL (`assets/chu/OFL.txt`).
