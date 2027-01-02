@@ -5,6 +5,7 @@ export const muot = (u, a, b) => { const c = kep((u - a) / (b - a), 0, 1); retur
 export const BANGV = {
   truong: { h: [.03, .165, -.2, 0, -.016, .016], m: [0, -.09, .075], kh: [0, .085, -.085] }, tieu: { h: [.05, .195, -.205, .036, -.016, .016], m: [0, -.09, .1], kh: [.034, .092, .285] },
   ngan: { h: [-.03, .032, -.118, -.082, -.018, .018], m: [0, -.1, .003], kh: [0, .05, -.03] }, trung: { h: [.015, .182, -.12, .006, -.056, .056], m: [.012, -.09, .1], kh: [.034, .078, .105] },
+  ak: { h: [.035, .195, -.215, .045, -.0165, .0165], m: [0, -.09, .1], kh: [.036, .07, .035] }, svd: { h: [.04, .125, -.07, .04, -.0145, .0145], m: [0, -.045, .083], kh: [.036, .07, .045] },
   tia: { h: [.027, .104, -.056, .008, -.0135, .0135], m: [0, -.045, .066], kh: null }, dai: { h: [-.026, .286, -.126, .056, .05, .175], m: [.112, -.09, .13], kh: [-.08, .07, .13] } };
 /* tách băng đạn khỏi thân súng: gom các mảnh rời nằm trọn trong hộp */
 export function tach(g, h) { const P = g.attributes.position, I = g.index.array, n = P.count, cha = new Int32Array(n), goc = i => { while (cha[i] !== i) i = cha[i] = cha[cha[i]]; return i; }, kho = new Map(); for (let i = 0; i < n; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 5e4)).join(); cha[i] = kho.has(k) ? kho.get(k) : (kho.set(k, i), i); } for (let i = 0; i < I.length; i += 3) for (const b of [I[i + 1], I[i + 2]]) { const x = goc(I[i]), y = goc(b); if (x !== y) cha[y] = x; }

@@ -12,6 +12,9 @@ export const KY = {
   type15: { ten: 'Drone', ta: 'Drone soi mọi xe địch trong 230 m cho cả đội, 14 giây', dai: 14, cho: 40 },
   sprut: { ten: 'Ngụy trang', ta: 'Địch khó thấy trong 14 giây, bắn thì lộ', dai: 14, cho: 32 },
 };
+/* xe mới dùng lại kỹ năng của xe cũ: nhu là xe gốc */
+for (const [k, nhu] of Object.entries({ t90s: 't90m', t54m: 'sprut', t62: 't14', pt76: 'type10', chal3: 'leo2', leclerc: 'k2', type99a: 'type15', kf51: 't14', t80bvm: 'type10' })) KY[k] = { ...KY[nhu], nhu };
+export const kyCua = t => KY[t.loai]?.nhu || t.loai;
 /* nhin: tầm nhìn; bam: độ bám đường; may: nhân độ dày sương; sang, troi: độ sáng nắng và trời */
 export const THOI = {
   dep: { ten: 'Trời đẹp', ta: 'Nhìn xa, đường khô', nhin: 1, bam: 1 },
@@ -26,8 +29,8 @@ export function phaoSang(t) { const i = Math.floor(t / 20), c = t - i * 20; if (
 export const NV = [null, { ten: 'Hộ tống đoàn xe', ta: 'Đi sát xe tải, đoàn xe chỉ chạy khi có xe mình ở gần' }, { ten: 'Phá mục tiêu', ta: '' }, { ten: 'Giữ cứ điểm', ta: 'Đứng trong vòng tròn, đánh bật mọi xe địch' }, { ten: 'Hạ trùm Thiết Long', ta: 'Bắn vào sườn và đuôi, trước mặt nó rất dày' }];
 const xa = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const themLuat = {
-  dungKy(t, gui = true) { const k = KY[t.loai]; if (!k || (gui && (!t.song || t.kyH > 0 || this.nghiDau > 0))) return false; t.kyT = k.dai; t.kyH = k.cho; if (t.loai === 'abrams') { t.chay = 0; t.dut = [0, 0]; t.te = 0; } if (t.loai === 'k2') t.nap *= .4; if (t.loai === 't14') t.nap = Math.min(t.nap, .5); this.bao('ky', t); if (gui) this.bao('gui', { k: 'ky', b: t.id }); return true; },
-  dangKy(t, l) { return t.kyT > 0 && t.loai === l; },
+  dungKy(t, gui = true) { const k = KY[t.loai]; if (!k || (gui && (!t.song || t.kyH > 0 || this.nghiDau > 0))) return false; t.kyT = k.dai; t.kyH = k.cho; const lo = kyCua(t); if (lo === 'abrams') { t.chay = 0; t.dut = [0, 0]; t.te = 0; } if (lo === 'k2') t.nap *= .4; if (lo === 't14') t.nap = Math.min(t.nap, .5); this.bao('ky', t); if (gui) this.bao('gui', { k: 'ky', b: t.id }); return true; },
+  dangKy(t, l) { return t.kyT > 0 && kyCua(t) === l; },
   /* giảm sát thương theo kỹ năng; chỉ máy giữ trận gọi */
   giamSt(m, x) { if (this.dangKy(x, 't90m')) { m.st = Math.round(m.st * .4); m.chay = 0; } if ((m.phao || m.kq === 'vang' || (m.l && m.l !== 'ap')) && this.xe.some(u => u.song && u.doi === x.doi && this.dangKy(u, 'merkava') && xa(u, x) < 20)) { m.st = Math.round(m.st * .2); m.chay = 0; m.te = 0; m.xich = -1; m.kq = 'chan'; } },
   /* xe người chơi bị hạ: nằm chờ cứu; hạ liên tiếp thì được thưởng */
@@ -41,7 +44,7 @@ export const themLuat = {
   choTruc(b) { const c = this.t - b.luc, con = b.het - this.t, a = c * .32 + b.x, k = c < 3 ? 1 - c / 3 : con < 2.5 ? 1 - con / 2.5 : 0, r = 34 + k * k * 190; return { x: b.x + Math.cos(a) * r, z: b.z + Math.sin(a) * r, y: D.cao(b.x, b.z) + 27 + k * 26, ry: -a, a }; },
   rocket(m) { this.phaoKich.push({ x: m.x, z: m.z, doi: m.d, a: m.a, luc: this.t + .75, an: 1, st: 170, R: 5.5, tu: m.p, qua: [{ x: m.x, z: m.z, luc: this.t + .75 }] }); this.bao('rocket', m); },
   buocThem(dt) { for (const t of this.xe) { if (t.kyH > 0) t.kyH = Math.max(0, t.kyH - dt); if (t.kyT > 0) t.kyT = Math.max(0, t.kyT - dt); if (t.guc > 0 && !t.song) { t.guc = Math.max(0, t.guc - dt); } } for (let i = this.bay.length; i--;) if (this.bay[i].het < this.t) this.bay.splice(i, 1);
-    if (!this.chu || this.het) return; for (const t of this.xe) { if (t.vang) continue; if (t.song && t.kyT > 0) { if (t.loai === 'abrams') for (const u of this.xe) { if (u.song && !u.vang && u.doi === t.doi && xa(u, t) < 20) u.hp = Math.min(u.hpM, u.hp + u.hpM * .05 * dt); } else if (t.loai === 'type15') for (const u of this.xe) if (u.song && u.doi !== t.doi && xa(u, t) < 230) u.thay[t.doi] = this.t + 1.2; }
+    if (!this.chu || this.het) return; for (const t of this.xe) { if (t.vang) continue; if (t.song && t.kyT > 0) { const lo = kyCua(t); if (lo === 'abrams') for (const u of this.xe) { if (u.song && !u.vang && u.doi === t.doi && xa(u, t) < 20) u.hp = Math.min(u.hpM, u.hp + u.hpM * .05 * dt); } else if (lo === 'type15') for (const u of this.xe) if (u.song && u.doi !== t.doi && xa(u, t) < 230) u.thay[t.doi] = this.t + 1.2; }
       if (t.song || !(t.guc > 0)) continue; const c = this.xe.some(u => u.song && !u.vang && !u.X.tinh && u.doi === t.doi && xa(u, t) < CUU); t.cuu = c ? t.cuu + dt / 3.5 : Math.max(0, t.cuu - dt * .4); if (t.cuu >= 1) { const cu = this.xe.find(u => u.song && u.doi === t.doi && u !== t && xa(u, t) < CUU + 1); this.cuuXong(t); if (cu) cu.daCuu = (cu.daCuu || 0) + 1; this.bao('gui', { k: 'cuu', b: t.id, a: cu?.id }); } }
     for (let i = this.min.length; i--;) { const m = this.min[i]; if (this.t < m.luc) continue; const x = this.xe.find(u => u.song && !u.vang && !u.X.tinh && u.doi !== m.doi && xa(u, m) < u.X.L * .42 + 1); if (!x) continue; this.noMin(m.id); this.bao('gui', { k: 'noMin', i: m.id }); this.quyet({ a: m.a, b: x.id, st: 480, kq: 'vang', phao: 1, p: [m.x, D.cao(m.x, m.z) + .3, m.z], xich: Math.random() < .5 ? 0 : 1 }); }
     for (const b of this.bay) if (b.l === 'truc' && this.t > b.ban && this.t < b.het - 2.5) { b.ban = this.t + 1.15; let e = null, d0 = 125; for (const u of this.xe) if (u.song && !u.vang && u.doi !== b.doi) { const d = Math.hypot(u.x - b.x, u.z - b.z); if (d < d0) { d0 = d; e = u; } } if (!e) continue; const p = this.choTruc(b), q = () => (Math.random() - .5) * 5, m = { k: 'rocket', a: b.a, d: b.doi, x: +(e.x + Math.sin(e.ry) * e.v * .7 + q()).toFixed(1), z: +(e.z + Math.cos(e.ry) * e.v * .7 + q()).toFixed(1), p: [p.x, p.y, p.z].map(v => +v.toFixed(1)) }; e.thay[b.doi] = this.t + 3; this.rocket(m); this.bao('gui', m); }

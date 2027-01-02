@@ -1,6 +1,6 @@
 // Người chơi điều khiển lính: máy quay sau vai, chạy, ngồi, nằm, ngắm, đổi súng, lên xuống xe tăng. main.js gọi vào đây khi mình đang đi bộ.
 import * as THREE from 'three'; import { D } from './dia.js'; import { kep, goc, tron, touch, cd, PI } from './nen.js'; import { SUNG, TU, DAT, X_BA } from './linh.js'; import { tenDo, NEM_XA } from './quan.js'; import { xetDan } from './danh.js';
-const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), ONG = { ngan: [1.35], tieu: [1.6], trung: [1.9], dai: [3], ba: [2], truong: [1.6], tia: [4, 8], hoa: [1.35] };
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), ONG = { ngan: [1.35], tieu: [1.6], trung: [1.9], dai: [3], ba: [2], truong: [1.6], tia: [4, 8], hoa: [1.35], ak: [1.6], svd: [4, 6] };
 /* các mức phóng của khẩu đang cầm; nhặt được kính 4x thì thêm một mức */
 export const mucKinh = l => l.o4 && SUNG[l.sung].k4 ? [...ONG[l.sung], 4] : ONG[l.sung];
 /* c: { C, DK, M, cam, tam, S, toast, T(), toi() } do main.js đưa vào */
